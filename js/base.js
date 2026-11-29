@@ -95,11 +95,13 @@ const avatar = id => id === 'me' ? ME_AVATAR : pic('av-' + id, 160, 160, true);
 const ME_AVATAR = 'assets/svg/profilo-avatar.svg'; // the hand-drawn profile silhouette, same as the Profilo screen
 // Profile types: what each can do and what their profile shows
 const TYPES = {
-  artista: { label: 'Artista', icon: 'paint-brush', hint: 'Pubblica opere' },
-  critico: { label: 'Critico', icon: 'pen-nib', hint: 'Scrive recensioni' },
-  utente:  { label: 'Utente',  icon: 'eye', hint: 'Guarda, salva e vota' },
+  artista: { label: 'Artista', hint: 'Pubblica opere' },
+  critico: { label: 'Critico', hint: 'Scrive recensioni' },
+  utente:  { label: 'Utente',  hint: 'Guarda, salva e vota' },
 };
 const typeOf = aid => ARTISTS[aid]?.type || 'artista';
+// every profile type has the logo star: red artist, gold critic, silver user
+const typeStar = t => `<i class="nstar t-${t}" role="img" aria-label="${T(TYPES[t].label)}"></i>`;
 
 // Galleria categories, in this order
 const DISCIPLINES = [
@@ -235,6 +237,8 @@ const likeCount = w => w.likes + (liked.has(w.id) ? 1 : 0);
 const readJSON = (k, def) => { try { return JSON.parse(store.get(k)) ?? def; } catch { return def; } };
 const followed = new Set(readJSON('novae.followed', ['aiko', 'kitti', 'livia', 'ruben', 'ines']));
 const saveFollowed = () => store.set('novae.followed', JSON.stringify([...followed]));
+const subbed = new Set(readJSON('novae.subbed', [])); // profiles you're subscribed to (their "fan")
+const saveSubbed = () => store.set('novae.subbed', JSON.stringify([...subbed]));
 // UI preferences remembered between visits
 const prefs = Object.assign({ cineTab: 'Film', cineSort: 'recenti', country: 0, lastHub: '' }, readJSON('novae.prefs', {}));
 const savePrefs = () => store.set('novae.prefs', JSON.stringify(prefs));

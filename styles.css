@@ -1261,3 +1261,68 @@ img.broken { visibility: hidden; }
 @keyframes cw-l { from { transform: translateX(28px); opacity: .25; } }
 @keyframes cw-r { from { transform: translateX(-28px); opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .slide-l > *, .slide-r > * { animation: none; } }
+
+/* profile types: the logo star in red (artist), gold (critic), silver (user) */
+.nstar.t-artista { background: var(--accent-hi); }
+.nstar.t-critico { background: linear-gradient(150deg, #f7e3a3, #d4a24c 55%, #a8772a); }
+.nstar.t-utente { background: linear-gradient(150deg, #ffffff, #c4c8ce 55%, #858b94); }
+.who-star { display: inline-flex; margin-left: 3px; vertical-align: -1px; }
+.who-star .nstar { width: 11px; height: 12px; }
+.type-pick .nstar { width: 20px; height: 22px; }
+
+/* Profile: @handle big on the left, the avatar on the right, a rule, counts, bracket buttons, category tabs */
+.prof-banner:not(.has) { height: 56px; background: none; border-bottom: 0; }
+.prof-banner { margin: 0; }
+.ph-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 18px 18px 16px; border-bottom: 2px solid var(--ink-2); }
+.ph-id { min-width: 0; display: grid; gap: 6px; }
+.ph-id h1 { font-size: clamp(30px, 10vw, 46px); font-weight: 600; letter-spacing: -.01em; line-height: 1; text-transform: none; overflow-wrap: anywhere; }
+.type-line { display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.type-line .nstar { width: 22px; height: 24px; flex: none; }
+.type-line.t-artista { color: var(--accent-hi); }
+.type-line.t-critico { color: #e2b965; }
+.type-line.t-utente { color: #c9ccd1; }
+.ph-name { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-3); font-size: 13px; }
+.ph-name .place { display: inline-flex; align-items: center; gap: 3px; }
+.ph-head .prof-ring, .ph-head .avatar-ring.lg { flex: none; width: clamp(96px, 30vw, 130px); height: clamp(96px, 30vw, 130px); }
+.ph-head .prof-ring { border: 0; --w: 100%; }
+.ph-body { display: flex; align-items: center; gap: 12px; padding: 16px 16px 8px 20px; }
+.ph-main { flex: 1; min-width: 0; }
+.ph-stats { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 40px; font-size: 16px; }
+.ph-stats strong { font-weight: 500; }
+.ph-main .bio { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin-top: 12px; overflow-wrap: anywhere; }
+.ph-main .bio-empty, .ph-main .prof-link, .ph-main .mutual { margin-top: 10px; }
+.ph-main .prof-cta { justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+.bar-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); font-size: 16px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); transition: transform .16s var(--ease-out), color .15s; }
+.bar-btn:active { transform: scale(.97); }
+.bar-btn[aria-pressed="true"] { color: var(--ink-3); }
+.bar-btn .dots { font-size: 18px; letter-spacing: .12em; }
+.ph-show { flex: none; width: 64px; height: 64px; display: grid; place-items: center; font-size: 64px; color: var(--ink); }
+.ph-show:active { transform: scale(.95); }
+.ph-tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 12px 16px 0; }
+.ph-tabs::-webkit-scrollbar { display: none; }
+.ph-tabs button { flex: none; display: grid; justify-items: center; padding-bottom: 8px; position: relative; }
+.ph-tabs img, .ph-tabs i { width: 40px; height: 40px; border-radius: 50%; object-fit: contain; }
+.ph-tabs i { display: grid; place-items: center; font-size: 22px; border: 1.5px solid var(--line-hi); color: var(--ink-2); }
+.ph-tabs .col-logo { padding: 9px; border: 1.5px solid var(--line-hi); }
+.ph-tabs button::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 3px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .2s var(--ease-out); }
+.ph-tabs button[aria-selected="true"]::after { transform: scaleX(1); }
+.ph-tabs button[aria-selected="false"] { opacity: .7; }
+.ph-dash { border: 0; height: 3px; margin: 14px 0 6px; background: repeating-linear-gradient(90deg, var(--ink) 0 26px, transparent 26px 42px); border-radius: 2px; }
+.ph-sort { display: flex; justify-content: center; align-items: center; margin: 12px 8px 16px; }
+.ph-sort button { padding: 2px 12px; font-size: clamp(15px, 4.6vw, 20px); color: var(--ink); text-underline-offset: 6px; }
+.ph-sort button + button { border-left: 2px solid var(--ink); }
+.ph-sort button[aria-checked="true"] { color: var(--accent-hi); text-decoration: underline; text-decoration-thickness: 2px; }
+/* the works: framed cards, the stars in a tab top right, views and hearts at the bottom, the title underneath */
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; padding: 0 10px; }
+.pcard { display: grid; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #000; }
+.pc-media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; }
+.pc-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .pcard:hover .pc-media img { transform: scale(1.04); } }
+.pc-rate { position: absolute; top: -2px; right: -2px; display: grid; justify-items: center; gap: 3px; padding: 5px 4px 7px; background: rgba(0, 0, 0, .72); border: 2px solid var(--ink); border-radius: 0 0 0 10px; }
+.pc-rate b { font-size: 11px; font-weight: 600; }
+.pc-rate .nstar { width: 12px; height: 14px; background: var(--accent-hi); }
+.pc-stats { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 14px 6px 5px; font-size: 11px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
+.pc-stats span { display: inline-flex; align-items: center; gap: 3px; }
+.pc-stats i { font-size: 13px; }
+.pc-stats .ph-heart { color: var(--accent-hi); }
+.pc-title { padding: 5px 7px 6px; border-top: 2px solid var(--ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

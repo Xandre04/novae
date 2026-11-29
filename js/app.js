@@ -375,6 +375,15 @@ document.addEventListener('click', e => {
     case 'pick-col': profCol = el.dataset.col || null; refresh(); break;
     case 'new-col': openNewCol(); break;
     case 'del-col': { const i = MY_COLS.findIndex(c => c.id === el.dataset.col); if (i > -1) { MY_COLS.splice(i, 1); saveCols(); } profCol = null; toast('Costellazione eliminata'); refresh(); break; }
+    case 'subscribe': {
+      const id = el.dataset.a;
+      subbed.has(id) ? subbed.delete(id) : subbed.add(id);
+      saveSubbed();
+      toast(subbed.has(id) ? `Ti sei abbonato a ${ARTISTS[id].name}` : `Abbonamento a ${ARTISTS[id].name} annullato`);
+      if (subbed.has(id)) buzz();
+      refresh();
+      break;
+    }
     case 'follow': {
       const id = el.dataset.a;
       followed.has(id) ? followed.delete(id) : followed.add(id);

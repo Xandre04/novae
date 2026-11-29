@@ -57,13 +57,8 @@ const mediaFrame = w => {
 // who can see a work: a "utente" publishes only for followers
 const canSee = w => !blocked.has(w.a) && (w.audience !== 'followers' || w.a === 'me' || followed.has(w.a));
 const audTag = w => w.audience === 'followers' ? '<span class="aud-tag" title="Visibile solo a chi segue l\'autore"><i class="ph-light ph-lock-simple"></i>Follower</span>' : '';
-// comment tag: colour + star by profile type (critics gold, artists red, users plain)
-const whoTag = aid => {
-  const t = typeOf(aid);
-  if (t === 'critico') return '<span class="who-tag t-critico"><i class="nstar" aria-hidden="true"></i>Critico</span>';
-  if (t === 'artista') return `<span class="who-tag t-artista"><img src="${STAR_SRC}" alt="">Artista</span>`;
-  return '';
-};
+// next to a name in comments: just the star in the profile type's colour
+const whoTag = aid => `<span class="who-star">${typeStar(typeOf(aid))}</span>`;
 // category tag on posts: icon + name, links to the category page
 const CAT_ICONS = {
   'Pittura e illustrazione': 'paint-brush', 'Musica': 'music-notes', 'Letteratura': 'book-open', 'Cinema e video': 'film-strip',

@@ -359,6 +359,7 @@ function openReport(w) {
 function openProfMore(aid) {
   const a = ARTISTS[aid], first = a.name.split(' ')[0];
   openSheet(`<h3>${a.name}</h3><div class="action-list">
+    <a href="#messaggi/${aid}" data-act="sheet-close"><i class="ph-light ph-chat-circle"></i>Messaggio</a>
     <button data-act="share-profile" data-a="${aid}"><i class="ph-light ph-arrow-bend-up-right"></i>Condividi profilo</button>
     <button data-act="mute" data-a="${aid}"><i class="ph-light ph-speaker-${muted.has(aid) ? 'high' : 'slash'}"></i><span>${muted.has(aid) ? `Riattiva ${first}` : `Silenzia ${first}`}<small>${muted.has(aid) ? 'Le sue opere tornano nel tuo feed' : 'Le sue opere spariscono dal tuo feed, non lo saprà'}</small></span></button>
     ${blocked.has(aid) ? `<button data-act="unblock" data-a="${aid}"><i class="ph-light ph-prohibit"></i>Sblocca ${first}</button>`

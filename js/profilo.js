@@ -97,7 +97,7 @@ function submitCol() {
       window.NovaePush?.notifyEvent('E10', { workId: w.id, workTitle: w.t, colId: col.id, colName: name, actorId: 'me', actorName: ARTISTS.me.name }, { recipients, actorId: 'me' });
     }
   });
-  profTab = 'Opere'; profCol = col.id; refresh();
+  profTab = 'Costellazioni'; profCol = col.id; refresh();
 }
 
 // "Seguito da Aiko, Livia e altri 2": the people you follow who follow them too (sample: a fixed pick per profile)
@@ -110,7 +110,7 @@ function mutualHtml(aid) {
   return `<p class="mutual"><span class="mutual-ava" aria-hidden="true">${mutual.slice(0, 3).map(x => `<img src="${avatar(x)}" alt="">`).join('')}</span>
     <span>Seguito da ${names.join(rest ? ', ' : ' e ')}${rest ? ` e ${rest === 1 ? 'un altro' : `altri ${rest}`}` : ''}</span></p>`;
 }
-let profSort = 'recenti'; // Opere filter: recenti / stelle
+let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
 let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
 let profCol = null, profColOf = null; // constellation picked in the Opere strip, and whose profile it belongs to
 const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
@@ -121,89 +121,118 @@ function renderProfile(aid, focus) {
   const other = aid && aid !== 'me' && ARTISTS[aid];
   const id = other ? aid : 'me';
   const a = ARTISTS[id];
-  const type = typeOf(id), T = TYPES[type];
+  const type = typeOf(id);
   const locked = other && type === 'utente' && !followed.has(aid); // a user's works: followers only
-  const sortFn = profSort === 'stelle' ? (x, y) => y.rating - x.rating : byRecent;
   const cols = type === 'artista' ? colsOf(id) : [];
+  const own = locked ? [] : WORKS.filter(w => authorOf(w, id)); // a collaboration shows on both profiles
+  // the tabs: one per category the profile has works in (most works first), then constellations, reposts, saved
+  const cats = [...new Set(own.map(w => discOf(w.disc)))].sort((x, y) => own.filter(w => discOf(w.disc) === y).length - own.filter(w => discOf(w.disc) === x).length);
+  const tabs = [
+    ...(type === 'critico' ? ['Recensioni'] : []),
+    ...cats.map(d => 'cat:' + d),
+    ...(type !== 'critico' && !cats.length ? ['Opere'] : []),
+    ...(type === 'artista' && (cols.length || (!other && own.length >= 2)) ? ['Costellazioni'] : []),
+    'Repost',
+    ...(other ? [] : ['Salvate']),
+  ];
   if (focus) {
     profColOf = id;
     if (focus === 'repost') { profTab = 'Repost'; profCol = null; }
-    else if (cols.some(c => c.id === focus)) { profTab = 'Opere'; profCol = focus; }
+    else if (cols.some(c => c.id === focus)) { profTab = 'Costellazioni'; profCol = focus; }
   } else if (profColOf !== id) {
-    profCol = null; profColOf = id; // a new profile starts on "Tutte"
+    profCol = null; profColOf = id; profTab = tabs[0]; // a new profile starts on its first tab
   }
-  const col = cols.find(c => c.id === profCol) || null;
-  // Opere and Costellazioni are one view: the strip picks which works the grid shows
-  const works = locked ? [] : (col ? colWorks(col) : WORKS.filter(w => authorOf(w, id))).slice().sort(sortFn); // a collaboration shows on both profiles
-  const own = WORKS.filter(w => authorOf(w, id)); // stats always count all works, whatever the strip shows
-  showList = { works, name: a.name };
+  if (!tabs.includes(profTab)) profTab = tabs[0];
+  const col = profTab === 'Costellazioni' ? cols.find(c => c.id === profCol) || null : null;
   const savedList = WORKS.filter(w => saved.has(w.id));
   const reviews = type === 'critico' ? reviewsOf(id) : [];
-  const tabs = {
-    artista: ['Opere', 'Repost'],
-    critico: ['Recensioni', 'Repost'], // a critic's reviews take the place of posts
-    utente: ['Opere', 'Repost'],
-  }[type].concat(other ? [] : ['Salvate']);
-  if (!tabs.includes(profTab)) profTab = tabs[0];
-  const list = profTab === 'Opere' ? works : profTab === 'Salvate' ? savedList : profTab === 'Repost' ? repostsOf(id) : [];
+  const sortFn = { voti: (x, y) => y.rating - x.rating, cuori: (x, y) => likeCount(y) - likeCount(x) }[profSort] || ((x, y) => y.views - x.views);
+  const list = (profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
+    : profTab === 'Costellazioni' ? (col ? colWorks(col) : own)
+    : profTab === 'Salvate' ? savedList : profTab === 'Repost' ? repostsOf(id) : profTab === 'Opere' ? own : []).slice().sort(sortFn);
+  showList = { works: list, name: a.name };
   const first = a.name.split(' ')[0];
   const empty = {
     Opere: locked ? ['Solo per i follower', `${first} condivide le sue opere solo con i suoi follower.`]
       : other ? ['Nessuna opera', `${first} non ha ancora pubblicato.`]
-      : type === 'utente' ? ['La tua prima opera', 'Pubblicala: la vedranno solo le persone che ti seguono.'] : ['La tua prima opera', 'Tocca "Pubblica opera" e condividila con chi ti segue.'],
+      : type === 'utente' ? ['La tua prima opera', 'Pubblicala: la vedranno solo le persone che ti seguono.'] : ['La tua prima opera', 'Tocca "Pubblica" e condividila con chi ti segue.'],
+    Costellazioni: ['Nessuna opera', 'Questa costellazione è vuota.'],
     Salvate: ['Niente di salvato', 'Tocca i tre puntini su un\'opera e scegli Salva.'],
     Repost: other ? ['Nessun repost', `${first} non ha ancora ripubblicato opere.`] : ['Nessun repost', 'Tocca le frecce sotto un\'opera in Scopri per ripubblicarla qui.'],
     Recensioni: other ? ['Nessuna recensione', 'Non ha ancora recensito opere.'] : ['La tua prima recensione', 'Apri un\'opera in Scopri, scegli le stelle e scrivi cosa ne pensi.'],
-  }[profTab];
+  }[profTab] || ['', ''];
   const emptyBtn = locked ? `<button class="btn-accent" data-act="follow" data-a="${aid}">Segui</button>`
     : !other && profTab === 'Opere' ? `<button class="btn-accent" data-act="publish">${type === 'utente' ? 'Pubblica per i follower' : 'Pubblica opera'}</button>` : '';
-  // your constellation strip only once you have two works to join (before that the "first work" invite comes first)
-  const showStrip = profTab === 'Opere' && type === 'artista' && (cols.length || (!other && own.length >= 2));
   const colHead = col ? `<div class="col-head">
-      <p class="col-title"><img src="${STAR_SRC}" alt="" aria-hidden="true">${col.name}<small>${works.length} ${label(works.length, 'opere')}</small></p>
+      <p class="col-title"><img src="${STAR_SRC}" alt="" aria-hidden="true">${col.name}<small>${list.length} ${label(list.length, 'opere')}</small></p>
       ${col.desc ? `<p class="col-desc">${col.desc}</p>` : ''}
       ${MY_COLS.includes(col) ? `<button class="link-btn" data-act="del-col" data-col="${col.id}">Elimina costellazione</button>` : ''}
     </div>` : '';
   const banner = other ? pic('banner-' + aid, 1200, 420) : profile.banner;
   const isBlocked = other && blocked.has(aid);
-  const fans = n => fmt(n + (other && followed.has(aid) ? 1 : 0)); // following them counts at once
-  const thumb = thumbOf;
-  const stats = {
-    artista: [[own.length, 'opere'], [other ? fmt(own.reduce((s, w) => s + likeCount(w), 0)) : savedList.length, other ? 'cuori' : 'salvate'], [other ? fans(120 + own.length * 37) : followed.size, other ? 'seguaci' : 'seguiti']],
-    critico: [[reviews.length, 'recensioni'], [other ? fmt(860) : savedList.length, other ? 'lettori' : 'salvate'], [other ? fans(412) : followed.size, other ? 'seguaci' : 'seguiti']],
-    utente: [[other ? fmt(214) : liked.size, 'mi piace'], [other ? fans(37) : savedList.length, other ? 'seguaci' : 'salvate'], [other ? fmt(64) : followed.size, 'seguiti']],
-  }[type];
+  const plus = (n, set) => n + (other && set.has(aid) ? 1 : 0); // following / subscribing counts at once
+  const all = WORKS.filter(w => authorOf(w, id));
+  const stats = other ? {
+    artista: [[plus(120 + all.length * 37, followed), 'follower'], [plus(18 + all.length * 6, subbed), 'fan'], [all.length, 'opere']],
+    critico: [[plus(412, followed), 'follower'], [plus(64, subbed), 'fan'], [reviews.length, 'recensioni']],
+    utente: [[plus(37, followed), 'follower'], [64, 'seguiti'], [all.length, 'opere']],
+  }[type] : [[followed.size, 'seguiti'], [savedList.length, 'salvate'], type === 'critico' ? [reviews.length, 'recensioni'] : [all.length, 'opere']];
+  const tabIcon = t => t.startsWith('cat:')
+    ? (CAT_COLORS[t.slice(4)] ? `<img src="assets/categorie/${slugOf(t.slice(4))}.svg" alt="">` : `<i class="ph-light ph-${CAT_ICONS[t.slice(4)] || 'squares-four'}"></i>`)
+    : { Opere: '<i class="ph-light ph-squares-four"></i>', Costellazioni: `<img class="col-logo" src="${STAR_SRC}" alt="">`, Repost: '<i class="ph-light ph-repeat"></i>', Salvate: '<i class="ph-light ph-bookmark-simple"></i>', Recensioni: '<i class="ph-light ph-quotes"></i>' }[t];
+  const tabName = t => t.startsWith('cat:') ? t.slice(4) : t;
+  const card = w => {
+    const r = w.rating ? Math.round(w.rating) : 0;
+    return `<a href="#opera/${w.id}" class="pcard">
+      <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
+        ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
+        ${r ? `<span class="pc-rate" aria-label="${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })} stelle"><b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b>${'<i class="nstar"></i>'.repeat(r)}</span>` : ''}
+        <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
+      </span>
+      <span class="pc-title">${w.t}</span>
+    </a>`;
+  };
+  const bar = (act, text, extra = '') => `<button class="bar-btn" data-act="${act}" ${extra}>${text}</button>`;
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
-      ${other ? `<button class="banner-edit" data-act="prof-more" data-a="${aid}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>`
-        : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
+      ${other ? '' : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
     </div>
-    <div class="prof-top">
+    <header class="ph-head">
+      <div class="ph-id">
+        <h1>@${a.handle}</h1>
+        <p class="type-line t-${type}">${typeStar(type)}<span>${TYPES[type].label}</span></p>
+        <p class="ph-name">${a.name}<span class="place"><i class="ph-light ph-map-pin"></i>${a.country}</span></p>
+      </div>
       ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}</span>` : `<span class="prof-ring">${crop('profilo')}<button class="edit" data-act="edit-profile" aria-label="Modifica profilo"><i class="ph-light ph-pencil-simple"></i></button></span>`}
-      <h1>${a.name}</h1>
-      <span class="type-badge t-${type}"><i class="ph-light ph-${T.icon}"></i>${T.label}</span>
-      <p class="handle">@${a.handle}<span class="place"><i class="ph-light ph-map-pin"></i>${a.country}</span></p>
-      ${a.bio ? `<p class="bio">${a.bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
-      ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
-      ${other && !isBlocked ? mutualHtml(aid) : ''}
-      <div class="stats">${stats.map(([n, l]) => `<div><strong>${n}</strong><span>${label(n, l)}</span></div>`).join('')}</div>
-      <div class="prof-cta">${other
-        ? isBlocked ? `<button class="btn-ghost" data-act="unblock" data-a="${aid}">Sblocca</button>`
-          : `<button class="${followed.has(aid) ? 'btn-ghost' : 'btn-accent'}" data-act="follow" data-a="${aid}" aria-pressed="${followed.has(aid)}">${followed.has(aid) ? 'Segui già' : 'Segui'}</button><a class="btn-ghost" href="#messaggi/${aid}">Messaggio</a>`
-        : `${type === 'artista' ? '<button class="btn-accent" data-act="publish">Pubblica opera</button>' : type === 'critico' ? '<a class="btn-accent" href="#scopri">Scrivi una recensione</a>' : '<button class="btn-accent" data-act="publish">Pubblica per i follower</button>'}<button class="btn-ghost" data-act="edit-profile">Modifica profilo</button>`}</div>
+    </header>
+    <div class="ph-body">
+      <div class="ph-main">
+        <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
+        ${a.bio ? `<p class="bio">${a.bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
+        ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
+        ${other && !isBlocked ? mutualHtml(aid) : ''}
+        <div class="prof-cta">${other
+          ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
+            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`)
+              + bar('subscribe', subbed.has(aid) ? 'Abbonato' : 'Abbonamento', `data-a="${aid}" aria-pressed="${subbed.has(aid)}"`)
+              + bar('prof-more', '<span class="dots" aria-hidden="true">•••</span>', `data-a="${aid}" aria-label="Altre azioni"`)
+          : (type === 'critico' ? '<a class="bar-btn" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica')) + bar('edit-profile', 'Modifica')}</div>
+      </div>
+      ${list.length && !isBlocked ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra"><i class="ph-light ph-image"></i></button>` : ''}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
-    <div class="seg" role="tablist" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}">${t}</button>`).join('')}</div>
-    ${showStrip ? colStrip(cols, col, !other) : ''}
+    <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
+    <hr class="ph-dash">
+    ${profTab === 'Costellazioni' ? colStrip(cols, col, !other) : ''}
     ${colHead}
-    ${profTab === 'Opere' && works.length > 1 ? `<div class="prof-sort"><span role="radiogroup" aria-label="Ordina le opere">${[['recenti', 'Recenti'], ['stelle', 'Stelle']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</span><button data-act="show"><i class="ph-light ph-frame-corners"></i>Mostra</button></div>` : ''}
+    ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
-      : list.length ? `<div class="grid3">${list.map(w => `<a href="#opera/${w.id}" class="ph-img">${img(thumb(w), w.t)}${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}</a>`).join('')}</div>`
+      : list.length ? `<div class="pgrid">${list.map(card).join('')}</div>`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}`}`;
   if (focus) {
     setTimeout(() => {
       if (cur.name !== 'artista' && cur.name !== 'profilo') return;
-      if (focus === 'repost') $('.seg', $('#profile'))?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (focus === 'repost') $('.ph-tabs', $('#profile'))?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
       else {
         $('.col-chip.on', $('#profile'))?.scrollIntoView({ inline: 'center', block: 'nearest' });
         $('.col-head', $('#profile'))?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -345,7 +374,7 @@ function openEditProfile() {
         <label class="banner-drop ${profile.banner ? 'has' : ''}" id="bnDrop" ${profile.banner ? `style="background-image:url('${profile.banner}')"` : ''}><input type="file" accept="image/*" id="bnFile" aria-label="Immagine del banner"><span><i class="ph-light ph-image"></i>Scegli un banner</span></label>
         <button type="button" class="link-btn" data-act="banner-clear" ${profile.banner ? '' : 'hidden'}>Togli il banner</button></div>
       <div class="field"><span class="field-label">Tipo di profilo</span>
-        <div class="type-pick" role="radiogroup" aria-label="Tipo di profilo">${Object.entries(TYPES).map(([k, t]) => `<label><input type="radio" name="pfType" value="${k}" ${profile.type === k ? 'checked' : ''}><span><i class="ph-light ph-${t.icon}"></i>${t.label}<small>${t.hint}</small></span></label>`).join('')}</div></div>
+        <div class="type-pick" role="radiogroup" aria-label="Tipo di profilo">${Object.entries(TYPES).map(([k, t]) => `<label><input type="radio" name="pfType" value="${k}" ${profile.type === k ? 'checked' : ''}><span>${typeStar(k)}${t.label}<small>${t.hint}</small></span></label>`).join('')}</div></div>
       <div class="field"><span class="field-label">Firma</span>
         <div class="sig-pad"><canvas id="sigPad" width="900" height="300" aria-label="Disegna qui la tua firma"></canvas><span id="sigHint">Firma qui col dito</span></div>
         <button type="button" class="link-btn" data-act="sig-clear">Cancella la firma</button>
