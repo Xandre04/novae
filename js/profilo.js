@@ -162,7 +162,7 @@ function renderProfile(aid, focus) {
     Recensioni: other ? ['Nessuna recensione', 'Non ha ancora recensito opere.'] : ['La tua prima recensione', 'Apri un\'opera in Scopri, scegli le stelle e scrivi cosa ne pensi.'],
   }[profTab] || ['', ''];
   const emptyBtn = locked ? `<button class="btn-accent" data-act="follow" data-a="${aid}">Segui</button>`
-    : !other && profTab === 'Opere' ? `<button class="btn-accent" data-act="publish">${type === 'utente' ? 'Pubblica per i follower' : 'Pubblica opera'}</button>` : '';
+    : '';
   const colHead = col ? `<div class="col-head">
       <p class="col-title"><img src="${STAR_SRC}" alt="" aria-hidden="true">${col.name}<small>${list.length} ${label(list.length, 'opere')}</small></p>
       ${col.desc ? `<p class="col-desc">${col.desc}</p>` : ''}
@@ -195,7 +195,7 @@ function renderProfile(aid, focus) {
   const bar = (act, text, extra = '', cls = 'btn-ghost') => `<button class="${cls}" data-act="${act}" ${extra}>${text}</button>`;
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
-      ${other ? '' : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
+      ${other || !banner ? '' : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
     </div>
     <header class="ph-head">
       <div class="ph-id">
@@ -222,7 +222,7 @@ function renderProfile(aid, focus) {
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
-    ${col ? '' : `<p class="ph-cap">${tabName(profTab)}${profTab === 'Recensioni' ? '' : `<span> · ${list.length} ${label(list.length, 'opere')}</span>`}</p>`}
+    ${col || !list.length ? '' : `<p class="ph-cap">${tabName(profTab)}${profTab === 'Recensioni' ? '' : `<span> · ${list.length} ${label(list.length, 'opere')}</span>`}</p>`}
     ${profTab === 'Costellazioni' ? colStrip(cols, col, !other) : ''}
     ${colHead}
     ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
