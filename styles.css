@@ -1292,10 +1292,8 @@ img.broken { visibility: hidden; }
 .ph-main .bio { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin-top: 12px; overflow-wrap: anywhere; }
 .ph-main .bio-empty, .ph-main .prof-link, .ph-main .mutual { margin-top: 10px; }
 .ph-main .prof-cta { justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
-.bar-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); font-size: 16px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); transition: transform .16s var(--ease-out), color .15s; }
-.bar-btn:active { transform: scale(.97); }
-.bar-btn[aria-pressed="true"] { color: var(--ink-3); }
-.bar-btn .dots { font-size: 18px; letter-spacing: .12em; }
+.ph-main .prof-cta .btn-accent, .ph-main .prof-cta .btn-ghost { padding: 9px 20px; font-size: 14px; font-weight: 600; }
+.ph-main .prof-cta .ph-more { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 22px; }
 .ph-show { flex: none; width: 64px; height: 64px; display: grid; place-items: center; font-size: 64px; color: var(--ink); }
 .ph-show:active { transform: scale(.95); }
 .ph-tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 12px 16px 0; }

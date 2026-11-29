@@ -192,7 +192,7 @@ function renderProfile(aid, focus) {
       <span class="pc-title">${w.t}</span>
     </a>`;
   };
-  const bar = (act, text, extra = '') => `<button class="bar-btn" data-act="${act}" ${extra}>${text}</button>`;
+  const bar = (act, text, extra = '', cls = 'btn-ghost') => `<button class="${cls}" data-act="${act}" ${extra}>${text}</button>`;
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
       ${other ? '' : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
@@ -213,10 +213,10 @@ function renderProfile(aid, focus) {
         ${other && !isBlocked ? mutualHtml(aid) : ''}
         <div class="prof-cta">${other
           ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
-            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`)
+            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-ghost' : 'btn-accent')
               + bar('subscribe', subbed.has(aid) ? 'Abbonato' : 'Abbonamento', `data-a="${aid}" aria-pressed="${subbed.has(aid)}"`)
-              + bar('prof-more', '<span class="dots" aria-hidden="true">•••</span>', `data-a="${aid}" aria-label="Altre azioni"`)
-          : (type === 'critico' ? '<a class="bar-btn" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica')) + bar('edit-profile', 'Modifica')}</div>
+              + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
+          : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>
       </div>
       ${list.length && !isBlocked ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra"><i class="ph-light ph-image"></i></button>` : ''}
     </div>
