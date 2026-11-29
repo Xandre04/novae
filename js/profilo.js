@@ -222,7 +222,6 @@ function renderProfile(aid, focus) {
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
-    <hr class="ph-dash">
     ${col ? '' : `<p class="ph-cap">${tabName(profTab)}${profTab === 'Recensioni' ? '' : `<span> · ${list.length} ${label(list.length, 'opere')}</span>`}</p>`}
     ${profTab === 'Costellazioni' ? colStrip(cols, col, !other) : ''}
     ${colHead}
