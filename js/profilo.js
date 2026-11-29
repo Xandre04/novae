@@ -199,7 +199,7 @@ function renderProfile(aid, focus) {
     </div>
     <header class="ph-head">
       <div class="ph-id">
-        <h1>@${a.handle}</h1>
+        <h1 style="--n:${a.handle.length + 1}" title="@${a.handle}">@${a.handle}</h1>
         <p class="type-line t-${type}">${typeStar(type)}<span>${TYPES[type].label}</span></p>
         <p class="ph-name">${a.name}<span class="place"><i class="ph-light ph-map-pin"></i>${a.country}</span></p>
       </div>
@@ -218,11 +218,12 @@ function renderProfile(aid, focus) {
               + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
           : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>
       </div>
-      ${list.length && !isBlocked ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra"><i class="ph-light ph-image"></i></button>` : ''}
+      ${list.length && !isBlocked ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra"><i class="ph-light ph-image"></i><span>Mostra</span></button>` : ''}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
     <hr class="ph-dash">
+    ${col ? '' : `<p class="ph-cap">${tabName(profTab)}${profTab === 'Recensioni' ? '' : `<span> · ${list.length} ${label(list.length, 'opere')}</span>`}</p>`}
     ${profTab === 'Costellazioni' ? colStrip(cols, col, !other) : ''}
     ${colHead}
     ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}

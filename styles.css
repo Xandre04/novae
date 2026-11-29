@@ -1324,3 +1324,17 @@ img.broken { visibility: hidden; }
 .pc-stats i { font-size: 13px; }
 .pc-stats .ph-heart { color: var(--accent-hi); }
 .pc-title { padding: 5px 7px 6px; border-top: 2px solid var(--ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* profile polish: the handle stays on one line (smaller when long), Mostra sits with the buttons, the open tab is named */
+.ph-id h1 { font-size: clamp(22px, calc((var(--col) - 170px) / (var(--n) * .56)), 46px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; padding-bottom: 2px; }
+.ph-body { align-items: flex-end; }
+.ph-show { width: auto; height: auto; gap: 2px; margin-bottom: 10px; font-size: 44px; color: var(--ink-2); transition: transform .16s var(--ease-out), color .15s; }
+.ph-show span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.ph-show:hover { color: var(--ink); }
+.ph-stats span span { color: var(--ink-2); }
+.ph-tabs button { transition: transform .16s var(--ease-out), opacity .15s; }
+.ph-tabs button:active { transform: scale(.94); }
+.ph-cap { text-align: center; margin: 12px 16px 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.ph-cap span { color: var(--ink-3); font-weight: 500; letter-spacing: .06em; text-transform: none; }
+.ph-sort { margin-top: 10px; }
+.ph-sort button + button { border-left: 1.5px solid var(--line-hi); }
