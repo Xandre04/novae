@@ -22,7 +22,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 
 - **Invito**: si entra con un codice o un QR.
 - **Menu principale**: le 8 sezioni attorno alla stella NOVAE.
-- **Scopri**: due modi di guardare le stesse opere, scelti in alto.
+- **Scopri**: due modi di guardare le stesse opere, scelti in alto o scorrendo a sinistra e a destra.
   - In entrambi, alcuni post scorrono di lato: dopo l'opera ci sono i contenuti **Correlati** (bozza, studio). Chi pubblica può aggiungere fino a 4 foto.
   - **Sfoglia**: il feed a post, in stile X. Tocca l'immagine per aprire il feed come una mostra, partendo da quell'opera (cornice, targhetta con autore, parete del suo colore); tocca il resto del post o il fumetto per i commenti.
   - **Scorri**: le opere a schermo intero una dopo l'altra, come Reels e TikTok. Tocca per mettere in pausa, doppio tocco per il mi piace.
@@ -64,6 +64,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 | Doppio tocco sulla stella | Tornare al menu principale |
 | Trascinare giù un pannello, o il tasto indietro del telefono | Chiudere il pannello o la mostra |
 | Trascinare giù il feed dall'alto | Aggiornare il feed |
+| Scorrere a sinistra / destra in Scopri | Passare tra Sfoglia e Scorri (anche frecce → ←) |
 | `/` | Cercare opere e artisti |
 | `Esc` | Chiudere pannelli, mostra, ricerca e ruota |
 | Frecce ↑ ↓ in Scorri, ← → in Novae | Opera precedente o successiva, paese precedente o successivo |

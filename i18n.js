@@ -274,14 +274,18 @@ window.NOVAE_I18N = { en: {} };
   const isName = n => typeof ARTISTS !== 'undefined' && Object.values(ARTISTS).some(x => x.name === n || x.name.split(' ')[0] === n);
   const norm = s => s.replace(/[‘’]/g, "'");
   const D = Object.fromEntries(Object.entries(dict).map(([k, v]) => [norm(k), v]));
+  const TR_CACHE = new Map();
   function tr(s) {
+    const hit = TR_CACHE.get(s);
+    if (hit !== undefined) return hit;
     const core = s.trim();
     if (!core) return s;
     const k = norm(core);
     let out = D[k];
     if (out === undefined) for (const [re, f] of rules) { const m = k.match(re); if (m) { out = typeof f === 'string' ? f : f(...m); if (out !== m[0]) break; out = undefined; } }
-    if (out === undefined) return s;
-    return s.slice(0, s.indexOf(core[0])) + out + s.slice(s.lastIndexOf(core.slice(-1)) + 1); // keep the spaces around it
+    const res = out === undefined ? s : s.slice(0, s.indexOf(core[0])) + out + s.slice(s.lastIndexOf(core.slice(-1)) + 1); // keep the spaces around it
+    if (window.__novaeReady && TR_CACHE.size < 2000) TR_CACHE.set(s, res);
+    return res;
   }
   window.NOVAE_I18N.en.tr = tr;
 })();

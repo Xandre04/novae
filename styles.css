@@ -971,15 +971,21 @@ body.out .dock { display: none; } /* reading the rules before entering: no app n
 .x-meta > :not(.x-name) { flex: none; white-space: nowrap; }
 .x-desc, .x-reply p, .x-title, .bubble, .comment p, .review-text, .notif p, .reel-desc, .reel-meta h2, .prof-top p, .m-feature h2, .d-desc p, .sr strong, .thread strong { overflow-wrap: anywhere; }
 
-/* Feed / Reel switch on Scopri */
-.mode-tabs { display: flex; justify-content: center; gap: 26px; }
-.mode-tabs a { position: relative; padding: 6px 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: color .2s ease; }
-.mode-tabs a.on { color: var(--ink); }
-.mode-tabs a.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px; background: currentColor; }
-#feed .mode-tabs { position: sticky; top: 0; z-index: 5; padding: 10px 0 8px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.vista .mode-tabs { position: absolute; top: 14px; left: 0; right: 0; z-index: 5; pointer-events: none; }
-.vista .mode-tabs a { pointer-events: auto; color: rgba(255, 255, 255, .6); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
-.vista .mode-tabs a.on { color: #fff; }
+/* Feed / Reel switch on Scopri (matches profile .ph-sort pill buttons) */
+.mode-tabs { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.mode-tabs button {
+  padding: 6px 14px; border: 1.5px solid rgba(255, 255, 255, .18); border-radius: 999px;
+  background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--ink-2); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  text-decoration: none; transition: color .15s, background-color .15s, border-color .15s, transform .16s var(--ease-out);
+}
+.mode-tabs button:hover { color: var(--ink); background: rgba(255, 255, 255, .13); }
+.mode-tabs button:active { transform: scale(.97); }
+.mode-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mode-tabs button.on:hover { background: var(--accent); color: #fff; }
+#feed .mode-tabs { position: sticky; top: 0; z-index: 5; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.vista .mode-tabs { position: absolute; top: 10px; left: 0; right: 0; z-index: 5; pointer-events: none; }
+.vista .mode-tabs button { pointer-events: auto; }
 
 /* full-screen image preview from Sfoglia */
 @keyframes show-in { from { opacity: 0; } }
@@ -1606,4 +1612,49 @@ img.broken { visibility: hidden; }
 .pcard { border-radius: 10px; }
 .pcard.collab .pc-media { border-radius: 9px 9px 0 0; }
 .lat-img { border-radius: 10px; }
-.bc { border-radius: 16px; }
+.bc { border-radius: 16px; overflow: hidden; isolation: isolate; }
+.bc-top { border-radius: 15px 15px 0 0; }
+/* Scopri: single-layer GPU swipe between Sfoglia (feed) and Scorri (reels) */
+body.swiping { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+#feed.xfeed, #reels { touch-action: pan-y; }
+.car { touch-action: pan-x pan-y; }
+.vista.swipe-moving {
+  will-change: transform;
+  contain: layout style paint;
+  box-shadow: -10px 0 32px rgba(0, 0, 0, .55);
+}
+.vista.swipe-moving .reel:not(.active) { visibility: hidden; }
+.vista.swipe-moving .reel-media img { transition: none !important; transform: none !important; }
+.vista.swipe-moving .rate-pill,
+.vista.swipe-moving .reel-cat,
+body.swipe-active .dock,
+body.swipe-active #feed .mode-tabs,
+body.swipe-active .mode-tabs button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.vista.swipe-moving .reel-rail .act,
+.vista.swipe-moving .reel-tags { filter: none; }
+body.swipe-active .ph-img { animation: none; }
+.screen.no-anim { animation: none !important; }
+.screen[data-screen="vista"].swipe-peek {
+  display: block; position: fixed; inset: 0; width: 100%; height: 100dvh;
+  margin: 0; pointer-events: none; z-index: 4; animation: none !important;
+}
+.screen[data-screen="scopri"].swipe-peek {
+  display: block; position: fixed; inset: 0; width: var(--col); height: 100dvh; margin: 0 auto;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: var(--bg);
+  pointer-events: none; z-index: 2; animation: none !important;
+}
+.screen[data-screen="scopri"].swipe-peek::-webkit-scrollbar { display: none; }
+.screen[data-screen="vista"].swipe-front > .vista { z-index: 4; }
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-screen="vista"].active.slide-in-r { animation: none; }
+  .screen[data-screen="vista"].active.slide-in-r > .vista { animation: feedInR .24s cubic-bezier(.22, 1, .36, 1); }
+  .screen.active.slide-in-l { animation: feedInL .24s cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes feedInR { from { opacity: .4; transform: translate3d(24%, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes feedInL { from { opacity: .4; transform: translate3d(-24%, 0, 0); } to { opacity: 1; transform: none; } }
+/* Profile sort panel: 1:1 GPU-composited horizontal swipe between Popular / Top Rated / Most Liked */
+.ph-sort-wrap { position: relative; overflow: hidden; touch-action: pan-y; }
+.ph-sort-panel.ph-moving { will-change: transform; contain: layout style paint; }
+.ph-sort-panel.ph-moving .pc-rate { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ph-sort-panel.ph-moving .ph-img { animation: none; }
+.ph-sort-panel.ph-sort-peek { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }

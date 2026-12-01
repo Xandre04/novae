@@ -42,7 +42,32 @@ const thumbOf = w => w.ts ? w.img : pic(w.id, 300, 300);
 const MY_PICKS = readJSON('novae.picks', []);
 const savePicks = () => store.set('novae.picks', JSON.stringify(MY_PICKS));
 let profAll = false; // the grid shows 6 works until "Vedi tutte"
+const PROF_SORTS = ['pop', 'voti', 'cuori'];
 let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
+let profCtx = null; // active profile sort context, so swiping/clicking tabs slides cleanly without rebuilding #profile
+let finishProfSlide = null;
+const sortProfList = (base, key) => base.slice().sort(
+  { voti: (x, y) => y.rating - x.rating, cuori: (x, y) => likeCount(y) - likeCount(x) }[key] || ((x, y) => y.views - x.views)
+);
+function profPanelHtml(key) {
+  if (!profCtx) return '';
+  const list = sortProfList(profCtx.base, key);
+  return list.length
+    ? `<div class="pgrid">${(profAll ? list : list.slice(0, 3)).map(profCtx.card).join('')}</div>${!profAll && list.length > 3 ? '<button class="ph-more-all" data-act="pall">Mostra tutto</button>' : ''}`
+    : `<div class="empty">${starSvg()}<strong>${profCtx.empty[0]}</strong><p>${profCtx.empty[1]}</p>${profCtx.emptyBtn}</div>`;
+}
+function warmPaneImgs(el) {
+  $$('img', el).forEach(im => {
+    im.loading = 'eager';
+    if (im.complete && im.naturalWidth) { im.classList.add('loaded'); im.parentElement?.classList.add('loaded'); }
+  });
+}
+function syncProfSortUi(key) {
+  profSort = key;
+  if (profCtx) showList = { works: sortProfList(profCtx.base, key), name: profCtx.name };
+  $$('#profile .ph-sort button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === key)));
+}
+let selectProfSort = (key, aid) => { profSort = key; renderProfile(aid || undefined); };
 let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
 let profOf = null; // whose profile is on screen (a new one starts on its first tab)
 const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
@@ -158,9 +183,9 @@ function renderProfile(aid) {
   const picks = type === 'critico' ? [] : other ? own.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 3)
     : MY_PICKS.map(i => byId[i]).filter(Boolean).slice(0, 6);
   const reviews = type === 'critico' ? reviewsOf(id) : [];
-  const sortFn = { voti: (x, y) => y.rating - x.rating, cuori: (x, y) => likeCount(y) - likeCount(x) }[profSort] || ((x, y) => y.views - x.views);
-  const list = (profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
-    : profTab === 'Salvate' ? savedList : profTab === 'Opere' ? own : []).slice().sort(sortFn);
+  const base = profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
+    : profTab === 'Salvate' ? savedList : profTab === 'Opere' ? own : [];
+  const list = sortProfList(base, profSort);
   showList = { works: list, name: a.name };
   const first = a.name.split(' ')[0];
   const empty = {
@@ -196,6 +221,8 @@ function renderProfile(aid) {
       <span class="pc-title">${w.t}</span>
     </a>`;
   };
+  finishProfSlide?.();
+  profCtx = profTab !== 'Recensioni' && !isBlocked ? { base, card, empty, emptyBtn, name: a.name, aid: aid || '' } : null;
   const bar = (act, text, extra = '', cls = 'btn-ghost') => `<button class="${cls}" data-act="${act}" ${extra}>${text}</button>`;
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
@@ -223,14 +250,208 @@ function renderProfile(aid) {
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
     ${profTab !== 'Recensioni' ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
-      : list.length ? `<div class="pgrid">${(profAll ? list : list.slice(0, 3)).map(w => card(w)).join('')}</div>
-        ${!profAll && list.length > 3 ? `<button class="ph-more-all" data-act="pall">Mostra tutto</button>` : ''}`
+      : profTab !== 'Recensioni' ? `<div class="ph-sort-wrap" data-a="${aid || ''}"><div class="ph-sort-panel">${profPanelHtml(profSort)}</div></div>`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
       : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
     ${profExtras(id, { other, type, own, cats, stats, banner })}`}`;
   queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
+
+// Smooth 1:1 GPU-composited horizontal swipe & tab slide on the profile sort panel (Popular / Top Rated / Most Liked)
+(() => {
+  const root = $('#profile');
+  if (!root) return;
+  let drag = null, settling = null, raf = 0, blockClick = false, blockT = 0, lastTouch = -1000;
+  const FLICK_MIN = 18, FLICK_VEL = .22;
+  const stopRaf = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  const clearEl = el => { if (el) { el.classList.remove('ph-moving'); el.style.transition = el.style.transform = el.style.pointerEvents = ''; } };
+  const armBlock = () => { blockClick = true; clearTimeout(blockT); blockT = setTimeout(() => { blockClick = false; }, 50); };
+  const targetKey = dir => {
+    const i = PROF_SORTS.indexOf(profSort) + dir;
+    return i >= 0 && i < PROF_SORTS.length ? PROF_SORTS[i] : null;
+  };
+  const mountPeek = (wrap, key, x) => {
+    const el = document.createElement('div');
+    el.className = 'ph-sort-panel ph-sort-peek ph-moving';
+    el.innerHTML = profPanelHtml(key);
+    warmPaneImgs(el);
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${x}px, 0, 0)`;
+    wrap.append(el);
+    return el;
+  };
+  const slideSettle = ({ wrap, outEl, inEl, key, dir, w, curX, vel, commit }) => {
+    const rem = commit ? Math.max(0, w - Math.abs(curX)) : Math.abs(curX);
+    const dur = reduceMotion || rem < 2 ? 0
+      : Math.round(Math.max(150, Math.min(250, 120 + (rem / Math.max(1, w)) * 150 - Math.min(70, Math.abs(vel) * 55))));
+    let done = false, timer = 0;
+    const finish = () => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      if (settling?.finish === finish) settling = null;
+      if (commit && inEl) {
+        outEl.remove();
+        inEl.classList.remove('ph-sort-peek');
+        clearEl(inEl);
+      } else {
+        inEl?.remove();
+        clearEl(outEl);
+      }
+      wrap.style.minHeight = '';
+    };
+    if (commit && key) syncProfSortUi(key); // turn the new tab pill red immediately on release
+    if (dur === 0) { finish(); return; }
+    if (commit && inEl) { outEl.style.pointerEvents = 'none'; inEl.style.pointerEvents = 'auto'; }
+    void outEl.offsetWidth; // flush starting transform so even a 1-frame flick glides smoothly
+    const tr = `transform ${dur}ms cubic-bezier(.22, 1, .36, 1)`;
+    outEl.style.transition = tr;
+    outEl.style.transform = `translate3d(${commit ? -dir * w : 0}px, 0, 0)`;
+    if (inEl) {
+      inEl.style.transition = tr;
+      inEl.style.transform = `translate3d(${commit ? 0 : dir * w}px, 0, 0)`;
+    }
+    const watch = inEl || outEl;
+    const onEnd = e => { if (e.target === watch && e.propertyName === 'transform') { watch.removeEventListener('transitionend', onEnd); finish(); } };
+    watch.addEventListener('transitionend', onEnd);
+    timer = setTimeout(() => { watch.removeEventListener('transitionend', onEnd); finish(); }, dur + 60);
+    settling = { finish };
+  };
+
+  finishProfSlide = () => { stopRaf(); if (settling) settling.finish(); if (drag) { drag.inEl?.remove(); clearEl(drag.outEl); drag.wrap.style.minHeight = ''; drag = null; } };
+
+  selectProfSort = (key, aid) => {
+    if (key === profSort) return;
+    if (settling) settling.finish();
+    const wrap = $('.ph-sort-wrap', root), outEl = wrap?.querySelector('.ph-sort-panel:not(.ph-sort-peek)');
+    if (!wrap || !outEl || !profCtx) { profSort = key; renderProfile(aid || undefined); return; }
+    const dir = PROF_SORTS.indexOf(key) > PROF_SORTS.indexOf(profSort) ? 1 : -1;
+    const w = wrap.clientWidth || innerWidth;
+    wrap.style.minHeight = outEl.offsetHeight + 'px';
+    outEl.classList.add('ph-moving');
+    outEl.style.transition = 'none';
+    outEl.style.transform = 'translate3d(0, 0, 0)';
+    const inEl = mountPeek(wrap, key, dir * w);
+    slideSettle({ wrap, outEl, inEl, key, dir, w, curX: 0, vel: .5, commit: true });
+  };
+
+  const paint = d => {
+    const dir = d.dx < 0 ? 1 : -1;
+    const key = targetKey(dir);
+    if (!key) {
+      d.outEl.style.transform = 'translate3d(0, 0, 0)';
+      if (d.inEl) d.inEl.style.transform = `translate3d(${d.peekDir * d.w}px, 0, 0)`;
+      return;
+    }
+    if (!d.inEl || d.peekDir !== dir) {
+      d.inEl?.remove();
+      d.peekDir = dir; d.peekKey = key;
+      d.inEl = mountPeek(d.wrap, key, dir * d.w);
+    }
+    const shift = -dir * Math.min(d.w, Math.abs(d.dx));
+    d.outEl.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+    d.inEl.style.transform = `translate3d(${(shift + dir * d.w).toFixed(1)}px, 0, 0)`;
+  };
+  const schedulePaint = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (drag?.locked === 'h') paint(drag); });
+  };
+
+  const begin = (x, y, target, id, mouse) => {
+    if (typeof overlayOpen === 'function' && overlayOpen()) return;
+    if (target.closest('.ps-row, .ph-tabs, button, input, textarea, select')) return;
+    const wrap = target.closest('.ph-sort-wrap');
+    if (!wrap || !profCtx) return;
+    if (settling) settling.finish(); // finish any in-flight slide so rapid swipes never stall
+    const outEl = wrap.querySelector('.ph-sort-panel:not(.ph-sort-peek)');
+    if (!outEl) return;
+    drag = {
+      id, mouse, wrap, outEl, inEl: null, peekDir: 0, peekKey: null,
+      w: wrap.clientWidth || innerWidth,
+      x0: x, y0: y, lastX: x, lastT: performance.now(), dx: 0, vel: 0, locked: null,
+    };
+  };
+  const move = (x, y, e) => {
+    if (!drag) return;
+    const dx = x - drag.x0, dy = y - drag.y0;
+    if (drag.locked === null) {
+      if (drag.mouse && getSelection()?.toString()) { drag = null; return; }
+      if (Math.hypot(dx, dy) < (drag.mouse ? 12 : 7)) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.25 || !targetKey(dir)) { drag.locked = 'v'; return; }
+      drag.locked = 'h';
+      if (drag.mouse) getSelection()?.removeAllRanges();
+      drag.wrap.style.minHeight = drag.outEl.offsetHeight + 'px';
+      drag.outEl.classList.add('ph-moving');
+      drag.outEl.style.transition = 'none';
+      drag.dx = dx; drag.lastX = x; drag.lastT = performance.now();
+      paint(drag); // immediate frame 0 response
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (drag.locked !== 'h') return;
+    if (e.cancelable) e.preventDefault();
+    const now = performance.now(), dt = Math.max(8, now - drag.lastT);
+    drag.vel = drag.vel * .4 + (x - drag.lastX) / dt * .6;
+    drag.dx = dx; drag.lastX = x; drag.lastT = now;
+    schedulePaint();
+  };
+  const end = cancelled => {
+    stopRaf();
+    const d = drag;
+    if (!d) return;
+    drag = null;
+    if (d.locked !== 'h') return;
+    if (d.mouse) armBlock();
+    paint(d);
+    const dir = d.dx < 0 ? 1 : -1, abs = Math.abs(d.dx);
+    const key = targetKey(dir);
+    const thresh = Math.min(64, d.w * .18);
+    const fresh = performance.now() - d.lastT < 120;
+    const flick = fresh && abs >= FLICK_MIN && Math.sign(d.vel) === -dir && Math.abs(d.vel) >= FLICK_VEL;
+    const commit = !cancelled && !!key && d.peekDir === dir && (abs >= thresh || flick);
+    if (commit) buzz();
+    slideSettle({
+      wrap: d.wrap, outEl: d.outEl, inEl: d.inEl, key,
+      dir: d.peekDir || dir, w: d.w,
+      curX: commit || d.peekDir === dir ? Math.min(d.w, abs) : 0,
+      vel: d.vel, commit,
+    });
+  };
+
+  root.addEventListener('touchstart', e => {
+    lastTouch = performance.now();
+    if (e.touches.length !== 1) { if (drag && !drag.mouse) end(true); return; }
+    begin(e.touches[0].clientX, e.touches[0].clientY, e.target, e.touches[0].identifier, false);
+  }, { passive: true });
+  root.addEventListener('touchmove', e => {
+    if (!drag || drag.mouse) return;
+    if (e.touches.length > 1) { end(true); return; }
+    const t = [...e.touches].find(p => p.identifier === drag.id);
+    if (t) move(t.clientX, t.clientY, e);
+  }, { passive: false });
+  root.addEventListener('touchend', e => {
+    lastTouch = performance.now();
+    if (drag && !drag.mouse && [...e.changedTouches].some(p => p.identifier === drag.id)) end(false);
+  }, { passive: true });
+  root.addEventListener('touchcancel', () => { if (drag && !drag.mouse) end(true); });
+
+  root.addEventListener('mousedown', e => {
+    if (e.button === 0 && performance.now() - lastTouch >= 600) begin(e.clientX, e.clientY, e.target, 0, true);
+  });
+  window.addEventListener('mousemove', e => {
+    if (!drag?.mouse) return;
+    if (!(e.buttons & 1)) { end(true); return; }
+    move(e.clientX, e.clientY, e);
+  });
+  window.addEventListener('mouseup', () => { if (drag?.mouse) end(false); });
+  root.addEventListener('dragstart', e => { if (e.target.closest('.ph-sort-wrap')) e.preventDefault(); });
+  root.addEventListener('click', e => {
+    if (!blockClick) return;
+    blockClick = false; clearTimeout(blockT);
+    e.stopPropagation(); e.preventDefault();
+  }, true);
+})();
 
 /* ---------------- Publish + edit profile (local only, this device) ---------------- */
 function compressImage(file, max = 1080) {

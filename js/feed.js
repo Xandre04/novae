@@ -100,13 +100,60 @@ function postX(w) {
   </article>`;
 }
 // Sfoglia (list) / Scorri (full-screen) switch at the top of Scopri, like Instagram's "Per te / Amici": same works, two ways to browse
-const modeTabs = on => `<nav class="mode-tabs" aria-label="Modo di vista"><a href="#scopri" ${on === 'feed' ? 'class="on" aria-current="page"' : ''}>Sfoglia</a><a href="#vista" ${on === 'reel' ? 'class="on" aria-current="page"' : ''}>Scorri</a></nav>`;
+const modeTabs = on => `<nav class="mode-tabs" aria-label="Modo di vista"><button type="button" data-act="mode" data-v="scopri" aria-pressed="${on === 'feed'}" ${on === 'feed' ? 'class="on" aria-current="page"' : ''}>Sfoglia</button><button type="button" data-act="mode" data-v="vista" aria-pressed="${on === 'reel'}" ${on === 'reel' ? 'class="on" aria-current="page"' : ''}>Scorri</button></nav>`;
 const feedList = () => [...MINE, ...FEED].filter(w => !hidden.has(w.id) && !muted.has(w.a) && canSee(w));
-function renderFeed() {
+// the work currently in view in Sfoglia, so swiping into Scorri picks up from there
+function visibleFeedWork() {
+  if (window.scrollY < 40) return null;
+  const aim = innerHeight * .35;
+  let best = null, dist = Infinity;
+  for (const p of $$('#feed .xpost[data-thread]')) {
+    const r = p.getBoundingClientRect();
+    if (r.bottom < 60 || r.top > innerHeight) continue;
+    const d = Math.abs((r.top + r.bottom) / 2 - aim);
+    if (d < dist) { dist = d; best = p.dataset.thread; }
+  }
+  return best;
+}
+// remember the post currently at the top of Sfoglia, so swiping back from Scorri renders only the visible slice first
+let feedAnchor = null;
+function captureFeedAnchor() {
+  if (window.scrollY < 40) { feedAnchor = null; return; }
+  for (const p of $$('#feed .xpost[data-thread]')) {
+    const r = p.getBoundingClientRect();
+    if (r.bottom > 56) { feedAnchor = { id: p.dataset.thread, top: Math.round(r.top) }; return; }
+  }
+  feedAnchor = null;
+}
+function renderFeed(peek = false) {
   const list = feedList();
-  $('#feed').className = 'xfeed';
-  $('#feed').innerHTML = modeTabs('feed') + (list.length ? list.map(postX).join('')
-    : `<div class="empty">${starSvg()}<strong>Hai nascosto tutto</strong><p>Le opere che segni "Non mi interessa" spariscono da qui.</p><button class="btn-ghost" data-act="unhide-all">Mostrale di nuovo</button></div>`);
+  const root = $('#feed');
+  root.className = 'xfeed';
+  if (!list.length) {
+    root.innerHTML = modeTabs('feed') + `<div class="empty">${starSvg()}<strong>Hai nascosto tutto</strong><p>Le opere che segni "Non mi interessa" spariscono da qui.</p><button class="btn-ghost" data-act="unhide-all">Mostrale di nuovo</button></div>`;
+    return null;
+  }
+  if (!peek) {
+    root.innerHTML = modeTabs('feed') + list.map(postX).join('');
+    return null;
+  }
+  // during a live swipe back from Scorri, render only the 3-4 visible posts (~10x faster on mobile)
+  const idx = feedAnchor ? Math.max(0, list.findIndex(w => w.id === feedAnchor.id)) : 0;
+  const from = feedAnchor ? Math.max(0, Math.min(idx > 0 ? idx - 1 : 0, Math.max(0, list.length - 4))) : 0;
+  const to = Math.min(list.length, from + 4);
+  root.innerHTML = modeTabs('feed') + list.slice(from, to).map(postX).join('');
+  return { list, from, to, anchor: feedAnchor };
+}
+function hydrateFeed(slice) {
+  if (!slice) return;
+  const { list, from, to, anchor } = slice;
+  const root = $('#feed');
+  const tabs = $('.mode-tabs', root);
+  if (!tabs) return;
+  const anchorEl = anchor ? $(`.xpost[data-thread="${anchor.id}"]`, root) : null;
+  if (from > 0) tabs.insertAdjacentHTML('afterend', list.slice(0, from).map(postX).join(''));
+  if (to < list.length) root.insertAdjacentHTML('beforeend', list.slice(to).map(postX).join(''));
+  if (anchorEl) window.scrollTo(0, Math.max(0, anchorEl.offsetTop - anchor.top));
 }
 
 /* ---------------- Post comments page (#post/id), like an X thread ---------------- */
@@ -281,31 +328,39 @@ function reelHtml(w) {
 // images at once ran out of memory and Safari closed the page. Near ones load, far ones are let go.
 // (No "Correlati" carousel in Scorri: a sideways snapping scroller inside the vertical snapping reels crashed iPhone Safari.
 // They stay in Sfoglia.)
-function windowReels(reels, at) {
+let vistaScrollHandler = null, vistaPending = null;
+function windowReels(reels, at, radius = 2) {
   $$('.reel', reels).forEach((r, j) => {
     const d = Math.abs(j - at);
     $$('.reel-media img[data-src]', r).forEach(im => {
-      if (d <= 2) { if (!im.getAttribute('src')) im.src = im.dataset.src; }
-      else if (d > 4 && im.getAttribute('src')) { im.removeAttribute('src'); im.classList.remove('loaded'); im.parentElement.classList.remove('loaded'); }
+      if (d <= radius) {
+        if (d === 0) im.loading = 'eager';
+        if (!im.getAttribute('src')) im.src = im.dataset.src;
+      } else if (d > 4 && im.getAttribute('src')) {
+        im.removeAttribute('src'); im.classList.remove('loaded'); im.parentElement.classList.remove('loaded');
+      }
     });
   });
 }
-function renderVista(id) {
-  const all = [...MINE, ...FEED].filter(w => (!hidden.has(w.id) && !muted.has(w.a) && canSee(w)) || w.id === id);
-  const start = byId[id] || all[0];
-  const list = all.includes(start) ? all : [start, ...all]; // e.g. a film opened from Cinema e video
-  const root = $('#vista');
-  root.className = 'vista';
-  root.innerHTML = `
-    ${modeTabs('reel')}
-    <p class="vista-hint" aria-hidden="true"><i class="ph-light ph-hand-swipe-up"></i>Scorri per la prossima</p>
-    <div class="reels" id="reels">${list.map(reelHtml).join('')}</div>`;
-  const reels = $('#reels');
-  reels.scrollTop = reels.querySelector(`[data-id="${start.id}"]`).offsetTop;
-  windowReels(reels, list.indexOf(start));
+function activateVista() {
+  const root = $('#vista'), reels = $('#reels');
+  if (!root || !reels) return;
+  // if opened from a live swipe peek (1 reel), insert the remaining reels cleanly around the active one
+  if (vistaPending) {
+    const { list, idx } = vistaPending;
+    vistaPending = null;
+    const activeEl = reels.firstElementChild;
+    if (idx > 0) reels.insertAdjacentHTML('afterbegin', list.slice(0, idx).map(reelHtml).join(''));
+    if (idx + 1 < list.length) reels.insertAdjacentHTML('beforeend', list.slice(idx + 1).map(reelHtml).join(''));
+    if (activeEl && idx > 0) reels.scrollTop = activeEl.offsetTop;
+  }
+  const list = $$('.reel', reels);
+  const at = Math.max(0, list.findIndex(r => r.dataset.id === root.dataset.id));
+  windowReels(reels, at, 2);
+  if (vistaScrollHandler) reels.removeEventListener('scroll', vistaScrollHandler);
   let wr = 0; // as you scroll, the reel on screen decides which pictures are held (once per frame)
-  reels.addEventListener('scroll', () => { if (!wr) wr = requestAnimationFrame(() => { wr = 0; windowReels(reels, Math.round(reels.scrollTop / reels.clientHeight)); }); }, { passive: true });
-  root.dataset.id = start.id;
+  vistaScrollHandler = () => { if (!wr) wr = requestAnimationFrame(() => { wr = 0; windowReels(reels, Math.round(reels.scrollTop / reels.clientHeight)); }); };
+  reels.addEventListener('scroll', vistaScrollHandler, { passive: true });
   if (!store.get('novae.reelHint')) { root.classList.add('hint'); store.set('novae.reelHint', '1'); }
   reelObserver?.disconnect();
   reelObserver = new IntersectionObserver(entries => entries.forEach(en => {
@@ -318,7 +373,41 @@ function renderVista(id) {
       curHash = h; trail[trail.length - 1] = h; cur.param = wid;
     }
   }), { root: reels, threshold: .6 });
-  $$('.reel', reels).forEach(r => reelObserver.observe(r));
+  list.forEach(r => reelObserver.observe(r));
+}
+function renderVista(id, peek = false) {
+  const all = [...MINE, ...FEED].filter(w => (!hidden.has(w.id) && !muted.has(w.a) && canSee(w)) || w.id === id);
+  const start = byId[id] || all[0];
+  const root = $('#vista');
+  root.className = 'vista';
+  vistaPending = null;
+  if (!start) {
+    root.innerHTML = `${modeTabs('reel')}<div class="empty" style="padding-top:24vh">${starSvg()}<strong>Hai nascosto tutto</strong><p>Le opere che segni "Non mi interessa" spariscono da qui.</p><button class="btn-ghost" data-act="unhide-all">Mostrale di nuovo</button></div>`;
+    delete root.dataset.id;
+    return null;
+  }
+  const list = all.includes(start) ? all : [start, ...all]; // e.g. a film opened from Cinema e video
+  const idx = list.indexOf(start);
+  root.dataset.id = start.id;
+  if (peek) {
+    // during a live swipe, render ONLY the single visible reel (zero layout/i18n freeze on mobile)
+    vistaPending = { list, idx };
+    root.innerHTML = `${modeTabs('reel')}<p class="vista-hint" aria-hidden="true"><i class="ph-light ph-hand-swipe-up"></i>Scorri per la prossima</p><div class="reels" id="reels">${reelHtml(start)}</div>`;
+    const reels = $('#reels');
+    reels.firstElementChild.classList.add('active');
+    windowReels(reels, 0, 0);
+    return start.id;
+  }
+  root.innerHTML = `
+    ${modeTabs('reel')}
+    <p class="vista-hint" aria-hidden="true"><i class="ph-light ph-hand-swipe-up"></i>Scorri per la prossima</p>
+    <div class="reels" id="reels">${list.map(reelHtml).join('')}</div>`;
+  const reels = $('#reels');
+  const startEl = reels.querySelector(`[data-id="${start.id}"]`);
+  startEl.classList.add('active');
+  reels.scrollTop = startEl.offsetTop;
+  activateVista();
+  return start.id;
 }
 function stepVista(dir) {
   const reels = $('#reels');

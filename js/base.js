@@ -21,7 +21,8 @@ if (LANG === 'en' && window.NOVAE_I18N) {
   // every interface text the app renders (text, placeholder, aria-label, title, prefilled values) is swapped as it appears
   document.documentElement.lang = 'en';
   const ATTRS = ['placeholder', 'aria-label', 'title', 'value'];
-  const fixText = n => { const v = T(n.data); if (v !== n.data) n.data = v; };
+  const ATTR_SEL = '[placeholder],[aria-label],[title],input[value]';
+  const fixText = n => { const d = n.data; if (!d || !d.trim()) return; const v = T(d); if (v !== d) n.data = v; };
   const fixEl = el => ATTRS.forEach(a => {
     const v = el.getAttribute(a);
     if (!v || (a === 'value' && el.tagName !== 'INPUT')) return;
@@ -30,7 +31,7 @@ if (LANG === 'en' && window.NOVAE_I18N) {
   const walk = root => {
     if (root.nodeType === 3) return fixText(root);
     if (root.nodeType !== 1 || root.matches('script, style')) return;
-    fixEl(root); root.querySelectorAll('*').forEach(fixEl);
+    fixEl(root); root.querySelectorAll(ATTR_SEL).forEach(fixEl);
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())) if (!n.parentElement.closest('script, style')) fixText(n);
   };
@@ -254,6 +255,7 @@ const profile = Object.assign({ name: T('Il tuo nome'), handle: LANG === 'en' ? 
 // the old default bio was a placeholder saved as real text: it's an empty bio (the profile invites you to write one)
 if (/^(Scrivi qui chi sei e cosa crei|Write who you are and what you make)/.test(profile.bio)) profile.bio = '';
 ARTISTS.me = { name: profile.name, handle: profile.handle, country: 'Italia', bio: profile.bio, type: profile.type };
+window.__novaeReady = 1;
 const MINE = readJSON('novae.mine', []);
 MINE.forEach(w => { w.disc = discOf(w.disc); WORKS.unshift(w); byId[w.id] = w; });
 function saveMine() {
