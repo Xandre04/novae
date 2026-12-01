@@ -22,7 +22,7 @@ const RENDER = {
   impostazioni: renderSettings,
 };
 const TITLES = {
-  invito: 'Invito', doc: 'Regole e privacy', scopri: 'Scopri', post: 'Post', vista: 'Opera', galleria: 'Galleria', stile: 'Stile', disciplina: 'Galleria', opera: 'Opera',
+  invito: 'Invito', doc: 'Regole e privacy', scopri: 'Scopri', post: 'Post', vista: 'Opera', galleria: 'Galleria', stile: 'Plus', disciplina: 'Galleria', opera: 'Opera',
   novae: 'Novae', mercato: 'Mercato', profilo: 'Profilo', artista: 'Artista', messaggi: 'Messaggi', impostazioni: 'Impostazioni',
 };
 const scrollMemo = new Map(); // hash -> scrollY, so "back" lands where you left
@@ -30,20 +30,31 @@ let curHash = null;
 const trail = []; // visited hashes, so the back button knows if history.back() stays inside NOVAE
 const overlayOpen = () => $('#arc').classList.contains('open') || sheetUp || !$('#search').hidden || !!$('.mostra');
 let resetFeedSwipe = null;
+function goHash(h, replace = false) {
+  if (replace) {
+    try { history.replaceState(null, '', h); } catch { /* Safari rate-limit guard */ }
+    route(true);
+    return;
+  }
+  if (location.hash === h) { route(); return; }
+  location.hash = h;
+  // iOS Safari can occasionally drop hashchange after replaceState/pushState: guarantee route() runs
+  setTimeout(() => { if (location.hash === h && curHash !== h) route(); }, 0);
+}
 function switchFeedMode(to) {
   if (to === 'vista' && cur.name === 'scopri') {
     const id = visibleFeedWork();
-    location.hash = id ? '#vista/' + id : '#vista';
+    goHash(id ? '#vista/' + id : '#vista', true);
   } else if (to === 'scopri' && cur.name === 'vista') {
-    location.hash = '#scopri';
+    goHash('#scopri', true);
   }
 }
 function commitSwipeRoute(to, param, prevY) {
   const h = to === 'vista' ? (param ? '#vista/' + param : '#vista') : '#scopri';
   if (curHash !== null) scrollMemo.set(curHash, prevY);
   curHash = h;
-  if (trail.length > 1 && trail[trail.length - 2] === curHash) trail.pop(); else trail.push(curHash);
-  try { history.pushState(null, '', h); } catch { /* Safari rate-limit guard */ }
+  if (trail.length) trail[trail.length - 1] = h; else trail.push(h);
+  try { history.replaceState(null, '', h); } catch { /* Safari rate-limit guard */ }
   document.body.dataset.screen = to;
   document.title = `${TITLES[to]} | NOVAE`;
   if (HUB.some(x => x.k === to)) { prefs.lastHub = to; savePrefs(); }
@@ -51,11 +62,13 @@ function commitSwipeRoute(to, param, prevY) {
   syncModeTabs(to);
   markScrollable();
 }
-function route() {
+function route(replace = false) {
   resetFeedSwipe?.();
   if (curHash !== null) scrollMemo.set(curHash, cur.name === 'scopri' ? feedScrollY() : window.scrollY);
   curHash = location.hash;
-  if (trail.length > 1 && trail[trail.length - 2] === curHash) trail.pop(); else trail.push(curHash);
+  if (replace && trail.length) trail[trail.length - 1] = curHash;
+  else if (trail.length > 1 && trail[trail.length - 2] === curHash) trail.pop();
+  else if (trail[trail.length - 1] !== curHash) trail.push(curHash);
   let [name, param, extra] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (name === 'seguiti') name = 'stile'; // old link to the followed-artists works
   document.body.classList.toggle('out', !store.get('novae.in'));
@@ -606,9 +619,9 @@ document.addEventListener('click', e => {
     case 'unhide-all': hidden.clear(); store.del('novae.hidden'); refresh(); break;
     case 'arc': {
       // double tap on the star: back to the main menu (timed by hand, dblclick isn't reliable on phones)
-      const now = Date.now(), dbl = now - lastStarTap < 350;
+      const now = Date.now(), dbl = now - lastStarTap < 400;
       lastStarTap = dbl ? 0 : now;
-      if (dbl) location.hash = '#hub';
+      if (dbl) goHash('#hub');
       else setArc(el.getAttribute('aria-expanded') !== 'true');
       break;
     }
@@ -617,7 +630,7 @@ document.addEventListener('click', e => {
     case 'search-close': $('#search').hidden = true; break;
     case 'sheet-close': { // a link inside a sheet: close it first, then go (otherwise going back would land on the sheet again)
       const h = el.getAttribute('href');
-      if (h) { e.preventDefault(); closeSheet(() => { location.hash = h; }); } else closeSheet();
+      if (h) { e.preventDefault(); closeSheet(() => goHash(h)); } else closeSheet();
       break;
     }
     case 'bars': setArc(false); openBars(); break;
@@ -870,7 +883,16 @@ document.addEventListener('keydown', e => {
   if (scr === 'novae' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepCountry(e.key === 'ArrowRight' ? 1 : -1);
 });
 
-window.addEventListener('hashchange', route);
+function onLocationChange() {
+  const expectedScr = cur.name === 'artista' ? 'profilo' : cur.name;
+  if (location.hash === curHash && document.body.dataset.screen === expectedScr) return;
+  route();
+}
+window.addEventListener('hashchange', onLocationChange);
+window.addEventListener('popstate', e => {
+  if (e.state?.overlay) return; // pannelli.js handles overlay history entries
+  onLocationChange();
+});
 
 if (navigator.standalone) document.documentElement.classList.add('ios-pwa');
 drawSky();

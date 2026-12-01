@@ -60,7 +60,7 @@ window.NOVAE_I18N = { en: {} };
     'Inquadra il codice': 'Scan the code', 'per entrare su NOVAE': 'to get into NOVAE', 'il social di chi crea': 'the social network for makers',
     ...CATS, ...COUNTRIES,
     // navigation, sections, titles
-    'Galleria': 'Gallery', 'Scopri': 'Discover', 'Stile': 'Style', 'Mercato': 'Market', 'Mercato Novae': 'Novae Market', 'Mercato<br>Novae': 'Novae<br>Market', 'Profilo': 'Profile',
+    'Galleria': 'Gallery', 'Scopri': 'Discover', 'Plus': 'Plus', 'Mercato': 'Market', 'Mercato Novae': 'Novae Market', 'Mercato<br>Novae': 'Novae<br>Market', 'Profilo': 'Profile',
     'Messaggi': 'Messages', 'Impostazioni': 'Settings', 'Novae': 'Novae', 'Invito': 'Invite', 'Post': 'Post', 'Opera': 'Work', 'Artista': 'Artist',
     'Menu': 'Menu', 'Menu principale': 'Main menu', 'Navigazione': 'Navigation', 'Cerca': 'Search', 'Chiudi': 'Close', 'Indietro': 'Back',
     'Apri ruota delle sezioni': 'Open the section wheel', 'Chiudi ruota': 'Close the wheel', 'Regole e privacy': 'Rules and privacy',

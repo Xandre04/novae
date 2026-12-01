@@ -83,7 +83,7 @@ $('#gateForm').addEventListener('submit', e => {
 /* ---------------- 2. Hub ---------------- */
 // Offsets from the centre star, in units of hub width (measured from the reference video)
 const HUB = [
-  { k: 'stile', l: 'Stile', dx: 0, dy: -.33 },
+  { k: 'stile', l: 'Plus', dx: 0, dy: -.33 },
   { k: 'novae', l: 'Novae', dx: .256, dy: -.23 },
   { k: 'scopri', l: 'Scopri', dx: .36, dy: .03 },
   { k: 'messaggi', l: 'Messaggi', dx: .256, dy: .29 },
@@ -176,7 +176,7 @@ function coast() { // momentum after a flick, then snap onto the nearest section
   wheel.raf = requestAnimationFrame(step);
 }
 function wheelGo(i) {
-  const open = () => { setArc(false); location.hash = '#' + WHEEL[i].k; };
+  const open = () => { setArc(false); goHash('#' + WHEEL[i].k); };
   if (i === selIndex() && Math.abs(norm(wheel.rot - snapRot(wheel.rot))) < 1) open();
   else spinTo(rotFor(i), 340, () => setTimeout(open, 90));
 }

@@ -408,7 +408,7 @@ function activateVista() {
   reelObserver?.disconnect();
   reelObserver = new IntersectionObserver(entries => entries.forEach(en => {
     en.target.classList.toggle('active', en.isIntersecting);
-    if (!en.isIntersecting) return;
+    if (!en.isIntersecting || cur.name !== 'vista') return;
     const wid = en.target.dataset.id, h = '#vista/' + wid;
     root.dataset.id = wid;
     if (location.hash !== h) { // keep the URL on the work you're watching, without adding history entries
