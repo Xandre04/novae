@@ -1555,3 +1555,14 @@ img.broken { visibility: hidden; }
 .sim-follow { border: 2px solid var(--ink); }
 /* like: white outline, all red once liked */
 .act.like.on i, .act.like.on small { color: var(--accent-hi); }
+/* Novae (rising stars): a small red star in a ring, top right of the picture, everywhere */
+.avatar-ring, .nova-wrap, .sim-item { position: relative; }
+.nova-wrap { display: inline-block; flex: none; line-height: 0; }
+.nova-badge { position: absolute; z-index: 1; top: -4%; right: -4%; width: 36%; min-width: 15px; max-width: 34px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1.5px solid var(--ink); pointer-events: none; }
+.nova-badge .nstar { width: 58%; height: 62%; background: var(--accent-hi); }
+.sim-item .nova-badge { top: -3px; right: -3px; }
+/* Artisti simili: smaller, four across */
+.ps-row.sim { grid-auto-columns: calc((100% - 36px) / 4); gap: 12px; }
+.sim-name { font-size: 12px; }
+/* Biografia: the categories go under the name, so a long name has room */
+.bc-cats { flex-basis: 100%; }

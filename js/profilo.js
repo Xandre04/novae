@@ -87,7 +87,7 @@ function profExtras(id, { other, type, own, cats, stats }) {
     ${sec('Biografia', `<div class="bc">
       ${sig}
       <div class="bc-line">
-        ${other ? `<span class="avatar-ring">${img(avatar(id), '')}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
+        ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
         ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
           : '<button class="btn-ghost" data-act="edit-profile">Modifica</button>'}
       </div>
@@ -107,7 +107,7 @@ function profExtras(id, { other, type, own, cats, stats }) {
         <span class="pc-title">${w.t}</span></a>`).join('')}</div>`) : ''}
     ${similar.length ? sec(type === 'artista' ? 'Artisti simili' : 'Artisti da scoprire', `<div class="ps-row sim">${similar.map(x => `<div class="sim-item">
         <a class="sim-ava" href="${profileHref(x)}" aria-label="${ARTISTS[x].name}">${img(avatar(x), '')}</a>
-        ${followed.has(x) ? '' : `<button class="sim-follow" data-act="follow" data-a="${x}" aria-label="Segui ${ARTISTS[x].name}">${typeStar('artista')}</button>`}
+        ${novaBadge(x)}
         <a class="sim-name" href="${profileHref(x)}">@${ARTISTS[x].handle}</a>
       </div>`).join('')}</div>`) : ''}`;
 }
@@ -213,7 +213,7 @@ function renderProfile(aid) {
               + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
           : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>
       </div>
-      ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}</span>` : `<span class="prof-ring">${crop('profilo')}</span>`}
+      ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}${novaBadge(aid)}</span>` : `<span class="prof-ring">${crop('profilo')}</span>`}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>

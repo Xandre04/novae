@@ -58,7 +58,7 @@ function openPoi(p) {
   const c = COUNTRIES[globe.idx], ids = artistsIn(c);
   openSheet(`<h3>${p.name}</h3><div class="poi-sheet">
     <p class="poi-type"><i class="ph-light ph-${POI_ICONS[p.type] || 'star'}"></i>${p.type}<span><span>${p.city}</span>, <span>${c.it}</span></span></p>
-    ${ids.length ? `<p class="x-note">Artisti NOVAE in ${c.it}</p><div class="country-artists">${ids.map(id => `<a class="c-artist" href="#artista/${id}" data-act="sheet-close"><span class="avatar-ring">${img(avatar(id), '')}</span>${ARTISTS[id].name.split(' ')[0]}</a>`).join('')}</div>` : ''}
+    ${ids.length ? `<p class="x-note">Artisti NOVAE in ${c.it}</p><div class="country-artists">${ids.map(id => `<a class="c-artist" href="#artista/${id}" data-act="sheet-close"><span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>${ARTISTS[id].name.split(' ')[0]}</a>`).join('')}</div>` : ''}
   </div>`);
 }
 // the countries in alphabetical order (in the interface language), for the wheel under the globe
@@ -74,7 +74,7 @@ function updateCountryUi() {
   $('#countryPrev').textContent = COUNTRIES[ORDER[(p - 1 + n) % n]].it;
   $('#countryNext').textContent = COUNTRIES[ORDER[(p + 1) % n]].it;
   $('#countryMeta').textContent = `${ids.length} ${ids.length === 1 ? 'artista' : 'artisti'}, ${works} opere`;
-  $('#countryArtists').innerHTML = ids.map(id => `<a class="c-artist" href="#artista/${id}"><span class="avatar-ring">${img(avatar(id), '')}</span>${ARTISTS[id].name.split(' ')[0]}</a>`).join('');
+  $('#countryArtists').innerHTML = ids.map(id => `<a class="c-artist" href="#artista/${id}"><span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>${ARTISTS[id].name.split(' ')[0]}</a>`).join('');
 }
 async function initGlobe() {
   updateCountryUi();

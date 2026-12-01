@@ -315,7 +315,10 @@ function tintOf(src) {
   }));
   return TINTS.get(src);
 }
-const avatarRing = (aid, cls = '') => `<a class="avatar-ring ${cls}" href="${profileHref(aid)}" aria-label="${ARTISTS[aid].name}">${img(avatar(aid), '')}</a>`;
+// Novae: the rising stars of NOVAE, marked everywhere by a small red star beside their picture (sample: a fixed few)
+const NOVAE = new Set(['ploy', 'thiago', 'ananya', 'mara']);
+const novaBadge = aid => NOVAE.has(aid) ? '<i class="nova-badge" role="img" aria-label="Novae, stella nascente" title="Novae, stella nascente"><i class="nstar"></i></i>' : '';
+const avatarRing = (aid, cls = '') => `<a class="avatar-ring ${cls}" href="${profileHref(aid)}" aria-label="${ARTISTS[aid].name}">${img(avatar(aid), '')}${novaBadge(aid)}</a>`;
 const saveBtn = w => {
   const on = saved.has(w.id);
   return `<button class="act save ${on ? 'on' : ''}" data-act="save" data-id="${w.id}" aria-pressed="${on}" aria-label="Salva"><i class="${on ? 'ph-fill' : 'ph-light'} ph-bookmark-simple"></i></button>`;
