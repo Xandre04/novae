@@ -1479,3 +1479,7 @@ img.broken { visibility: hidden; }
 .ph-main .prof-cta .btn-accent, .ph-main .prof-cta .btn-ghost { padding: 7px 13px; font-size: 13px; }
 .ph-main .prof-cta .ph-more { width: 34px; height: 34px; padding: 0; font-size: 19px; }
 .ph-body .prof-ring, .ph-body .avatar-ring.lg { width: clamp(84px, 25vw, 112px); height: clamp(84px, 25vw, 112px); }
+/* a shorter banner */
+.prof-banner.has { min-height: clamp(170px, 46vw, 230px); }
+.prof-banner:not(.has) { padding-top: 24px; }
+.prof-banner .ph-head { padding-top: 12px; padding-bottom: 14px; }
