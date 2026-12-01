@@ -39,16 +39,6 @@ const reviewHtml = r => `<a class="review" href="#post/${r.w.id}">${img(r.w.ts ?
     <div><p class="x-title">${r.w.t}</p>${r.rating ? rating(r.rating, 13) : ''}<p class="review-text">${r.text}</p></div></a>`;
 const thumbOf = w => w.ts ? w.img : pic(w.id, 300, 300);
 
-// "Seguito da Aiko, Livia e altri 2": the people you follow who follow them too (sample: a fixed pick per profile)
-function mutualHtml(aid) {
-  const r = rng([...aid].reduce((s, ch) => s + ch.charCodeAt(0), 0));
-  const mutual = [...followed].filter(x => x !== aid && ARTISTS[x] && r() < .6);
-  if (!mutual.length) return '';
-  const names = mutual.slice(0, 2).map(x => `<strong>${ARTISTS[x].name.split(' ')[0]}</strong>`);
-  const rest = mutual.length - names.length;
-  return `<p class="mutual"><span class="mutual-ava" aria-hidden="true">${mutual.slice(0, 3).map(x => `<img src="${avatar(x)}" alt="">`).join('')}</span>
-    <span>Seguito da ${names.join(rest ? ', ' : ' e ')}${rest ? ` e ${rest === 1 ? 'un altro' : `altri ${rest}`}` : ''}</span></p>`;
-}
 let profAll = false; // the grid shows 6 works until "Vedi tutte"
 let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
 let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
@@ -211,7 +201,6 @@ function renderProfile(aid) {
     <div class="ph-body">
       <div class="ph-main">
         <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
-        ${other && !isBlocked ? mutualHtml(aid) : ''}
         <div class="prof-cta">${other
           ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
             : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-ghost' : 'btn-accent')
