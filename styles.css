@@ -1553,3 +1553,5 @@ img.broken { visibility: hidden; }
 .pc-price .coin { --w: 14px; width: 14px; height: 14px; }
 .sim-ava { border: 2px solid var(--ink); }
 .sim-follow { border: 2px solid var(--ink); }
+/* likes are white everywhere: a liked heart is filled, not red */
+.act.like.on, .act.like.on small, .x-actions .act.like.on, .x-actions .act.like.on small { color: var(--ink); }
