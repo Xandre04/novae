@@ -1583,3 +1583,6 @@ img.broken { visibility: hidden; }
 .lat-img { border-width: 1px; }
 .bc { border-width: 1px; }
 .ps .pgrid { margin: 0 -12px; } .ps-row { margin: 0 -12px; padding-left: 4px; padding-right: 4px; scroll-padding: 4px; }
+/* Ultime uscite: every picture the same size, so the text lines up */
+.lat-img { width: 100px; height: 128px; aspect-ratio: auto !important; max-width: none; }
+.pc-with { left: 0; }
