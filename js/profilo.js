@@ -73,13 +73,13 @@ function profExtras(id, { other, type, own, cats, stats }) {
           ${meta('ph-light ph-play', short(w.views || 0))}${meta('ph-fill ph-heart', short(likeCount(w)))}${meta('ph-light ph-chat-circle', short(replyCount(w)))}
           <time>${pubDate(w)}</time>
         </span></a>`).join('')}</div>
-      ${own.length > latest.length || cats.length > 1 ? '<button class="btn-ghost ph-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
+      ${own.length > latest.length || cats.length > 1 ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
     ${collabs.length ? sec('Collaborazioni', `<div class="ps-row">${collabs.map(w => {
       const with_ = w.a === id ? w.co : w.a;
       return `<a href="#opera/${w.id}" class="pcard collab">
         <span class="pc-with">${img(avatar(with_), '')}<span>${ARTISTS[with_].handle}</span></span>
         <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
-          ${w.rating ? `<span class="pc-rate-s"><i class="nstar"></i>${rateNum(w.rating)}</span>` : ''}
+          ${w.rating ? `<span class="pc-rate"><i class="nstar"></i><b>${rateNum(w.rating)}</b></span>` : ''}
           <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
         </span>
         <span class="pc-title">${w.t}</span></a>`;

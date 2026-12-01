@@ -1535,3 +1535,12 @@ img.broken { visibility: hidden; }
 .pc-stats .ph-heart { color: var(--ink); }
 /* Mostra tutto: the same pill as the sort buttons */
 .ph-more-all { padding: 6px 14px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+/* Ultime uscite and Collaborazioni like the mockup: square white frames, the picture at its own shape */
+.lat { gap: 16px; }
+.lat-img { height: 128px; max-width: 64%; border: 2px solid var(--ink); border-radius: 0; }
+.lat-info { gap: 5px; }
+.pcard.collab { margin-top: 12px; }
+.pcard.collab .pc-media { border-radius: 0; }
+.pc-with { top: -13px; left: -6px; padding: 2px 10px 2px 3px; border: 2px solid var(--ink); background: var(--bg); }
+.pc-with { max-width: 72%; } .pcard.collab .pc-rate { top: 16px; }
+.pc-with { max-width: calc(100% + 4px); font-size: 10px; letter-spacing: .03em; }
