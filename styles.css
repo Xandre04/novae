@@ -1597,3 +1597,5 @@ img.broken { visibility: hidden; }
   background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .btn-ghost:hover, .ph-sort button:not([aria-checked="true"]):hover, .ph-more-all:hover { background: rgba(255, 255, 255, .13); }
 .ph-main .prof-cta .ph-sub { background: rgba(255, 255, 255, .16); }
+/* the Novae ring: the same grey as the picture rings */
+.nova-badge { border-color: var(--line-hi); }
