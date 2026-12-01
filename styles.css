@@ -1544,3 +1544,12 @@ img.broken { visibility: hidden; }
 .pc-with { top: -13px; left: -6px; padding: 2px 10px 2px 3px; border: 2px solid var(--ink); background: var(--bg); }
 .pc-with { max-width: 72%; } .pcard.collab .pc-rate { top: 16px; }
 .pc-with { max-width: calc(100% + 4px); font-size: 10px; letter-spacing: .03em; }
+/* one style for the whole profile: square white frames, bare labels on the pictures, white hearts */
+.bc { border: 2px solid var(--ink); border-radius: 0; }
+.bc-line::before { border-top: 2px solid var(--ink); }
+.bc-ring, .bc-line .avatar-ring { border: 2px solid var(--ink); }
+.lat-info .ph-heart { color: var(--ink); }
+.pc-price { top: 6px; right: 7px; gap: 3px; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 11px; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.pc-price .coin { --w: 14px; width: 14px; height: 14px; }
+.sim-ava { border: 2px solid var(--ink); }
+.sim-follow { border: 2px solid var(--ink); }
