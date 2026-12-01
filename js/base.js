@@ -238,7 +238,8 @@ const readJSON = (k, def) => { try { return JSON.parse(store.get(k)) ?? def; } c
 const followed = new Set(readJSON('novae.followed', ['aiko', 'kitti', 'livia', 'ruben', 'ines']));
 const saveFollowed = () => store.set('novae.followed', JSON.stringify([...followed]));
 const subbed = new Set(readJSON('novae.subbed', [])); // profiles you're subscribed to (their "fan")
-const saveSubbed = () => store.set('novae.subbed', JSON.stringify([...subbed]));
+const subTier = readJSON('novae.subtier', {}); // the tier you picked, per profile
+const saveSubbed = () => { store.set('novae.subbed', JSON.stringify([...subbed])); store.set('novae.subtier', JSON.stringify(subTier)); };
 // UI preferences remembered between visits
 const prefs = Object.assign({ cineTab: 'Film', cineSort: 'recenti', country: 0, lastHub: '' }, readJSON('novae.prefs', {}));
 const savePrefs = () => store.set('novae.prefs', JSON.stringify(prefs));

@@ -46,7 +46,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 | **Scopri: Scorri** | **Ruota delle sezioni** | **Galleria** |
 | <img src="docs/screenshots/07-opera.jpg" width="220" alt="Opere a schermo intero da scorrere"> | <img src="docs/screenshots/04-ruota.jpg" width="220" alt="Ruota girevole aperta dalla stella"> | <img src="docs/screenshots/08-galleria.jpg" width="220" alt="Le categorie con le loro icone"> |
 | **Cinema e video** | **Novae (il pianeta)** | **Profilo di un artista** |
-| <img src="docs/screenshots/05-cinema.jpg" width="220" alt="Righe di film per genere"> | <img src="docs/screenshots/06-novae.jpg" width="220" alt="Globo con gli artisti nel mondo"> | <img src="docs/screenshots/09-profilo.jpg" width="220" alt="Profilo con costellazioni e opere"> |
+| <img src="docs/screenshots/05-cinema.jpg" width="220" alt="Righe di film per genere"> | <img src="docs/screenshots/06-novae.jpg" width="220" alt="Globo con gli artisti nel mondo"> | <img src="docs/screenshots/09-profilo.jpg" width="220" alt="Profilo con le opere"> |
 
 ## Cosa c'è dentro
 
@@ -68,7 +68,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 **Cose che puoi fare**
 
 - **Scegliere il tipo di profilo**, ognuno con il suo badge:
-  - **artista**: pubblica opere e le raccoglie in **costellazioni** (piccoli cieli di opere unite da una linea, sopra la griglia del profilo);
+  - **artista**: pubblica opere e sceglie i suoi **livelli di abbonamento** (fino a tre, con prezzo e vantaggi), che si aprono da *Abbonamento* sul profilo;
   - **critico**: l'unico che può dare le **stelle**; le sue recensioni prendono il posto dei post sul profilo;
   - **utente**: può pubblicare, ma le sue opere le vede **solo chi lo segue**.
 - **Pubblicare un'opera** dal profilo (immagine, titolo, categoria, descrizione), poi modificarla o eliminarla dai tre puntini. In *Bozza, processo, collaborazione* si può aggiungere:
@@ -82,7 +82,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 - **Biglietto da visita**: tre trattini → *Codice QR* → *Biglietto da visita*. Un'immagine con nome, tipo di profilo, la tua opera migliore e il QR d'invito, da salvare o stampare.
 - **Personalizzare il profilo**: banner, nome, nome utente e bio.
 - **Salvare** un'opera e ritrovarla in *Profilo → Salvate*; **seguire** gli artisti e scrivere loro nei messaggi.
-- **Ricevere notifiche**: *Impostazioni → Notifiche Novae*, poi si sceglie quali (messaggi, recensioni, commenti e "Qui", collaborazioni, follower, inviti accettati, mi piace, repost, costellazioni, segnalazioni). Su iPhone (iOS 16.4 o più) solo con NOVAE aggiunta alla schermata Home. Toccando una notifica si arriva al punto giusto, per esempio al commento. Nell'alpha non c'è ancora il server che le spedisce da una persona all'altra: c'è *Invia notifica di test* per provarle; il codice per il server è già pronto in [`js/push.js`](js/push.js) (`NOVAE_PUSH_CONFIG`).
+- **Ricevere notifiche**: *Impostazioni → Notifiche Novae*, poi si sceglie quali (messaggi, recensioni, commenti e "Qui", collaborazioni, follower, inviti accettati, mi piace, segnalazioni). Su iPhone (iOS 16.4 o più) solo con NOVAE aggiunta alla schermata Home. Toccando una notifica si arriva al punto giusto, per esempio al commento. Nell'alpha non c'è ancora il server che le spedisce da una persona all'altra: c'è *Invia notifica di test* per provarle; il codice per il server è già pronto in [`js/push.js`](js/push.js) (`NOVAE_PUSH_CONFIG`).
 - **Invitare qualcuno**: tre trattini → *Codice QR*. Il QR apre NOVAE con il codice già scritto; ognuno ha 3 inviti, validi 14 giorni.
 - **Segnalare un'opera** dai tre puntini, scegliendo il motivo (nell'alpha la segnalazione resta sul telefono).
 - **Usarla in inglese**: *Impostazioni → Lingua*. La prima volta segue la lingua del telefono. Si traduce l'interfaccia; quello che scrivono le persone resta com'è.

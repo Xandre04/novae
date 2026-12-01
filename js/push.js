@@ -127,41 +127,6 @@ window.NOVAE_PUSH_CONFIG = NOVAE_PUSH_CONFIG;
       sample: () => { const w = sampleWork(); return { workId: w.id, workTitle: w.t, actorName: 'Nicolò Brancato' }; },
     },
     {
-      id: 'E9',
-      label: 'Ripubblicazioni (Repost)',
-      sub: 'Quando qualcuno ripubblica una tua opera',
-      defaultOn: true,
-      build: p => ({
-        title: 'Opera ripubblicata',
-        body: `${p.actorName || 'Qualcuno'} ha ripubblicato "${p.workTitle || 'la tua opera'}"`,
-        url: p.actorId ? (p.actorId === 'me' ? '#profilo/repost' : `#artista/${p.actorId}/repost`) : (p.workId ? '#post/' + p.workId : '#profilo'),
-      }),
-      sample: () => {
-        const aid = 'livia';
-        const w = (typeof repostsOf === 'function' && repostsOf(aid)[0]) || sampleWork();
-        return { workId: w.id, workTitle: w.t, actorId: aid, actorName: ARTISTS[aid]?.name || 'Livia Marchetti' };
-      },
-    },
-    {
-      id: 'E10',
-      label: 'Costellazioni',
-      sub: 'Quando una tua opera entra in una costellazione',
-      defaultOn: true,
-      build: p => ({
-        title: 'Inclusa in una costellazione',
-        body: `${p.actorName || 'Un artista'} ha aggiunto "${p.workTitle || 'la tua opera'}" a "${p.colName || 'una costellazione'}"`,
-        url: p.actorId
-          ? (p.actorId === 'me' ? `#profilo${p.colId ? '/' + p.colId : ''}` : `#artista/${p.actorId}${p.colId ? '/' + p.colId : ''}`)
-          : (p.workId ? '#post/' + p.workId : '#profilo'),
-      }),
-      sample: () => {
-        const col = typeof COLLECTIONS !== 'undefined' ? (COLLECTIONS.find(c => c.id === 'c-aiko2') || COLLECTIONS[0]) : null;
-        const w = (col && typeof byId !== 'undefined' && byId[col.works[0]]) || sampleWork();
-        const aid = col?.a || 'aiko';
-        return { workId: w.id, workTitle: w.t, colId: col?.id || 'c-aiko2', colName: col?.name || 'Inverni', actorId: aid, actorName: ARTISTS[aid]?.name || 'Aiko Tanabe' };
-      },
-    },
-    {
       id: 'E11',
       label: 'Segnalazioni (Moderazione)',
       sub: "Quando viene inviata una segnalazione su un'opera",

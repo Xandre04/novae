@@ -201,20 +201,6 @@ document.addEventListener('click', e => {
       focusReply = true;
       location.hash = '#post/' + w.id;
       break;
-    case 'repost': {
-      const on = !reposted.has(w.id);
-      on ? reposted.add(w.id) : reposted.delete(w.id);
-      store.set('novae.reposted', JSON.stringify([...reposted]));
-      $$(`[data-act="repost"][data-id="${w.id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      $$(`[data-rp="${w.id}"]`).forEach(s => s.textContent = s.dataset.short ? short(repostCount(w)) : fmt(repostCount(w)));
-      toast(on ? 'Ripubblicata per chi ti segue' : 'Ripubblicazione annullata');
-      if (on) {
-        buzz();
-        const recipients = [w.a, w.co].filter(aid => aid && aid !== 'me');
-        window.NovaePush?.notifyEvent('E9', { workId: w.id, workTitle: w.t, actorId: 'me', actorName: ARTISTS.me.name }, { recipients, actorId: 'me' });
-      }
-      break;
-    }
     case 'not-interested': {
       hidden.add(w.id);
       store.set('novae.hidden', JSON.stringify([...hidden]));
@@ -372,19 +358,15 @@ document.addEventListener('click', e => {
     case 'country-next': stepCountry(1); break;
     case 'ptab': profTab = el.dataset.v; profAll = false; renderProfile(el.dataset.a || undefined); break;
     case 'pall': profAll = true; refresh(); break;
-    case 'pall-works': profTab = 'Opere'; profAll = true; profCol = null; refresh(); $('#profile .ph-tabs')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); break;
+    case 'pall-works': profTab = 'Opere'; profAll = true; refresh(); $('#profile .ph-tabs')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); break;
     case 'bio-more': { const b = $('#bcBio'); b.classList.toggle('clamp'); el.textContent = T(b.classList.contains('clamp') ? 'Mostra tutto' : 'Mostra meno'); break; }
     case 'psort': profSort = el.dataset.v; renderProfile(el.dataset.a || undefined); break;
-    case 'pick-col': profCol = el.dataset.col || null; refresh(); break;
-    case 'new-col': openNewCol(); break;
-    case 'del-col': { const i = MY_COLS.findIndex(c => c.id === el.dataset.col); if (i > -1) { MY_COLS.splice(i, 1); saveCols(); } profCol = null; toast('Costellazione eliminata'); refresh(); break; }
-    case 'subscribe': {
-      const id = el.dataset.a;
-      subbed.has(id) ? subbed.delete(id) : subbed.add(id);
-      saveSubbed();
-      toast(subbed.has(id) ? `Ti sei abbonato a ${ARTISTS[id].name}` : `Abbonamento a ${ARTISTS[id].name} annullato`);
-      if (subbed.has(id)) buzz();
-      refresh();
+    case 'subscribe': openTiers(el.dataset.a); break;
+    case 'tier': {
+      const id = el.dataset.a, i = +el.dataset.i, t = tiersOf(id)[i];
+      if (subTier[id] === i) { subbed.delete(id); delete subTier[id]; toast(`Abbonamento a ${ARTISTS[id].name} annullato`); }
+      else { subbed.add(id); subTier[id] = i; toast(`Abbonato a ${ARTISTS[id].name}: ${t.name}`); buzz(); }
+      saveSubbed(); closeSheet(); refresh();
       break;
     }
     case 'follow': {
@@ -414,7 +396,6 @@ document.addEventListener('submit', e => {
   if (f.id === 'pubForm') { e.preventDefault(); submitPublish(f); return; }
   if (f.dataset.reply) { e.preventDefault(); submitReply(f); return; }
   if (f.id === 'profForm') { e.preventDefault(); submitProfile(); return; }
-  if (f.id === 'colForm') { e.preventDefault(); submitCol(); return; }
   if (f.id === 'problemForm') { e.preventDefault(); submitProblem(); return; }
   if (f.id === 'reportForm') { e.preventDefault(); submitReport(f); return; }
   if (f.classList.contains('composer')) {

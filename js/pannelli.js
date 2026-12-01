@@ -127,8 +127,7 @@ function openCreate() {
   const type = typeOf('me');
   openSheet(`<h3>Crea</h3><div class="action-list">${type === 'critico'
     ? '<a href="#scopri" data-act="sheet-close"><i class="nstar" aria-hidden="true"></i>Scrivi una recensione</a>'
-    : `<button data-act="publish"><i class="ph-light ph-image"></i>${type === 'utente' ? 'Pubblica per i follower' : 'Nuova opera'}</button>
-       ${type === 'artista' ? '<button data-act="new-col"><i class="nstar" aria-hidden="true"></i>Nuova costellazione</button>' : ''}`}</div>`);
+    : `<button data-act="publish"><i class="ph-light ph-image"></i>${type === 'utente' ? 'Pubblica per i follower' : 'Nuova opera'}</button>`}</div>`);
 }
 // Invites (alpha rules, see Regole della community): 3 per person, single use, valid 14 days; an expired code is replaced
 const INVITES = 3, INVITE_DAYS = 14;
