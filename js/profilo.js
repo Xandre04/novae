@@ -186,7 +186,7 @@ function renderProfile(aid) {
     return `<a href="#opera/${w.id}" class="pcard">
       <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
         ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
-        ${r ? `<span class="pc-rate" aria-label="${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })} stelle"><b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b>${'<i class="nstar"></i>'.repeat(r)}</span>` : ''}
+        ${r ? `<span class="pc-rate" aria-label="${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })} stelle"><i class="nstar"></i><b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b></span>` : ''}
         <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
       </span>
       <span class="pc-title">${w.t}</span>
