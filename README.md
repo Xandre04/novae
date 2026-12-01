@@ -17,9 +17,7 @@ Solo opere, e le persone che le creano.
 
 <br><br>
 
-<img src="docs/screenshots/02-menu.jpg" width="250" alt="Il menu di NOVAE: le sezioni attorno alla stella">&nbsp;&nbsp;
-<img src="docs/screenshots/04-scorri.jpg" width="250" alt="Un'opera a schermo intero in Scorri">&nbsp;&nbsp;
-<img src="docs/screenshots/08-profilo.jpg" width="250" alt="Il profilo di un artista">
+<p align="center"><img src="docs/screenshots/02-menu.jpg" width="250" alt="Il menu di NOVAE: le sezioni attorno alla stella">&nbsp;&nbsp;<img src="docs/screenshots/04-scorri.jpg" width="250" alt="Un'opera a schermo intero in Scorri">&nbsp;&nbsp;<img src="docs/screenshots/08-profilo.jpg" width="250" alt="Il profilo di un artista"></p>
 
 </div>
 
