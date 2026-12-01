@@ -1500,3 +1500,4 @@ img.broken { visibility: hidden; }
 .pc-rate b { font-size: 11px; font-weight: 600; }
 .pc-rate .nstar { width: 10px; height: 11px; background: var(--accent-hi); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
 .pcard { border: 2px solid var(--ink); } .pc-title { border-top: 2px solid var(--ink); }
+.pcard { border-radius: 0; }
