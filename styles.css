@@ -1586,3 +1586,4 @@ img.broken { visibility: hidden; }
 /* Ultime uscite: every picture the same size, so the text lines up */
 .lat-img { width: 100px; height: 128px; aspect-ratio: auto !important; max-width: none; }
 .pc-with { left: 0; }
+.bc-cats { flex-wrap: wrap; } .bc-cats i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-hi); font-size: 15px; }

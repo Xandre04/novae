@@ -96,7 +96,7 @@ function profExtras(id, { other, type, own, cats, stats }) {
       <div class="bc-id">
         <strong>@${a.handle}</strong>
         ${typePill(type)}
-        ${cats.length ? `<span class="bc-cats">${cats.slice(0, 3).map(d => CAT_COLORS[d] ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${d}" title="${d}">` : '').join('')}</span>` : ''}
+        ${cats.length ? `<span class="bc-cats">${cats.map(d => CAT_COLORS[d] ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${d}" title="${d}">` : `<i class="ph-light ph-${CAT_ICONS[d] || 'squares-four'}" role="img" aria-label="${d}" title="${d}"></i>`).join('')}</span>` : ''}
       </div>
       <p class="bc-name">${a.name}<span class="place"><i class="ph-light ph-map-pin"></i>${a.country}</span></p>
       <p class="bc-stats">${stats.map(([n, l]) => `<span>${short(n)} <span>${label(n, l)}</span></span>`).join('')}</p>
