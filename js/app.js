@@ -43,16 +43,17 @@ function commitSwipeRoute(to, param, prevY) {
   if (curHash !== null) scrollMemo.set(curHash, prevY);
   curHash = h;
   if (trail.length > 1 && trail[trail.length - 2] === curHash) trail.pop(); else trail.push(curHash);
-  history.pushState(null, '', h);
+  try { history.pushState(null, '', h); } catch { /* Safari rate-limit guard */ }
   document.body.dataset.screen = to;
   document.title = `${TITLES[to]} | NOVAE`;
   if (HUB.some(x => x.k === to)) { prefs.lastHub = to; savePrefs(); }
   cur = { name: to, param: param || '' };
+  syncModeTabs(to);
   markScrollable();
 }
 function route() {
   resetFeedSwipe?.();
-  if (curHash !== null) scrollMemo.set(curHash, window.scrollY);
+  if (curHash !== null) scrollMemo.set(curHash, cur.name === 'scopri' ? feedScrollY() : window.scrollY);
   curHash = location.hash;
   if (trail.length > 1 && trail[trail.length - 2] === curHash) trail.pop(); else trail.push(curHash);
   let [name, param, extra] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -68,8 +69,8 @@ function route() {
   // leaving Scorri or Sfoglia lets go of their pictures (both are drawn again on the way back): two full feeds in memory
   // at once were too much for iPhone Safari
   const was = document.body.dataset.screen;
-  if (was === 'vista' && screen !== 'vista') { reelObserver?.disconnect(); $('#vista').innerHTML = ''; vistaPending = null; }
-  if (was === 'scopri' && screen !== 'scopri') { captureFeedAnchor(); $('#feed').innerHTML = ''; }
+  if (was === 'vista' && screen !== 'vista') { reelObserver?.disconnect(); releaseImgs($('#vista')); $('#vista').innerHTML = ''; vistaPending = null; }
+  if (was === 'scopri' && screen !== 'scopri') { captureFeedAnchor(); releaseImgs($('#feed')); $('#feed').innerHTML = ''; }
   const slide = was === 'scopri' && screen === 'vista' ? 'slide-in-r'
     : was === 'vista' && screen === 'scopri' ? 'slide-in-l' : '';
   $$('.screen').forEach(s => {
@@ -89,15 +90,19 @@ function route() {
   markScrollable();
   const y = scrollMemo.get(curHash) || 0;
   window.scrollTo(0, 0);
-  if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+  if (screen === 'scopri') { const fs = feedScroller(); if (fs) fs.scrollTop = y; }
+  else if (y) requestAnimationFrame(() => window.scrollTo(0, y));
 }
 let cur = { name: '', param: '' };
 // Re-render the current screen in place (after follow, publish, edits...), keeping the scroll position
 function refresh() {
-  const y = window.scrollY;
+  const y = cur.name === 'scopri' ? feedScrollY() : window.scrollY;
   RENDER[cur.name]?.(cur.param);
   markScrollable();
-  requestAnimationFrame(() => window.scrollTo(0, y));
+  requestAnimationFrame(() => {
+    if (cur.name === 'scopri') { const fs = feedScroller(); if (fs) fs.scrollTop = y; }
+    else window.scrollTo(0, y);
+  });
 }
 // the scroll rail only makes sense when the page scrolls; checked again once the enter animation and images settle
 const checkScrollable = () => document.body.classList.toggle('no-scroll', document.documentElement.scrollHeight <= innerHeight + 8);
@@ -111,7 +116,7 @@ let feedSwiping = false;
   const ptr = $('#ptr');
   const reset = () => { ptr.classList.remove('ready', 'spin'); ptr.style.removeProperty('--pull'); ptr.style.opacity = ''; };
   window.addEventListener('touchstart', e => {
-    if (cur.name !== 'scopri' || window.scrollY > 0 || busy || e.touches.length > 1 || overlayOpen()) return;
+    if (cur.name !== 'scopri' || feedScrollY() > 0 || busy || e.touches.length > 1 || overlayOpen()) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
   window.addEventListener('touchmove', e => {
@@ -164,11 +169,13 @@ let feedSwiping = false;
     if (d.mode === 'scopri') {
       clearEl(vistaEl);
       vistaScr.classList.remove('swipe-peek');
+      releaseImgs(vistaEl);
       vistaEl.innerHTML = '';
       vistaPending = null;
     } else {
       scopriScr.classList.remove('swipe-peek');
       vistaScr.classList.remove('swipe-front');
+      releaseImgs(feedEl);
       feedEl.innerHTML = '';
     }
     d.peek = false;
@@ -184,14 +191,15 @@ let feedSwiping = false;
     }
     feedSwiping = false;
     document.body.classList.remove('swiping', 'swipe-active');
+    setModeTabsSolid(cur.name === 'scopri');
   };
 
   const canStart = (target, mouse) => {
     if (cur.name !== 'scopri' && cur.name !== 'vista') return false;
     if (overlayOpen()) return false;
     const skip = mouse
-      ? '.dock, #arc, #sheet, #search, .mostra, .cmp, input, textarea, select, button, .mode-tabs'
-      : '.dock, #arc, #sheet, #search, .mostra, .cmp, input, textarea, select';
+      ? '.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select, button'
+      : '.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select';
     return !target.closest(skip);
   };
 
@@ -228,11 +236,14 @@ let feedSwiping = false;
       d.savedY = scrollMemo.get('#scopri') || 0;
       d.feedSlice = renderFeed(true); // 3-4 visible posts only: instant on mobile
       scopriScr.classList.add('swipe-peek');
-      if (d.feedSlice?.anchor) {
-        const aEl = $(`.xpost[data-thread="${d.feedSlice.anchor.id}"]`, feedEl);
-        scopriScr.scrollTop = aEl ? Math.max(0, aEl.offsetTop - d.feedSlice.anchor.top) : 0;
-      } else {
-        scopriScr.scrollTop = d.savedY;
+      const fs = feedScroller();
+      if (fs) {
+        if (d.feedSlice?.anchor) {
+          const aEl = $(`.xpost[data-thread="${d.feedSlice.anchor.id}"]`, feedEl);
+          fs.scrollTop = aEl ? Math.max(0, aEl.offsetTop - d.feedSlice.anchor.top) : 0;
+        } else {
+          fs.scrollTop = d.savedY;
+        }
       }
       vistaScr.classList.add('swipe-front');
       if (!d.fullBleed) d.w = Math.max(vistaEl.clientWidth || 0, scopriScr.clientWidth || 0, 520);
@@ -289,6 +300,7 @@ let feedSwiping = false;
       feedSwiping = true;
       if (dblTimer) { clearTimeout(dblTimer); dblTimer = null; } // don't open Mostra / pause after starting a swipe
       document.body.classList.add('swipe-active');
+      setModeTabsSolid(false);
       if (drag.mouse) { getSelection()?.removeAllRanges(); document.body.classList.add('swiping'); }
       if (drag.mode === 'vista') {
         vistaEl.classList.add('swipe-moving');
@@ -314,7 +326,7 @@ let feedSwiping = false;
     drag = null;
     feedSwiping = false;
     document.body.classList.remove('swiping');
-    if (d.locked !== 'h') { document.body.classList.remove('swipe-active'); return; }
+    if (d.locked !== 'h') { document.body.classList.remove('swipe-active'); setModeTabsSolid(cur.name === 'scopri'); return; }
     if (d.mouse) armClickBlock();
     paintDrag(d); // ensure final finger position is painted before settling
 
@@ -336,6 +348,7 @@ let feedSwiping = false;
       clearEl(vistaEl);
       teardownPeek(d);
       document.body.classList.remove('swipe-active');
+      syncModeTabs(cur.name);
     };
     const finish = () => {
       if (done) return;
@@ -344,35 +357,39 @@ let feedSwiping = false;
       document.body.classList.remove('swipe-active');
       if (commit) {
         if (d.mode === 'scopri') {
-          const prevY = window.scrollY;
+          const prevY = feedScrollY();
           captureFeedAnchor();
           scopriScr.classList.remove('active', 'no-anim', 'slide-in-l', 'slide-in-r');
+          releaseImgs(feedEl);
           feedEl.innerHTML = '';
           vistaScr.classList.remove('swipe-peek', 'slide-in-l', 'slide-in-r');
           vistaScr.classList.add('no-anim', 'active');
           clearEl(vistaEl);
-          window.scrollTo(0, 0);
           commitSwipeRoute('vista', d.startId, prevY);
           activateVista();
         } else {
           reelObserver?.disconnect();
+          releaseImgs(vistaEl);
           vistaEl.innerHTML = '';
           vistaPending = null;
           clearEl(vistaEl);
           vistaScr.classList.remove('active', 'no-anim', 'slide-in-l', 'slide-in-r', 'swipe-front');
           scopriScr.classList.remove('swipe-peek', 'slide-in-l', 'slide-in-r');
           scopriScr.classList.add('no-anim', 'active');
+          const fs = feedScroller();
           if (d.feedSlice) hydrateFeed(d.feedSlice);
-          else window.scrollTo(0, d.savedY);
-          if (!d.feedSlice?.anchor) window.scrollTo(0, d.savedY);
+          else if (fs) fs.scrollTop = d.savedY;
+          if (!d.feedSlice?.anchor && fs) fs.scrollTop = d.savedY;
           commitSwipeRoute('scopri', '', 0);
         }
       } else {
         clearEl(vistaEl);
         teardownPeek(d);
+        setModeTabsSolid(cur.name === 'scopri');
       }
     };
 
+    if (commit) syncModeTabs(d.mode === 'scopri' ? 'vista' : 'scopri'); // switch active pill immediately on release
     if (dur === 0 || (d.mode === 'scopri' && !d.peek)) { finish(); return; }
     // flush starting transform so even a 1-frame flick animates smoothly
     void vistaEl.offsetWidth;
@@ -498,7 +515,10 @@ document.addEventListener('click', e => {
   // a link to the page you're already on (e.g. Sfoglia while in Sfoglia) takes you back to the top
   const here = e.target.closest('a[href^="#"]');
   if (here && here.getAttribute('href') === location.hash && !here.closest('#sheet') && !e.target.closest('[data-dbl]')) {
-    e.preventDefault(); scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); return;
+    e.preventDefault();
+    if (cur.name === 'scopri') feedScroller()?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    else scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    return;
   }
   // choosing the point of a comment: a tap on the work marks it instead of opening it
   const ptMedia = document.body.classList.contains('pt-picking') && e.target.closest('#thread .x-media');
@@ -549,7 +569,7 @@ document.addEventListener('click', e => {
     case 'mode': {
       const to = el.dataset.v;
       if (to === cur.name) {
-        if (to === 'scopri') scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        if (to === 'scopri') feedScroller()?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
         else $('#reels')?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
       } else switchFeedMode(to);
       break;
@@ -852,6 +872,7 @@ document.addEventListener('keydown', e => {
 
 window.addEventListener('hashchange', route);
 
+if (navigator.standalone) document.documentElement.classList.add('ios-pwa');
 drawSky();
 renderArc();
 markBars();

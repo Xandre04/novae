@@ -2,8 +2,14 @@
 // Our own files are always revalidated with the server (cache: 'no-cache' -> a quick 304 when nothing changed),
 // so there are no ?v= version numbers to bump: a push is enough.
 // Pictures from other sites (the sample works) go in their own cache, trimmed to the last IMG_MAX seen.
-const CACHE = 'novae', IMG_CACHE = 'novae-img', IMG_MAX = 150;
-const trim = c => c.keys().then(k => Promise.all(k.slice(0, Math.max(0, k.length - IMG_MAX)).map(r => c.delete(r)))); // oldest first
+const CACHE = 'novae', IMG_CACHE = 'novae-img', IMG_MAX = 80;
+let trimming = false;
+const trim = c => {
+  if (trimming) return;
+  trimming = true;
+  return c.keys().then(k => k.length > IMG_MAX ? Promise.all(k.slice(0, k.length - IMG_MAX).map(r => c.delete(r))) : null)
+    .finally(() => { trimming = false; });
+};
 const PUSH_ICON = './assets/app/icon-192.png';
 // the small icon in Android's status bar, next to the clock: white on transparent, Android only keeps the shape
 const PUSH_BADGE = './assets/app/badge-96.png';
@@ -24,11 +30,22 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
   const own = new URL(req.url).origin === location.origin;
+  const pic = !own && req.destination === 'image';
+  // external sample images (picsum) are immutable: serve cache-first so Scroll loads instantly on iOS PWA
+  if (pic) {
+    e.respondWith(
+      caches.open(IMG_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+        if (res.ok || res.type === 'opaque') c.put(req, res.clone()).then(() => trim(c)).catch(() => {});
+        return res;
+      }).catch(() => Response.error())))
+    );
+    return;
+  }
   e.respondWith(
     (own ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then(res => {
       if (res.ok || res.type === 'opaque') {
-        const copy = res.clone(), pic = !own && req.destination === 'image';
-        caches.open(pic ? IMG_CACHE : CACHE).then(c => c.put(req, copy).then(() => pic && trim(c)));
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy).catch(() => {}));
       }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true })

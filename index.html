@@ -94,7 +94,9 @@
     <!-- 3. Scopri (feed) -->
     <section class="screen" data-screen="scopri" aria-label="Scopri">
       <div class="ptr" id="ptr" aria-hidden="true"><img src="assets/svg/stella.svg" alt="" draggable="false"></div>
-      <div class="feed" id="feed"></div>
+      <div class="feed-scroll" id="feedScroll">
+        <div class="feed" id="feed"></div>
+      </div>
     </section>
 
     <!-- 3b. Commenti di un post (come un thread di X) -->
@@ -183,6 +185,12 @@
     <span class="rail-track"><span class="rail-dot"></span></span>
     <i class="ph-light ph-caret-down"></i>
   </div>
+
+  <!-- Scopri mode switch (single fixed bar above both Sfoglia and Scorri) -->
+  <nav class="mode-tabs" id="modeTabs" aria-label="Modo di vista">
+    <button type="button" data-act="mode" data-v="scopri" class="on" aria-pressed="true" aria-current="page">Sfoglia</button>
+    <button type="button" data-act="mode" data-v="vista" aria-pressed="false">Scorri</button>
+  </nav>
 
   <!-- Dock -->
   <div class="scrim" id="scrim" data-act="arc-close"></div>

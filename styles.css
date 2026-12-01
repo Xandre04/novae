@@ -26,12 +26,27 @@
   --col: min(100vw, 560px);
   --dock-gap: max(14px, calc(env(safe-area-inset-bottom) - 14px)); /* above the screen's edge; on iPhone just clear of the home bar (~20px, not the full 34px) */
   --dock-h: calc(var(--dock-gap) + 76px); /* room the content leaves for it: gap + 60px capsule + the star's ring standing out */
+  --mode-top: calc(12px + env(safe-area-inset-top));
+  --mode-h: calc(52px + env(safe-area-inset-top));
   --ease: cubic-bezier(.16, 1, .3, 1);
   --ease-out: cubic-bezier(.23, 1, .32, 1);     /* entering, pressing */
   --ease-in-out: cubic-bezier(.77, 0, .175, 1); /* moving on screen */
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);  /* sheets */
 
   color-scheme: dark;
+}
+/* iOS standalone PWA: extra top clearance below the status bar so buttons stay below iOS 26's native top-edge progressive blur */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --mode-top: calc(28px + env(safe-area-inset-top));
+      --mode-h: calc(68px + env(safe-area-inset-top));
+    }
+  }
+}
+html.ios-pwa {
+  --mode-top: calc(28px + env(safe-area-inset-top));
+  --mode-h: calc(68px + env(safe-area-inset-top));
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -314,7 +329,7 @@ body[data-screen="disciplina"] .rail { right: max(4px, calc(50% - 560px + 2px));
 .reel-media img { width: 100%; height: 100%; object-fit: cover; }
 .reel-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .25) 30%, transparent 48%), linear-gradient(to bottom, rgba(0, 0, 0, .4), transparent 14%); }
 .reel-rail { position: absolute; right: 8px; bottom: calc(var(--dock-h) + 16px); z-index: 2; display: grid; justify-items: center; gap: 12px; }
-.reel-rail .act { font-size: 32px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
+.reel-rail .act { font-size: 32px; text-shadow: 0 1px 4px rgba(0, 0, 0, .65); }
 .reel-rail .act small { font-size: 12px; font-weight: 600; color: var(--ink); }
 .reel-ava { position: relative; margin-bottom: 8px; }
 .reel-ava .avatar-ring { width: 50px; height: 50px; padding: 2px; border-color: var(--ink); }
@@ -728,7 +743,7 @@ body[data-screen="disciplina"] .rail { right: max(4px, calc(50% - 560px + 2px));
 .set-link { width: 100%; text-align: left; font: inherit; color: inherit; }
 .set-link i { color: var(--ink-3); font-size: 18px; }
 .ptr {
-  position: fixed; top: 10px; left: 50%; z-index: 29; width: 36px; height: 36px; margin-left: -18px; display: grid; place-items: center;
+  position: fixed; top: var(--mode-top); left: 50%; z-index: 29; width: 36px; height: 36px; margin-left: -18px; display: grid; place-items: center;
   border-radius: 50%; border: var(--stroke) solid var(--line); background: var(--bg-2); opacity: 0; pointer-events: none;
   transform: translateY(calc(var(--pull, 0px) - 30px)) rotate(calc(var(--pull, 0px) * 3));
 }
@@ -934,7 +949,7 @@ body[data-screen="disciplina"] .rail { right: max(4px, calc(50% - 560px + 2px));
 
 /* polish pass */
 body.no-scroll .rail { display: none; } /* nothing to scroll: no scroll rail */
-.reel-tags { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .75)); } /* stars stay readable on bright photos */
+.reel-tags { text-shadow: 0 1px 3px rgba(0, 0, 0, .75); } /* stars stay readable on bright photos without GPU filter passes */
 .btn-accent:disabled { opacity: .4; cursor: not-allowed; }
 
 /* invite link on the gate, legal pages, report sheet */
@@ -971,21 +986,47 @@ body.out .dock { display: none; } /* reading the rules before entering: no app n
 .x-meta > :not(.x-name) { flex: none; white-space: nowrap; }
 .x-desc, .x-reply p, .x-title, .bubble, .comment p, .review-text, .notif p, .reel-desc, .reel-meta h2, .prof-top p, .m-feature h2, .d-desc p, .sr strong, .thread strong { overflow-wrap: anywhere; }
 
-/* Feed / Reel switch on Scopri (matches profile .ph-sort pill buttons) */
-.mode-tabs { display: flex; justify-content: center; align-items: center; gap: 8px; }
+/* Feed / Reel switch on Scopri (single fixed bar + pinned app-shell scroller so iOS Safari & PWA never scroll the feed above the bar) */
+html:has(body[data-screen="scopri"]),
+html:has(body[data-screen="vista"]),
+body[data-screen="scopri"],
+body[data-screen="vista"] { overflow: hidden; height: 100dvh; }
+.screen[data-screen="scopri"] {
+  position: fixed; inset: 0; width: var(--col); height: 100dvh; margin: 0 auto;
+  padding: var(--mode-h) 0 0; overflow: hidden;
+}
+.screen[data-screen="scopri"].active,
+.screen[data-screen="scopri"].swipe-peek { display: flex; flex-direction: column; }
+.feed-scroll {
+  position: relative; flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding-bottom: calc(var(--dock-h) + 32px); touch-action: pan-y;
+}
+.feed-scroll::-webkit-scrollbar { display: none; }
+.mode-tabs {
+  display: none; position: fixed; top: 0; left: 0; right: 0; max-width: var(--col); margin: 0 auto; z-index: 15;
+  min-height: var(--mode-h); justify-content: center; align-items: center; gap: 8px;
+  padding: var(--mode-top) 16px 10px; pointer-events: none;
+}
+.mode-tabs.solid { background: var(--bg); }
+.mode-tabs.solid::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px;
+  background: linear-gradient(to bottom, var(--bg), rgba(20, 20, 20, 0)); pointer-events: none;
+}
+body[data-screen="scopri"] .mode-tabs,
+body[data-screen="vista"] .mode-tabs { display: flex; }
 .mode-tabs button {
-  padding: 6px 14px; border: 1.5px solid rgba(255, 255, 255, .18); border-radius: 999px;
+  pointer-events: auto; padding: 6px 14px; border: 1.5px solid rgba(255, 255, 255, .18); border-radius: 999px;
   background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  color: var(--ink-2); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-2); font-size: 11px; line-height: 1.25; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
   text-decoration: none; transition: color .15s, background-color .15s, border-color .15s, transform .16s var(--ease-out);
 }
+.mode-tabs.solid button:not(.on) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mode-tabs button:hover { color: var(--ink); background: rgba(255, 255, 255, .13); }
 .mode-tabs button:active { transform: scale(.97); }
 .mode-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mode-tabs button.on:hover { background: var(--accent); color: #fff; }
-#feed .mode-tabs { position: sticky; top: 0; z-index: 5; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.vista .mode-tabs { position: absolute; top: 10px; left: 0; right: 0; z-index: 5; pointer-events: none; }
-.vista .mode-tabs button { pointer-events: auto; }
 
 /* full-screen image preview from Sfoglia */
 @keyframes show-in { from { opacity: 0; } }
@@ -1152,9 +1193,9 @@ body.pt-picking #thread .x-media { cursor: crosshair; outline: 2px dashed var(--
   .x-media:hover .car-arrow.next, .reel-media:hover .car-arrow.next, .car-moved:hover .car-arrow.prev { display: grid; }
   .car-end:hover .car-arrow.next { display: none; }
 }
-.reel-media .car-dots { bottom: auto; top: calc(60px + env(safe-area-inset-top)); }
-.reel-media .mk-tag { top: calc(84px + env(safe-area-inset-top)); }
-.reel-media .mk-cap { bottom: auto; top: calc(116px + env(safe-area-inset-top)); }
+.reel-media .car-dots { bottom: auto; top: calc(var(--mode-h) + 10px); }
+.reel-media .mk-tag { top: calc(var(--mode-h) + 34px); }
+.reel-media .mk-cap { bottom: auto; top: calc(var(--mode-h) + 66px); }
 
 /* Galleria: the stars behind a category take its colour (galleria.js: tintSky) */
 #sky svg { transition: fill .4s ease, filter .4s ease; }
@@ -1624,27 +1665,27 @@ body.swiping { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   box-shadow: -10px 0 32px rgba(0, 0, 0, .55);
 }
 .vista.swipe-moving .reel:not(.active) { visibility: hidden; }
+.reel:not(.active) .reel-media.ph-img { animation: none; }
+.reel:not(.active) .rate-pill,
+.reel:not(.active) .reel-cat { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .vista.swipe-moving .reel-media img { transition: none !important; transform: none !important; }
 .vista.swipe-moving .rate-pill,
 .vista.swipe-moving .reel-cat,
-body.swipe-active .dock,
-body.swipe-active #feed .mode-tabs,
-body.swipe-active .mode-tabs button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.swipe-active .dock { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.swipe-active .mode-tabs button:not(.on) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 28, 30, .78); }
 .vista.swipe-moving .reel-rail .act,
 .vista.swipe-moving .reel-tags { filter: none; }
 body.swipe-active .ph-img { animation: none; }
 .screen.no-anim { animation: none !important; }
 .screen[data-screen="vista"].swipe-peek {
   display: block; position: fixed; inset: 0; width: 100%; height: 100dvh;
-  margin: 0; pointer-events: none; z-index: 4; animation: none !important;
+  margin: 0; pointer-events: none; z-index: 10; animation: none !important;
 }
 .screen[data-screen="scopri"].swipe-peek {
-  display: block; position: fixed; inset: 0; width: var(--col); height: 100dvh; margin: 0 auto;
-  overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: var(--bg);
-  pointer-events: none; z-index: 2; animation: none !important;
+  display: flex; flex-direction: column;
+  background: var(--bg); pointer-events: none; z-index: 8; animation: none !important;
 }
-.screen[data-screen="scopri"].swipe-peek::-webkit-scrollbar { display: none; }
-.screen[data-screen="vista"].swipe-front > .vista { z-index: 4; }
+.screen[data-screen="vista"].swipe-front > .vista { z-index: 10; }
 @media (prefers-reduced-motion: no-preference) {
   .screen[data-screen="vista"].active.slide-in-r { animation: none; }
   .screen[data-screen="vista"].active.slide-in-r > .vista { animation: feedInR .24s cubic-bezier(.22, 1, .36, 1); }
