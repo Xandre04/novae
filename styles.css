@@ -1531,3 +1531,7 @@ img.broken { visibility: hidden; }
 .ps-h { margin-bottom: 8px; }
 /* the second column of numbers sits halfway across, like the mockup */
 .ph-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.ph-body .prof-ring, .ph-body .avatar-ring.lg { width: clamp(60px, 17vw, 76px); height: clamp(60px, 17vw, 76px); }
+.pc-stats .ph-heart { color: var(--ink); }
+/* Mostra tutto: the same pill as the sort buttons */
+.ph-more-all { padding: 6px 14px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
