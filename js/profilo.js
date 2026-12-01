@@ -53,7 +53,7 @@ const typePill = t => `<span class="type-pill t-${t}">${typeStar(t)}<span>${TYPE
 const heartIco = w => liked.has(w.id) ? 'ph-fill ph-heart liked' : 'ph-light ph-heart';
 const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
-function profExtras(id, { other, type, own, cats, stats }) {
+function profExtras(id, { other, type, own, cats, stats, banner }) {
   const a = ARTISTS[id];
   const sec = (title, body, cls = '') => `<section class="ps ${cls}"><h2 class="ps-h">${title}</h2>${body}</section>`;
   const latest = own.slice().sort(byRecent).slice(0, 4);
@@ -87,11 +87,13 @@ function profExtras(id, { other, type, own, cats, stats }) {
         <span class="pc-title">${w.t}</span></a>`;
     }).join('')}</div>`) : ''}
     ${sec('Biografia', `<div class="bc">
+      <div class="bc-top ${banner ? 'has' : ''}" ${banner ? `style="--bn:url('${banner}')"` : ''}>
       ${sig}
       <div class="bc-line">
         ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
         ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
           : '<button class="btn-ghost" data-act="edit-profile">Modifica</button>'}
+      </div>
       </div>
       <div class="bc-id">
         <strong>@${a.handle}</strong>
@@ -226,7 +228,7 @@ function renderProfile(aid) {
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
       : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
-    ${profExtras(id, { other, type, own, cats, stats })}`}`;
+    ${profExtras(id, { other, type, own, cats, stats, banner })}`}`;
   queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
 

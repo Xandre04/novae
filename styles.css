@@ -1587,3 +1587,8 @@ img.broken { visibility: hidden; }
 .lat-img { width: 100px; height: 128px; aspect-ratio: auto !important; max-width: none; }
 .pc-with { left: 0; }
 .bc-cats { flex-wrap: wrap; } .bc-cats i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-hi); font-size: 15px; }
+/* Biografia: the banner behind the signature, down to the line through the picture */
+.bc-top { display: grid; gap: 10px; margin: -14px -18px 0; padding: 14px 18px 0; }
+.bc-top.has { background: linear-gradient(180deg, rgba(10, 10, 10, .35), rgba(10, 10, 10, .55) calc(100% - 43px), var(--bg) calc(100% - 43px)) , var(--bn) center / cover no-repeat;
+  background-size: 100% 100%, 100% calc(100% - 43px); background-position: 0 0, center top; }
+.bc-top.has .bc-sig { text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
