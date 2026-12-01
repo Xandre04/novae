@@ -1460,3 +1460,11 @@ img.broken { visibility: hidden; }
 .ph-main .prof-cta { grid-column: 1 / -1; flex-wrap: nowrap; margin-top: 14px; }
 .ph-body > .prof-ring, .ph-body > .avatar-ring.lg { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 360px) { .ph-main .prof-cta .btn-accent, .ph-main .prof-cta .btn-ghost { padding: 9px 14px; } }
+/* the banner runs behind the handle and the type: the header sits at its foot, on a dark fade */
+.prof-banner, .prof-banner:not(.has) { height: auto; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; border-bottom: var(--stroke) solid var(--line); }
+.prof-banner.has { min-height: clamp(240px, 70vw, 340px); }
+.prof-banner:not(.has) { padding-top: 56px; }
+.prof-banner.has::after { background: linear-gradient(180deg, transparent 30%, rgba(10, 10, 10, .55) 65%, rgba(10, 10, 10, .9)); }
+.prof-banner .ph-head { position: relative; z-index: 1; border-bottom: 0; }
+.prof-banner.has .ph-id h1 { text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+.prof-banner.has .type-pill { background: rgba(0, 0, 0, .38); border-color: rgba(255, 255, 255, .3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

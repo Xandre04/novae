@@ -201,13 +201,13 @@ function renderProfile(aid) {
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
       ${other || !banner ? '' : `<button class="banner-edit" data-act="edit-profile" aria-label="Cambia banner"><i class="ph-light ph-image"></i></button>`}
-    </div>
     <header class="ph-head">
       <div class="ph-id">
         <h1 style="--n:${a.handle.length + 1}" title="@${a.handle}">@${a.handle}</h1>
         ${typePill(type)}
       </div>
     </header>
+    </div>
     <div class="ph-body">
       <div class="ph-main">
         <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
