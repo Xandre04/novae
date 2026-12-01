@@ -1571,3 +1571,15 @@ img.broken { visibility: hidden; }
 .pc-price { padding-right: 4px; }
 .pc-rate .nstar { filter: none; }
 .pcard.collab .pc-rate { top: 16px; }
+/* hearts: a white outline, full red once liked */
+.pc-stats .ph-heart, .lat-info .ph-heart { color: var(--ink); }
+.pc-stats .ph-heart.liked, .lat-info .ph-heart.liked { color: var(--accent-hi); }
+/* the works grid closer to Instagram: thin frames, tight gaps */
+.pgrid { gap: 4px; padding: 0 4px; }
+.pcard { border-width: 1px; }
+.pc-title { border-top-width: 1px; }
+.ps-row { gap: 4px; grid-auto-columns: calc((100% - 8px) / 3); }
+.ps-row.sim { gap: 12px; grid-auto-columns: calc((100% - 36px) / 4); }
+.lat-img { border-width: 1px; }
+.bc { border-width: 1px; }
+.ps .pgrid { margin: 0 -12px; } .ps-row { margin: 0 -12px; padding-left: 4px; padding-right: 4px; scroll-padding: 4px; }

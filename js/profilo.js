@@ -49,6 +49,8 @@ const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
 // dd/mm/yy of a work's publication
 const pubDate = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit' });
 const typePill = t => `<span class="type-pill t-${t}">${typeStar(t)}<span>${TYPES[t].label}</span></span>`;
+// a heart outlined in white; full red once you like the work
+const heartIco = w => liked.has(w.id) ? 'ph-fill ph-heart liked' : 'ph-light ph-heart';
 const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
 function profExtras(id, { other, type, own, cats, stats }) {
@@ -70,7 +72,7 @@ function profExtras(id, { other, type, own, cats, stats }) {
         <span class="lat-info">
           <strong>${w.t}</strong>
           ${w.rating ? `<span class="lat-rate">${rating(w.rating, 12)}<b>${rateNum(w.rating)}</b></span>` : '<span class="new-tag">Nuova</span>'}
-          ${meta('ph-light ph-play', short(w.views || 0))}${meta('ph-fill ph-heart', short(likeCount(w)))}${meta('ph-light ph-chat-circle', short(replyCount(w)))}
+          ${meta('ph-light ph-play', short(w.views || 0))}${meta(heartIco(w), short(likeCount(w)))}${meta('ph-light ph-chat-circle', short(replyCount(w)))}
           <time>${pubDate(w)}</time>
         </span></a>`).join('')}</div>
       ${own.length > latest.length || cats.length > 1 ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
@@ -80,7 +82,7 @@ function profExtras(id, { other, type, own, cats, stats }) {
         <span class="pc-with">${img(avatar(with_), '')}<span>${ARTISTS[with_].handle}</span></span>
         <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
           ${w.rating ? `<span class="pc-rate"><i class="nstar"></i><b>${rateNum(w.rating)}</b></span>` : ''}
-          <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
+          <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
         </span>
         <span class="pc-title">${w.t}</span></a>`;
     }).join('')}</div>`) : ''}
@@ -187,7 +189,7 @@ function renderProfile(aid) {
       <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
         ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
         ${r ? `<span class="pc-rate" aria-label="${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })} stelle"><i class="nstar"></i><b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b></span>` : ''}
-        <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
+        <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
       </span>
       <span class="pc-title">${w.t}</span>
     </a>`;
@@ -225,6 +227,7 @@ function renderProfile(aid) {
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
       : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
     ${profExtras(id, { other, type, own, cats, stats })}`}`;
+  queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
 
 /* ---------------- Publish + edit profile (local only, this device) ---------------- */

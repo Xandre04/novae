@@ -20,7 +20,8 @@ function tintSky() {
   skyRaf = 0;
   const scr = document.body.dataset.screen;
   const rows = scr === 'galleria' ? $$('#disciplines .disc').map(r => [r.getBoundingClientRect(), r.style.getPropertyValue('--c')]) : [];
-  const whole = scr === 'disciplina' ? CAT_COLORS[DISCIPLINES.find(d => slugOf(d) === cur.param) || CINEMA] : '';
+  const whole = scr === 'disciplina' ? CAT_COLORS[DISCIPLINES.find(d => slugOf(d) === cur.param) || CINEMA]
+    : scr === 'profilo' && profTab.startsWith('cat:') ? CAT_COLORS[profTab.slice(4)] || '' : '';
   $$('#sky svg').forEach(s => {
     const b = s.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
     const c = whole || rows.find(([r]) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)?.[1];
