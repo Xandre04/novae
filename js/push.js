@@ -127,6 +127,22 @@ window.NOVAE_PUSH_CONFIG = NOVAE_PUSH_CONFIG;
       sample: () => { const w = sampleWork(); return { workId: w.id, workTitle: w.t, actorName: 'Nicolò Brancato' }; },
     },
     {
+      id: 'E9',
+      label: 'Ripubblicazioni (Repost)',
+      sub: 'Quando qualcuno ripubblica una tua opera',
+      defaultOn: true,
+      build: p => ({
+        title: 'Opera ripubblicata',
+        body: `${p.actorName || 'Qualcuno'} ha ripubblicato "${p.workTitle || 'la tua opera'}"`,
+        url: p.workId ? '#post/' + p.workId : '#profilo',
+      }),
+      sample: () => {
+        const aid = 'livia';
+        const w = sampleWork();
+        return { workId: w.id, workTitle: w.t, actorId: aid, actorName: ARTISTS[aid]?.name || 'Livia Marchetti' };
+      },
+    },
+    {
       id: 'E11',
       label: 'Segnalazioni (Moderazione)',
       sub: "Quando viene inviata una segnalazione su un'opera",

@@ -5,6 +5,7 @@
 /* ---------------- 3. Scopri: X-style feed ----------------
    Tap the picture: reels. Tap anywhere else on the post (the black sides) or the comment
    button: the post's comments page (#post/id), like on X. */
+const reposted = new Set(readJSON('novae.reposted', [])); // reposts live in the feed only, not on profiles
 const hidden = new Set(readJSON('novae.hidden', [])); // "Non mi interessa"
 // from the "•••" menu of a profile: muted = their works leave your feed; blocked = their works leave everywhere
 const muted = new Set(readJSON('novae.muted', [])), blocked = new Set(readJSON('novae.blocked', []));
@@ -14,13 +15,15 @@ const REPLIES_MINE = readJSON('novae.replies', {}); // your replies, per work
 // short counts like X: 842, 4,2K, 242K, 1,3M
 const dec = s => LANG === 'en' ? s.replace('.0', '') : s.replace('.', ',').replace(',0', ''); // 4.2K / 4,2K
 const short = n => n < 1000 ? String(n) : n < 1e6 ? `${dec((n / 1e3).toFixed(n < 1e4 ? 1 : 0))}K` : `${dec((n / 1e6).toFixed(1))}M`;
+const repostCount = w => Math.floor(w.likes / 11) + (reposted.has(w.id) ? 1 : 0);
 const replyCount = w => w.comments + (REPLIES_MINE[w.id]?.length || 0);
 const xActions = (w, big = false) => {
-  const on = liked.has(w.id);
+  const on = liked.has(w.id), rp = reposted.has(w.id);
   return `<div class="x-actions ${big ? 'big' : ''}">
     <span class="act views" aria-label="${fmt(w.views || 0)} visualizzazioni"><i class="ph-light ph-play"></i><small>${short(w.views || 0)}</small></span>
     <button class="act like ${on ? 'on' : ''}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="${on ? 'ph-fill' : 'ph-light'} ph-heart"></i><small data-count="${w.id}" data-short="1">${short(likeCount(w))}</small></button>
     <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i><small>${short(replyCount(w))}</small></button>
+    <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="ph-light ph-repeat"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
     ${shareBtn(w)}
     <button class="act" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>
   </div>`;
@@ -158,7 +161,7 @@ function renderThread(id, focus) {
       <p class="x-tags">${catTag(w)}${audTag(w)}</p>
         <p class="x-desc open">${w.desc}</p>
         ${mediaFrame(w)}
-        <p class="x-stats"><span><strong data-count="${w.id}">${fmt(likeCount(w))}</strong> ${label(likeCount(w), 'mi piace')}</span><span><strong>${fmt(w.views)}</strong> ${label(w.views, 'visualizzazioni')}</span></p>
+        <p class="x-stats"><span><strong data-rp="${w.id}">${fmt(repostCount(w))}</strong> ${label(repostCount(w), 'ripubblicazioni')}</span><span><strong data-count="${w.id}">${fmt(likeCount(w))}</strong> ${label(likeCount(w), 'mi piace')}</span><span><strong>${fmt(w.views)}</strong> ${label(w.views, 'visualizzazioni')}</span></p>
         ${xActions(w, true)}
       </div>
     </article>
@@ -258,6 +261,7 @@ function reelHtml(w) {
     <div class="reel-rail">
       ${heart(w, true)}
       <button class="act" data-act="comments" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i><small>${short(w.comments)}</small></button>
+      <button class="act repost ${reposted.has(w.id) ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${reposted.has(w.id)}" aria-label="Ripubblica"><i class="ph-light ph-repeat"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
       ${shareBtn(w)}
       ${saveBtn(w)}
       <button class="act" data-act="more" data-id="${w.id}" aria-label="Altro"><i class="ph-light ph-dots-three"></i></button>

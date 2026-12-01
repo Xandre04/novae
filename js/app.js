@@ -201,6 +201,20 @@ document.addEventListener('click', e => {
       focusReply = true;
       location.hash = '#post/' + w.id;
       break;
+    case 'repost': {
+      const on = !reposted.has(w.id);
+      on ? reposted.add(w.id) : reposted.delete(w.id);
+      store.set('novae.reposted', JSON.stringify([...reposted]));
+      $$(`[data-act="repost"][data-id="${w.id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $$(`[data-rp="${w.id}"]`).forEach(s => s.textContent = s.dataset.short ? short(repostCount(w)) : fmt(repostCount(w)));
+      toast(on ? 'Ripubblicata per chi ti segue' : 'Ripubblicazione annullata');
+      if (on) {
+        buzz();
+        const recipients = [w.a, w.co].filter(aid => aid && aid !== 'me');
+        window.NovaePush?.notifyEvent('E9', { workId: w.id, workTitle: w.t, actorId: 'me', actorName: ARTISTS.me.name }, { recipients, actorId: 'me' });
+      }
+      break;
+    }
     case 'not-interested': {
       hidden.add(w.id);
       store.set('novae.hidden', JSON.stringify([...hidden]));

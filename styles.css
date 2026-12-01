@@ -1599,3 +1599,11 @@ img.broken { visibility: hidden; }
 .ph-main .prof-cta .ph-sub { background: rgba(255, 255, 255, .16); }
 /* the Novae ring: the same grey as the picture rings */
 .nova-badge { border-color: var(--line-hi); }
+/* reposts (feed only) */
+.x-actions .act.repost.on, .x-actions .act.repost.on small, .reel-rail .act.repost.on { color: #3ecf8e; }
+@media (max-width: 380px) { .x-actions .act.repost small { display: none; } }
+/* profile: rounded works again */
+.pcard { border-radius: 10px; }
+.pcard.collab .pc-media { border-radius: 9px 9px 0 0; }
+.lat-img { border-radius: 10px; }
+.bc { border-radius: 16px; }
