@@ -1529,3 +1529,5 @@ img.broken { visibility: hidden; }
 .ph-more-all { margin-top: 10px; }
 .ps { padding-top: 18px; }
 .ps-h { margin-bottom: 8px; }
+/* the second column of numbers sits halfway across, like the mockup */
+.ph-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
