@@ -216,12 +216,11 @@ function renderProfile(aid) {
       ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}</span>` : `<span class="prof-ring">${crop('profilo')}</span>`}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
-    <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}
-      ${list.length ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra" title="Mostra"><i class="ph-light ph-frame-corners"></i></button>` : ''}</div>
+    <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
     ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
       : list.length ? `<div class="pgrid">${(profAll ? list : list.slice(0, 3)).map(w => card(w)).join('')}</div>
-        ${!profAll && list.length > 3 ? `<button class="ph-more-all" data-act="pall"><i class="nstar" aria-hidden="true"></i>Mostra tutto</button>` : ''}`
+        ${!profAll && list.length > 3 ? `<button class="ph-more-all" data-act="pall">Mostra tutto</button>` : ''}`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
       : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
