@@ -43,7 +43,7 @@ Ventuno arti sotto lo stesso cielo, dalla pittura al cinema, dalla danza alla st
 
 Leggi le opere come post, oppure lasciale scorrere a schermo intero, una dopo l'altra.
 
-Quando una ti ferma, toccala: si apre come in una mostra, con la cornice, la targhetta e la parete del suo colore.
+Quando una ti ferma, toccala: si apre come in una mostra, con la cornice, la targhetta e la parete del suo colore. E se è troppo bella per tenerla per te, ripubblicala per chi ti segue.
 
 ## Le stelle si guadagnano.
 
