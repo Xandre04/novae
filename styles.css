@@ -1493,3 +1493,5 @@ img.broken { visibility: hidden; }
 .ps-hint { margin: 0 16px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
 .ps .pgrid { padding: 0; } .ps .ps-hint { margin: 0; }
 .ph-more-all .nstar { background: var(--accent-hi); }
+/* the banner's edge is the profile's only separator */
+.ph-tabs { border-bottom: 0; }
