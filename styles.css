@@ -1486,3 +1486,10 @@ img.broken { visibility: hidden; }
 /* smaller picture, more air between the numbers */
 .ph-body .prof-ring, .ph-body .avatar-ring.lg { width: clamp(70px, 20vw, 92px); height: clamp(70px, 20vw, 92px); }
 .ph-stats { gap: 8px 32px; }
+/* under the grid: "Mostra tutto" with the star, between two thin bars, like the mockup */
+.ph-more-all { display: flex; align-items: center; gap: 6px; margin: 16px auto 0; padding: 2px 14px; border-left: 1.5px solid var(--line-hi); border-right: 1.5px solid var(--line-hi); font-size: 14px; font-weight: 500; color: var(--ink); }
+.ph-more-all .nstar { width: 13px; height: 14px; }
+.ph-more-all:active { transform: scale(.97); }
+.ps-hint { margin: 0 16px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.ps .pgrid { padding: 0; } .ps .ps-hint { margin: 0; }
+.ph-more-all .nstar { background: var(--accent-hi); }

@@ -284,12 +284,19 @@ document.addEventListener('click', e => {
       openSheet(`<h3>${w.t}</h3><div class="action-list">
         <button data-act="save" data-id="${w.id}"><i class="${saved.has(w.id) ? 'ph-fill' : 'ph-light'} ph-bookmark-simple"></i>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}</button>
         ${w.a === 'me'
-          ? `<button data-act="edit-work" data-id="${w.id}"><i class="ph-light ph-pencil-simple"></i>Modifica opera</button>
+          ? `<button data-act="pick" data-id="${w.id}"><i class="${MY_PICKS.includes(w.id) ? 'ph-fill' : 'ph-light'} ph-push-pin"></i>${MY_PICKS.includes(w.id) ? 'Togli dai selezionati' : 'Metti tra i selezionati'}</button>
+             <button data-act="edit-work" data-id="${w.id}"><i class="ph-light ph-pencil-simple"></i>Modifica opera</button>
              <button class="danger" data-act="delete" data-id="${w.id}"><i class="ph-light ph-trash"></i>Elimina opera</button>`
           : `<button data-act="report" data-id="${w.id}"><i class="ph-light ph-flag"></i>Segnala</button>
              <button data-act="not-interested" data-id="${w.id}"><i class="ph-light ph-eye-slash"></i>Non mi interessa</button>`}
       </div>`);
       break;
+    case 'pick': {
+      const i = MY_PICKS.indexOf(w.id);
+      if (i > -1) MY_PICKS.splice(i, 1); else { MY_PICKS.unshift(w.id); MY_PICKS.length = Math.min(MY_PICKS.length, 6); }
+      savePicks(); closeSheet(); toast(i > -1 ? 'Tolta dai selezionati' : 'Tra i selezionati del tuo profilo'); refresh();
+      break;
+    }
     case 'save': {
       const on = !saved.has(w.id);
       on ? saved.add(w.id) : saved.delete(w.id);

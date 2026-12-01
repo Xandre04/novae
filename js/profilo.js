@@ -39,6 +39,8 @@ const reviewHtml = r => `<a class="review" href="#post/${r.w.id}">${img(r.w.ts ?
     <div><p class="x-title">${r.w.t}</p>${r.rating ? rating(r.rating, 13) : ''}<p class="review-text">${r.text}</p></div></a>`;
 const thumbOf = w => w.ts ? w.img : pic(w.id, 300, 300);
 
+const MY_PICKS = readJSON('novae.picks', []);
+const savePicks = () => store.set('novae.picks', JSON.stringify(MY_PICKS));
 let profAll = false; // the grid shows 6 works until "Vedi tutte"
 let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
 let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
@@ -148,6 +150,9 @@ function renderProfile(aid) {
   if (profOf !== id) { profOf = id; profTab = tabs[0]; profAll = false; }
   if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = tabs[0]; // "Opere" (all of them) also comes from "Tutte le opere"
   const savedList = WORKS.filter(w => saved.has(w.id));
+  // the works the artist puts in evidence: yours are the ones you picked, others' a sample (their best voted)
+  const picks = type === 'critico' ? [] : other ? own.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 3)
+    : MY_PICKS.map(i => byId[i]).filter(Boolean).slice(0, 6);
   const reviews = type === 'critico' ? reviewsOf(id) : [];
   const sortFn = { voti: (x, y) => y.rating - x.rating, cuori: (x, y) => likeCount(y) - likeCount(x) }[profSort] || ((x, y) => y.views - x.views);
   const list = (profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
@@ -213,12 +218,13 @@ function renderProfile(aid) {
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}
       ${list.length ? `<button class="ph-show" data-act="show" aria-label="Guarda come una mostra" title="Mostra"><i class="ph-light ph-frame-corners"></i></button>` : ''}</div>
-    ${!list.length ? '' : `<p class="ph-cap">${tabName(profTab)}${profTab === 'Recensioni' ? '' : `<span> · ${list.length} ${label(list.length, 'opere')}</span>`}</p>`}
     ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
-      : list.length ? `<div class="pgrid">${(profAll ? list : list.slice(0, 6)).map(w => card(w)).join('')}</div>
-        ${!profAll && list.length > 6 ? `<button class="btn-ghost ph-all" data-act="pall">Vedi tutte · ${list.length}</button>` : ''}`
+      : list.length ? `<div class="pgrid">${(profAll ? list : list.slice(0, 3)).map(w => card(w)).join('')}</div>
+        ${!profAll && list.length > 3 ? `<button class="ph-more-all" data-act="pall"><i class="nstar" aria-hidden="true"></i>Mostra tutto</button>` : ''}`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
+    ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
+      : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
     ${profExtras(id, { other, type, own, cats, stats })}`}`;
 }
 
