@@ -1501,3 +1501,31 @@ img.broken { visibility: hidden; }
 .pc-rate .nstar { width: 10px; height: 11px; background: var(--accent-hi); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
 .pcard { border: 2px solid var(--ink); } .pc-title { border-top: 2px solid var(--ink); }
 .pcard { border-radius: 0; }
+/* the whole top of a profile, banner to "Selezionati", on one phone screen: tighter rhythm everywhere */
+.prof-banner.has { min-height: clamp(150px, 40vw, 210px); }
+.prof-banner .ph-head { padding-top: 10px; padding-bottom: 12px; }
+.ph-id { gap: 8px; }
+.ph-body { padding-top: 12px; padding-bottom: 0; }
+.ph-tabs { padding-top: 12px; margin-top: 4px; gap: 14px; }
+.ph-tabs img, .ph-tabs i, .ph-tabs .ph-show { width: 34px; height: 34px; }
+.ph-tabs i { font-size: 19px; }
+.ph-tabs button { padding-bottom: 6px; }
+/* sort: pill buttons, no separators */
+.ph-sort { gap: 8px; margin: 12px 16px; }
+.ph-sort button, .ph-sort button + button { border: 1.5px solid var(--line-hi); border-radius: 999px; padding: 6px 14px; font-size: 11px; letter-spacing: .1em; color: var(--ink-2); text-decoration: none; }
+.ph-sort button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none; }
+.ph-sort button:active { transform: scale(.97); }
+.pc-media { aspect-ratio: 4 / 5; }
+.pc-title { padding: 4px 7px 5px; font-size: 12px; }
+/* Mostra tutto: a pill button */
+.ph-more-all { margin: 12px auto 0; padding: 7px 16px; border: 1.5px solid var(--line-hi); border-radius: 999px; font-size: 13px; font-weight: 600; transition: transform .16s var(--ease-out), border-color .15s; }
+.ph-more-all:hover { border-color: var(--ink-2); }
+.ps { padding-top: 24px; }
+.ps-h { font-size: 21px; margin-bottom: 12px; }
+.prof-banner.has { min-height: clamp(120px, 32vw, 180px); }
+.ph-tabs { padding-top: 8px; }
+.ph-sort { margin: 10px 16px; }
+.pc-media { aspect-ratio: 5 / 6; }
+.ph-more-all { margin-top: 10px; }
+.ps { padding-top: 18px; }
+.ps-h { margin-bottom: 8px; }
