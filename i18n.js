@@ -51,6 +51,8 @@ window.NOVAE_I18N = { en: {} };
     'Bosco sacro di Osun': 'Osun Sacred Grove', 'Museo Nazionale': 'National Museum', "Museo d'arte di Kyoto": 'Kyoto Museum of Art', "Naoshima, l'isola dell'arte": 'Naoshima, the art island',
     'Murales di Orgosolo': 'Orgosolo murals', 'Murales dei Quartieri Spagnoli': 'Spanish Quarter murals', 'Murales di Orozco': 'Orozco murals',
     'Correlati': 'Related',
+    'Ultime uscite': 'Latest releases', 'Tutte le opere': 'All works', 'Collaborazioni': 'Collaborations', 'Biografia': 'Biography', 'Artisti simili': 'Similar artists',
+    'Artisti da scoprire': 'Artists to discover', 'Mostra tutto': 'Show all', 'Mostra meno': 'Show less',
     'follower': 'followers', 'fan': 'fans', 'Abbonamento': 'Subscribe', 'Abbonato': 'Subscribed', 'Pubblica': 'Publish', 'Modifica': 'Edit', 'Recensisci': 'Review',
     'Popolari': 'Popular', 'Più votati': 'Top rated', 'Più graditi': 'Most liked', 'Costellazioni': 'Constellations', 'Guarda come una mostra': 'View as an exhibition',
     'Questa costellazione è vuota.': 'This constellation is empty.', 'Tocca "Pubblica" e condividila con chi ti segue.': 'Tap "Publish" and share it with your followers.', 'Sei offline: vedi quello che hai già aperto': "You're offline: you can see what you've already opened", 'Di nuovo online': 'Back online', 'Bozza': 'Sketch', 'Nello studio': 'In the studio', 'Aggiungi le foto': 'Add the photos', 'foto aggiunte. Tocca per cambiarle': 'photos added. Tap to change them',
@@ -225,6 +227,7 @@ window.NOVAE_I18N = { en: {} };
     [/^Segnala “(.+)”$/, (m, t) => `Report “${t}”`],
     [/^Artisti NOVAE in (.+)$/, (m, c) => `NOVAE artists in ${tr(c)}`],
     [/^Ti sei abbonato a (.+)$/, (m, a) => `Subscribed to ${a}`],
+    [/^Vedi tutte · (\d+)$/, (m, n) => `See all · ${n}`],
     [/^Abbonamento a (.+) annullato$/, (m, a) => `Unsubscribed from ${a}`],
     // profile: "•••" menu, block, mute, followers in common
     [/^e altri (\d+)$/, (m, n) => `and ${n} others`],

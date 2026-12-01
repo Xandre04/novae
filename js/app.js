@@ -370,7 +370,10 @@ document.addEventListener('click', e => {
     }
     case 'country-prev': stepCountry(-1); break;
     case 'country-next': stepCountry(1); break;
-    case 'ptab': profTab = el.dataset.v; renderProfile(el.dataset.a || undefined); break;
+    case 'ptab': profTab = el.dataset.v; profAll = false; renderProfile(el.dataset.a || undefined); break;
+    case 'pall': profAll = true; refresh(); break;
+    case 'pall-works': profTab = 'Opere'; profAll = true; profCol = null; refresh(); $('#profile .ph-tabs')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); break;
+    case 'bio-more': { const b = $('#bcBio'); b.classList.toggle('clamp'); el.textContent = T(b.classList.contains('clamp') ? 'Mostra tutto' : 'Mostra meno'); break; }
     case 'psort': profSort = el.dataset.v; renderProfile(el.dataset.a || undefined); break;
     case 'pick-col': profCol = el.dataset.col || null; refresh(); break;
     case 'new-col': openNewCol(); break;

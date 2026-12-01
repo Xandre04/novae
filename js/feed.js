@@ -20,6 +20,7 @@ const replyCount = w => w.comments + (REPLIES_MINE[w.id]?.length || 0);
 const xActions = (w, big = false) => {
   const on = liked.has(w.id), rp = reposted.has(w.id);
   return `<div class="x-actions ${big ? 'big' : ''}">
+    <span class="act views" aria-label="${fmt(w.views || 0)} visualizzazioni"><i class="ph-light ph-play"></i><small>${short(w.views || 0)}</small></span>
     <button class="act like ${on ? 'on' : ''}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="${on ? 'ph-fill' : 'ph-light'} ph-heart"></i><small data-count="${w.id}" data-short="1">${short(likeCount(w))}</small></button>
     <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i><small>${short(replyCount(w))}</small></button>
     <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="ph-light ph-repeat"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>

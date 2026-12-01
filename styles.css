@@ -1365,3 +1365,76 @@ img.broken { visibility: hidden; }
 .ph-sort button + button { border-left: 1px solid var(--line); }
 .ph-sort button[aria-checked="true"] { color: var(--accent-hi); }
 #profile .empty { padding-top: 40px; }
+
+/* Sfoglia: views left of the like (not a button) */
+.x-actions .act.views { cursor: default; }
+.x-actions .act.views i { font-size: .82em; }
+
+/* Profile, below the works: sections with a big title */
+.ph-all { display: block; margin: 16px auto 0; padding: 9px 22px; font-size: 14px; font-weight: 600; }
+.ps { padding: 34px 16px 0; }
+.ps-h { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 16px; }
+.ps-row { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px) / 3); gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 12px 16px 4px; scroll-padding: 16px; }
+.ps-row::-webkit-scrollbar { display: none; }
+.ps-row > * { scroll-snap-align: start; }
+/* Ultime uscite: the picture at its own shape, the numbers beside it */
+.lat { display: grid; gap: 18px; }
+.lat-item { display: flex; gap: 14px; align-items: stretch; }
+.lat-img { flex: none; height: 150px; max-width: 62%; border: 1.5px solid rgba(238, 237, 233, .55); border-radius: 10px; overflow: hidden; }
+.lat-img img { width: 100%; height: 100%; object-fit: cover; }
+.lat-info { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.lat-info strong { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.lat-info > span { display: inline-flex; align-items: center; gap: 6px; }
+.lat-info i { font-size: 15px; }
+.lat-info .ph-heart { color: var(--accent-hi); }
+.lat-rate .rating { --s: 12px; }
+.lat-rate b { font-size: 12px; font-weight: 600; color: var(--ink); }
+.lat-info time { margin-top: auto; font-size: 12px; letter-spacing: .06em; color: var(--ink-3); }
+/* Collaborazioni: the other author in a tab on the frame */
+.pcard.collab { position: relative; overflow: visible; }
+.pcard.collab .pc-media { border-radius: 10px 10px 0 0; }
+.pc-with { position: absolute; z-index: 1; top: -12px; left: -4px; max-width: calc(100% - 4px); display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: var(--bg); border: 1.5px solid rgba(238, 237, 233, .55); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.pc-with img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; flex: none; }
+.pc-with span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-rate-s { position: absolute; top: 8px; right: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pc-rate-s .nstar { width: 9px; height: 10px; background: var(--accent-hi); }
+/* Biografia: a card, the signature on top, the avatar on a line with Segui */
+.bc { position: relative; border: 1.5px solid rgba(238, 237, 233, .55); border-radius: 18px; padding: 14px 18px 20px; display: grid; gap: 10px; }
+.bc-sig { justify-self: center; font-family: 'Mrs Saint Delafield', cursive; font-size: 46px; line-height: 1; padding: 4px 0 0 40px; color: var(--ink); white-space: nowrap; overflow: hidden; max-width: 100%; }
+.bc-sig-img { justify-self: center; height: 56px; width: auto; max-width: 70%; filter: invert(1); margin-left: 40px; }
+.bc-line { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 0 -18px; padding: 0 18px; }
+.bc-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid rgba(238, 237, 233, .55); }
+.bc-line > * { position: relative; }
+.bc-line .avatar-ring, .bc-ring { width: 84px; height: 84px; border-radius: 50%; background: var(--bg); }
+.bc-ring { display: grid; place-items: center; border: 1.5px solid rgba(238, 237, 233, .55); --w: 58px; }
+.bc-line .btn-accent, .bc-line .btn-ghost { padding: 8px 20px; font-size: 14px; font-weight: 600; background-clip: padding-box; }
+.bc-line .btn-ghost { background: var(--bg); }
+.bc-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; }
+.bc-id strong { font-size: 22px; font-weight: 600; }
+.bc-id .type-line { font-size: 13px; gap: 4px; }
+.bc-id .type-line .nstar { width: 15px; height: 16px; }
+.bc-cats { display: flex; gap: 6px; }
+.bc-cats img { width: 26px; height: 26px; }
+.bc-stats { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; }
+.bc-stats span span { color: var(--ink-3); }
+.bc-bio { font-size: 15px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.bc-bio.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bc-more { justify-self: center; }
+.bc .bio-empty, .bc .prof-link { justify-self: start; }
+/* Mercato: the price in credits top right */
+.pc-price { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pc-price .coin { --w: 18px; width: 18px; height: 18px; }
+/* Artisti simili: big round avatars, a star to follow */
+.ps-row.sim { padding-bottom: 10px; }
+.sim-item { position: relative; display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.sim-ava { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 1.5px solid rgba(238, 237, 233, .55); }
+.sim-ava img { width: 100%; height: 100%; object-fit: cover; }
+.sim-follow { position: absolute; top: -4px; right: -2px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1.5px solid rgba(238, 237, 233, .55); transition: transform .16s var(--ease-out); }
+.sim-follow:active { transform: scale(.92); }
+.sim-follow .nstar { width: 18px; height: 20px; }
+.sim-name { max-width: 100%; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#profile { padding-bottom: 24px; }
+/* six actions now (views first): a bit tighter so the ••• still fits on a phone */
+.x-actions .act { padding: 0 6px; gap: 4px; }
+.x-actions:not(.big) .act { font-size: 21px; }
+@media (max-width: 380px) { .x-actions .act { padding: 0 4px; } .x-actions .act.repost small, .x-actions .act[data-act="thread"] small { display: none; } }

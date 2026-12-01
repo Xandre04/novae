@@ -110,6 +110,7 @@ function mutualHtml(aid) {
   return `<p class="mutual"><span class="mutual-ava" aria-hidden="true">${mutual.slice(0, 3).map(x => `<img src="${avatar(x)}" alt="">`).join('')}</span>
     <span>Seguito da ${names.join(rest ? ', ' : ' e ')}${rest ? ` e ${rest === 1 ? 'un altro' : `altri ${rest}`}` : ''}</span></p>`;
 }
+let profAll = false; // the grid shows 6 works until "Vedi tutte"
 let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
 let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
 let profCol = null, profColOf = null; // constellation picked in the Opere strip, and whose profile it belongs to
@@ -117,6 +118,69 @@ const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
 // sample reposts for other profiles; yours are the works you reposted
 const repostsOf = aid => aid === 'me' ? WORKS.filter(w => reposted.has(w.id) && canSee(w))
   : FEED.filter(w => w.a !== aid && canSee(w)).filter((_, i) => (i + aid.length) % 4 === 0).slice(0, 6);
+// dd/mm/yy of a work's publication
+const pubDate = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit' });
+const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
+// the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
+function profExtras(id, { other, type, own, cats, stats }) {
+  const a = ARTISTS[id];
+  const sec = (title, body, cls = '') => `<section class="ps ${cls}"><h2 class="ps-h">${title}</h2>${body}</section>`;
+  const latest = own.slice().sort(byRecent).slice(0, 4);
+  const collabs = own.filter(w => w.co).sort(byRecent);
+  const market = own.filter(w => w.price > 0).sort((x, y) => y.rating - x.rating).slice(0, 6);
+  const meta = (ico, n) => `<span><i class="${ico}"></i>${n}</span>`;
+  // other artists, the ones sharing the most categories first
+  const similar = AIDS.filter(x => x !== 'me' && x !== id && typeOf(x) === 'artista' && !blocked.has(x))
+    .map(x => [x, WORKS.filter(w => authorOf(w, x) && cats.includes(discOf(w.disc))).length])
+    .sort((p, q) => q[1] - p[1]).slice(0, 6).map(p => p[0]);
+  const sig = other ? `<span class="bc-sig">${a.name}</span>` : profile.signature ? `<img class="bc-sig-img" src="${profile.signature}" alt="Firma">` : `<span class="bc-sig">${a.name}</span>`;
+  const bio = a.bio || '';
+  return `
+    ${latest.length && type !== 'critico' ? sec('Ultime uscite', `<div class="lat">${latest.map(w => `<a class="lat-item" href="#opera/${w.id}">
+        <span class="lat-img ph-img" style="aspect-ratio:${w.w || 4} / ${w.h || 5}">${img(thumbOf(w), w.t)}</span>
+        <span class="lat-info">
+          <strong>${w.t}</strong>
+          ${w.rating ? `<span class="lat-rate">${rating(w.rating, 12)}<b>${rateNum(w.rating)}</b></span>` : '<span class="new-tag">Nuova</span>'}
+          ${meta('ph-light ph-play', short(w.views || 0))}${meta('ph-fill ph-heart', short(likeCount(w)))}${meta('ph-light ph-chat-circle', short(replyCount(w)))}
+          <time>${pubDate(w)}</time>
+        </span></a>`).join('')}</div>
+      ${own.length > latest.length || cats.length > 1 ? '<button class="btn-ghost ph-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
+    ${collabs.length ? sec('Collaborazioni', `<div class="ps-row">${collabs.map(w => {
+      const with_ = w.a === id ? w.co : w.a;
+      return `<a href="#opera/${w.id}" class="pcard collab">
+        <span class="pc-with">${img(avatar(with_), '')}<span>${ARTISTS[with_].handle}</span></span>
+        <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
+          ${w.rating ? `<span class="pc-rate-s"><i class="nstar"></i>${rateNum(w.rating)}</span>` : ''}
+          <span class="pc-stats"><span><i class="ph-fill ph-play"></i>${short(w.views || 0)}</span><span><i class="ph-fill ph-heart"></i>${short(likeCount(w))}</span></span>
+        </span>
+        <span class="pc-title">${w.t}</span></a>`;
+    }).join('')}</div>`) : ''}
+    ${sec('Biografia', `<div class="bc">
+      ${sig}
+      <div class="bc-line">
+        ${other ? `<span class="avatar-ring">${img(avatar(id), '')}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
+        ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
+          : '<button class="btn-ghost" data-act="edit-profile">Modifica</button>'}
+      </div>
+      <div class="bc-id">
+        <strong>@${a.handle}</strong>
+        <span class="type-line t-${type}">${typeStar(type)}<span>${TYPES[type].label}</span></span>
+        ${cats.length ? `<span class="bc-cats">${cats.slice(0, 3).map(d => CAT_COLORS[d] ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${d}" title="${d}">` : '').join('')}</span>` : ''}
+      </div>
+      <p class="bc-stats">${stats.map(([n, l]) => `<span>${short(n)} <span>${label(n, l)}</span></span>`).join('')}</p>
+      ${bio ? `<p class="bc-bio ${bio.length > 120 ? 'clamp' : ''}" id="bcBio">${bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
+      ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
+      ${bio.length > 120 ? '<button class="link-btn bc-more" data-act="bio-more">Mostra tutto</button>' : ''}
+    </div>`)}
+    ${market.length && type === 'artista' ? sec('Mercato', `<div class="ps-row">${market.map(w => `<a href="#opera/${w.id}" class="pcard">
+        <span class="pc-media ph-img">${img(thumbOf(w), w.t)}<span class="pc-price">${fmt(w.price)}${coin()}</span></span>
+        <span class="pc-title">${w.t}</span></a>`).join('')}</div>`) : ''}
+    ${similar.length ? sec(type === 'artista' ? 'Artisti simili' : 'Artisti da scoprire', `<div class="ps-row sim">${similar.map(x => `<div class="sim-item">
+        <a class="sim-ava" href="${profileHref(x)}" aria-label="${ARTISTS[x].name}">${img(avatar(x), '')}</a>
+        ${followed.has(x) ? '' : `<button class="sim-follow" data-act="follow" data-a="${x}" aria-label="Segui ${ARTISTS[x].name}">${typeStar('artista')}</button>`}
+        <a class="sim-name" href="${profileHref(x)}">@${ARTISTS[x].handle}</a>
+      </div>`).join('')}</div>`) : ''}`;
+}
 function renderProfile(aid, focus) {
   const other = aid && aid !== 'me' && ARTISTS[aid];
   const id = other ? aid : 'me';
@@ -140,9 +204,9 @@ function renderProfile(aid, focus) {
     if (focus === 'repost') { profTab = 'Repost'; profCol = null; }
     else if (cols.some(c => c.id === focus)) { profTab = 'Costellazioni'; profCol = focus; }
   } else if (profColOf !== id) {
-    profCol = null; profColOf = id; profTab = tabs[0]; // a new profile starts on its first tab
+    profCol = null; profColOf = id; profTab = tabs[0]; profAll = false; // a new profile starts on its first tab
   }
-  if (!tabs.includes(profTab)) profTab = tabs[0];
+  if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = tabs[0]; // "Opere" (all of them) also comes from "Tutte le opere"
   const col = profTab === 'Costellazioni' ? cols.find(c => c.id === profCol) || null : null;
   const savedList = WORKS.filter(w => saved.has(w.id));
   const reviews = type === 'critico' ? reviewsOf(id) : [];
@@ -208,8 +272,6 @@ function renderProfile(aid, focus) {
     <div class="ph-body">
       <div class="ph-main">
         <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
-        ${a.bio ? `<p class="bio">${a.bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
-        ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
         ${other && !isBlocked ? mutualHtml(aid) : ''}
         <div class="prof-cta">${other
           ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
@@ -227,8 +289,10 @@ function renderProfile(aid, focus) {
     ${colHead}
     ${profTab !== 'Recensioni' && list.length > 1 ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
-      : list.length ? `<div class="pgrid">${list.map(card).join('')}</div>`
-      : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}`}`;
+      : list.length ? `<div class="pgrid">${(profAll ? list : list.slice(0, 6)).map(w => card(w)).join('')}</div>
+        ${!profAll && list.length > 6 ? `<button class="btn-ghost ph-all" data-act="pall">Vedi tutte · ${list.length}</button>` : ''}`
+      : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
+    ${profExtras(id, { other, type, own, cats, stats })}`}`;
   if (focus) {
     setTimeout(() => {
       if (cur.name !== 'artista' && cur.name !== 'profilo') return;
