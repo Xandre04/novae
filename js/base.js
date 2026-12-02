@@ -329,6 +329,77 @@ const wave = seed => { const r = rng(seed); return `<span class="wave">${Array.f
 const mediaOverlay = w => w.type === 'video' ? '<span class="play-ico"><i class="ph-fill ph-play"></i></span>'
   : w.type === 'audio' ? `<span class="audio-bar"><i class="ph-fill ph-play"></i>${wave(w.likes)}</span>` : '';
 
+/* Horizontal drags, shared by the Sfoglia/Scorri swipe (app.js) and the profile sort slide (profilo.js):
+   one finger or the left mouse button, locked to an axis after a few px, painted once per frame,
+   with the speed of the last moves for flicks; a mouse drag never also clicks what's under it.
+   canStart(target, mouse) and begin(target, mouse) -> state or null; lock(d, dx) -> true to take the drag sideways;
+   paint(d) every frame; end(d, cancelled) once. slop / ratio: [touch, mouse]. Returns { cancel } -> the live drag, dropped. */
+function hDrag(root, { canStart, begin, lock, paint, end, slop = [6, 12], ratio = [1.15, 1.4] }) {
+  let d = null, raf = 0, block = false, blockT = 0, lastTouch = -1000;
+  const stopRaf = () => { cancelAnimationFrame(raf); raf = 0; };
+  const start = (x, y, target, id, mouse) => {
+    const st = begin(target, mouse);
+    if (st) d = Object.assign(st, { id, mouse, x0: x, y0: y, lastX: x, lastT: performance.now(), dx: 0, vel: 0, locked: null });
+  };
+  const move = (x, y, e) => {
+    const dx = x - d.x0, dy = y - d.y0;
+    if (d.locked === null) {
+      if (d.mouse && getSelection()?.toString()) { d = null; return; }
+      if (Math.hypot(dx, dy) < slop[+d.mouse]) return;
+      if (Math.abs(dx) < Math.abs(dy) * ratio[+d.mouse] || !lock(d, dx)) { d.locked = 'v'; return; }
+      d.locked = 'h';
+      if (d.mouse) getSelection()?.removeAllRanges();
+      d.dx = dx; d.lastX = x; d.lastT = performance.now();
+      paint(d); // the first frame right away
+    } else if (d.locked === 'h') {
+      const now = performance.now();
+      d.vel = d.vel * .4 + (x - d.lastX) / Math.max(8, now - d.lastT) * .6;
+      d.dx = dx; d.lastX = x; d.lastT = now;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (d?.locked === 'h') paint(d); });
+    } else return;
+    if (e.cancelable) e.preventDefault();
+  };
+  const stop = cancelled => {
+    stopRaf();
+    const x = d; d = null;
+    if (!x) return;
+    if (x.locked === 'h' && x.mouse) { block = true; clearTimeout(blockT); blockT = setTimeout(() => { block = false; }, 50); }
+    end(x, cancelled);
+  };
+  root.addEventListener('touchstart', e => {
+    lastTouch = performance.now();
+    if (e.touches.length !== 1 || !canStart(e.target, false)) { if (d && !d.mouse) stop(true); return; }
+    const t = e.touches[0];
+    start(t.clientX, t.clientY, e.target, t.identifier, false);
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!d || d.mouse) return;
+    if (e.touches.length > 1) { stop(true); return; }
+    const t = [...e.touches].find(p => p.identifier === d.id);
+    if (t) move(t.clientX, t.clientY, e);
+  }, { passive: false });
+  addEventListener('touchend', e => {
+    lastTouch = performance.now();
+    if (d && !d.mouse && [...e.changedTouches].some(p => p.identifier === d.id)) stop(false);
+  }, { passive: true });
+  addEventListener('touchcancel', () => { if (d && !d.mouse) stop(true); });
+  root.addEventListener('mousedown', e => {
+    if (e.button === 0 && performance.now() - lastTouch >= 600 && canStart(e.target, true)) start(e.clientX, e.clientY, e.target, 0, true);
+  });
+  addEventListener('mousemove', e => {
+    if (!d?.mouse) return;
+    if (!(e.buttons & 1)) { stop(true); return; }
+    move(e.clientX, e.clientY, e);
+  });
+  addEventListener('mouseup', () => { if (d?.mouse) stop(false); });
+  document.addEventListener('click', e => { // a mouse drag must never also open a post, Mostra or pause a reel
+    if (!block) return;
+    block = false; clearTimeout(blockT);
+    e.stopPropagation(); e.preventDefault();
+  }, true);
+  return { cancel: () => { stopRaf(); const x = d; d = null; return x; } };
+}
+
 /* ---------------- Sky doodles ---------------- */
 function drawSky() {
   const r = rng(42);

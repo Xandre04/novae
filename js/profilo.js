@@ -262,11 +262,9 @@ function renderProfile(aid) {
 (() => {
   const root = $('#profile');
   if (!root) return;
-  let drag = null, settling = null, raf = 0, blockClick = false, blockT = 0, lastTouch = -1000;
+  let settling = null, sw = null;
   const FLICK_MIN = 18, FLICK_VEL = .22;
-  const stopRaf = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
   const clearEl = el => { if (el) { el.classList.remove('ph-moving'); el.style.transition = el.style.transform = el.style.pointerEvents = ''; } };
-  const armBlock = () => { blockClick = true; clearTimeout(blockT); blockT = setTimeout(() => { blockClick = false; }, 50); };
   const targetKey = dir => {
     const i = PROF_SORTS.indexOf(profSort) + dir;
     return i >= 0 && i < PROF_SORTS.length ? PROF_SORTS[i] : null;
@@ -318,7 +316,7 @@ function renderProfile(aid) {
     settling = { finish };
   };
 
-  finishProfSlide = () => { stopRaf(); if (settling) settling.finish(); if (drag) { drag.inEl?.remove(); clearEl(drag.outEl); drag.wrap.style.minHeight = ''; drag = null; } };
+  finishProfSlide = () => { if (settling) settling.finish(); const d = sw?.cancel(); if (d) { d.inEl?.remove(); clearEl(d.outEl); d.wrap.style.minHeight = ''; } };
 
   selectProfSort = (key, aid) => {
     if (key === profSort) return;
@@ -352,57 +350,8 @@ function renderProfile(aid) {
     d.outEl.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
     d.inEl.style.transform = `translate3d(${(shift + dir * d.w).toFixed(1)}px, 0, 0)`;
   };
-  const schedulePaint = () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; if (drag?.locked === 'h') paint(drag); });
-  };
-
-  const begin = (x, y, target, id, mouse) => {
-    if (typeof overlayOpen === 'function' && overlayOpen()) return;
-    if (target.closest('.ps-row, .ph-tabs, button, input, textarea, select')) return;
-    const wrap = target.closest('.ph-sort-wrap');
-    if (!wrap || !profCtx) return;
-    if (settling) settling.finish(); // finish any in-flight slide so rapid swipes never stall
-    const outEl = wrap.querySelector('.ph-sort-panel:not(.ph-sort-peek)');
-    if (!outEl) return;
-    drag = {
-      id, mouse, wrap, outEl, inEl: null, peekDir: 0, peekKey: null,
-      w: wrap.clientWidth || innerWidth,
-      x0: x, y0: y, lastX: x, lastT: performance.now(), dx: 0, vel: 0, locked: null,
-    };
-  };
-  const move = (x, y, e) => {
-    if (!drag) return;
-    const dx = x - drag.x0, dy = y - drag.y0;
-    if (drag.locked === null) {
-      if (drag.mouse && getSelection()?.toString()) { drag = null; return; }
-      if (Math.hypot(dx, dy) < (drag.mouse ? 12 : 7)) return;
-      const dir = dx < 0 ? 1 : -1;
-      if (Math.abs(dx) <= Math.abs(dy) * 1.25 || !targetKey(dir)) { drag.locked = 'v'; return; }
-      drag.locked = 'h';
-      if (drag.mouse) getSelection()?.removeAllRanges();
-      drag.wrap.style.minHeight = drag.outEl.offsetHeight + 'px';
-      drag.outEl.classList.add('ph-moving');
-      drag.outEl.style.transition = 'none';
-      drag.dx = dx; drag.lastX = x; drag.lastT = performance.now();
-      paint(drag); // immediate frame 0 response
-      if (e.cancelable) e.preventDefault();
-      return;
-    }
-    if (drag.locked !== 'h') return;
-    if (e.cancelable) e.preventDefault();
-    const now = performance.now(), dt = Math.max(8, now - drag.lastT);
-    drag.vel = drag.vel * .4 + (x - drag.lastX) / dt * .6;
-    drag.dx = dx; drag.lastX = x; drag.lastT = now;
-    schedulePaint();
-  };
-  const end = cancelled => {
-    stopRaf();
-    const d = drag;
-    if (!d) return;
-    drag = null;
+  const end = (d, cancelled) => {
     if (d.locked !== 'h') return;
-    if (d.mouse) armBlock();
     paint(d);
     const dir = d.dx < 0 ? 1 : -1, abs = Math.abs(d.dx);
     const key = targetKey(dir);
@@ -419,38 +368,24 @@ function renderProfile(aid) {
     });
   };
 
-  root.addEventListener('touchstart', e => {
-    lastTouch = performance.now();
-    if (e.touches.length !== 1) { if (drag && !drag.mouse) end(true); return; }
-    begin(e.touches[0].clientX, e.touches[0].clientY, e.target, e.touches[0].identifier, false);
-  }, { passive: true });
-  root.addEventListener('touchmove', e => {
-    if (!drag || drag.mouse) return;
-    if (e.touches.length > 1) { end(true); return; }
-    const t = [...e.touches].find(p => p.identifier === drag.id);
-    if (t) move(t.clientX, t.clientY, e);
-  }, { passive: false });
-  root.addEventListener('touchend', e => {
-    lastTouch = performance.now();
-    if (drag && !drag.mouse && [...e.changedTouches].some(p => p.identifier === drag.id)) end(false);
-  }, { passive: true });
-  root.addEventListener('touchcancel', () => { if (drag && !drag.mouse) end(true); });
-
-  root.addEventListener('mousedown', e => {
-    if (e.button === 0 && performance.now() - lastTouch >= 600) begin(e.clientX, e.clientY, e.target, 0, true);
+  sw = hDrag(root, {
+    canStart: target => !overlayOpen() && !!profCtx && !!target.closest('.ph-sort-wrap') && !target.closest('.ps-row, .ph-tabs, button, input, textarea, select'),
+    begin: target => {
+      if (settling) settling.finish(); // finish any in-flight slide so rapid swipes never stall
+      const wrap = target.closest('.ph-sort-wrap'), outEl = wrap.querySelector('.ph-sort-panel:not(.ph-sort-peek)');
+      return outEl ? { wrap, outEl, inEl: null, peekDir: 0, peekKey: null, w: wrap.clientWidth || innerWidth } : null;
+    },
+    slop: [7, 12], ratio: [1.25, 1.25],
+    lock: (d, dx) => {
+      if (!targetKey(dx < 0 ? 1 : -1)) return false;
+      d.wrap.style.minHeight = d.outEl.offsetHeight + 'px';
+      d.outEl.classList.add('ph-moving');
+      d.outEl.style.transition = 'none';
+      return true;
+    },
+    paint, end,
   });
-  window.addEventListener('mousemove', e => {
-    if (!drag?.mouse) return;
-    if (!(e.buttons & 1)) { end(true); return; }
-    move(e.clientX, e.clientY, e);
-  });
-  window.addEventListener('mouseup', () => { if (drag?.mouse) end(false); });
   root.addEventListener('dragstart', e => { if (e.target.closest('.ph-sort-wrap')) e.preventDefault(); });
-  root.addEventListener('click', e => {
-    if (!blockClick) return;
-    blockClick = false; clearTimeout(blockT);
-    e.stopPropagation(); e.preventDefault();
-  }, true);
 })();
 
 /* ---------------- Publish + edit profile (local only, this device) ---------------- */

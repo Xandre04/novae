@@ -164,19 +164,12 @@ let feedSwiping = false;
   const vistaScr = $('.screen[data-screen="vista"]');
   const feedEl = $('#feed');
   const vistaEl = $('#vista');
-  let drag = null, settling = null, raf = 0, blockClick = false, blockT = 0, lastTouch = -1000;
-
-  const armClickBlock = () => {
-    blockClick = true;
-    clearTimeout(blockT);
-    blockT = setTimeout(() => { blockClick = false; }, 50);
-  };
+  let settling = null;
   const clearEl = el => {
     if (!el) return;
     el.classList.remove('swipe-moving');
     el.style.transition = el.style.transform = el.style.opacity = '';
   };
-  const stopRaf = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
   const teardownPeek = d => {
     if (!d?.peek) return;
     if (d.mode === 'scopri') {
@@ -194,44 +187,7 @@ let feedSwiping = false;
     d.peek = false;
   };
 
-  resetFeedSwipe = () => {
-    stopRaf();
-    if (settling) { const abort = settling.abort; settling = null; abort(); }
-    if (drag) {
-      clearEl(vistaEl);
-      teardownPeek(drag);
-      drag = null;
-    }
-    feedSwiping = false;
-    document.body.classList.remove('swiping', 'swipe-active');
-  };
 
-  const canStart = (target, mouse) => {
-    if (cur.name !== 'scopri' && cur.name !== 'vista') return false;
-    if (overlayOpen()) return false;
-    const skip = mouse
-      ? '.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select, button'
-      : '.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select';
-    return !target.closest(skip);
-  };
-
-  const startDrag = (x, y, target, id, mouse) => {
-    if (settling) settling.finish(); // finish any in-flight settle cleanly before starting a new swipe
-    const mode = cur.name;
-    const car = !mouse ? target.closest('.car') : null;
-    const fullBleed = innerWidth <= 560;
-    drag = {
-      id, mouse, mode,
-      peek: false, startId: null, feedSlice: null, savedY: 0,
-      w: fullBleed ? innerWidth : Math.max(vistaEl.clientWidth || 0, feedEl.clientWidth || 0, 520),
-      fullBleed,
-      x0: x, y0: y, lastX: x, lastT: performance.now(),
-      dx: 0, vel: 0, locked: null,
-      car,
-      carAtStart: car ? car.scrollLeft <= 2 : true,
-      carAtEnd: car ? car.scrollLeft + car.clientWidth >= car.scrollWidth - 2 : true,
-    };
-  };
 
   const mountPeek = d => {
     if (d.peek) return;
@@ -289,56 +245,11 @@ let feedSwiping = false;
     }
   };
 
-  const schedulePaint = () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; if (drag?.locked === 'h') paintDrag(drag); });
-  };
 
-  const moveDrag = (x, y, e) => {
-    if (!drag) return;
-    const dx = x - drag.x0, dy = y - drag.y0;
-    if (drag.locked === null) {
-      if (drag.mouse && getSelection()?.toString()) { drag = null; return; }
-      if (Math.hypot(dx, dy) < (drag.mouse ? 12 : 6)) return;
-      if (Math.abs(dx) < Math.abs(dy) * (drag.mouse ? 1.4 : 1.15)) { drag.locked = 'v'; return; }
-      // nothing to the left of Sfoglia: never promote #feed or hijack OS edge-back
-      if (drag.mode === 'scopri' && dx > 0) { drag.locked = 'v'; return; }
-      // let "Correlati" carousels scroll sideways first; only switch once already at the boundary
-      if (drag.car) {
-        if ((dx < 0 && !drag.carAtEnd) || (dx > 0 && !drag.carAtStart)) { drag.locked = 'v'; return; }
-      }
-      if (!drag.mouse && drag.mode === 'vista' && dx < 0 && drag.x0 > innerWidth - 28) { drag.locked = 'v'; return; }
-      drag.locked = 'h';
-      feedSwiping = true;
-      if (dblTimer) { clearTimeout(dblTimer); dblTimer = null; } // don't open Mostra / pause after starting a swipe
-      document.body.classList.add('swipe-active');
-      if (drag.mouse) { getSelection()?.removeAllRanges(); document.body.classList.add('swiping'); }
-      if (drag.mode === 'vista') {
-        vistaEl.classList.add('swipe-moving');
-        vistaEl.style.transition = 'none';
-      }
-      drag.dx = dx; drag.lastX = x; drag.lastT = performance.now();
-      paintDrag(drag); // immediate frame 0 response
-      if (e.cancelable) e.preventDefault();
-      return;
-    }
-    if (drag.locked !== 'h') return;
-    if (e.cancelable) e.preventDefault();
-    const now = performance.now(), dt = Math.max(8, now - drag.lastT);
-    drag.vel = drag.vel * .4 + (x - drag.lastX) / dt * .6;
-    drag.dx = dx; drag.lastX = x; drag.lastT = now;
-    schedulePaint();
-  };
-
-  const endDrag = cancelled => {
-    stopRaf();
-    const d = drag;
-    if (!d) return;
-    drag = null;
+  const endDrag = (d, cancelled) => {
     feedSwiping = false;
     document.body.classList.remove('swiping');
     if (d.locked !== 'h') { document.body.classList.remove('swipe-active'); return; }
-    if (d.mouse) armClickBlock();
     paintDrag(d); // ensure final finger position is painted before settling
 
     const expect = d.mode === 'scopri' ? -1 : 1;
@@ -413,44 +324,43 @@ let feedSwiping = false;
     settling = { finish, abort };
   };
 
-  window.addEventListener('touchstart', e => {
-    lastTouch = performance.now();
-    if (e.touches.length !== 1 || !canStart(e.target, false)) { if (drag && !drag.mouse) endDrag(true); return; }
-    const t = e.touches[0];
-    startDrag(t.clientX, t.clientY, e.target, t.identifier, false);
-  }, { passive: true });
-  window.addEventListener('touchmove', e => {
-    if (!drag || drag.mouse) return;
-    if (e.touches.length > 1) { endDrag(true); return; }
-    const t = [...e.touches].find(p => p.identifier === drag.id);
-    if (t) moveDrag(t.clientX, t.clientY, e);
-  }, { passive: false });
-  window.addEventListener('touchend', e => {
-    lastTouch = performance.now();
-    if (!drag || drag.mouse) return;
-    if ([...e.changedTouches].some(p => p.identifier === drag.id)) endDrag(false);
-  }, { passive: true });
-  window.addEventListener('touchcancel', () => { if (drag && !drag.mouse) endDrag(true); });
-
-  window.addEventListener('mousedown', e => {
-    if (e.button !== 0 || performance.now() - lastTouch < 600 || !canStart(e.target, true)) return;
-    startDrag(e.clientX, e.clientY, e.target, 0, true);
+  const sw = hDrag(window, {
+    canStart: (target, mouse) => (cur.name === 'scopri' || cur.name === 'vista') && !overlayOpen()
+      && !target.closest('.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select' + (mouse ? ', button' : '')),
+    begin: (target, mouse) => {
+      if (settling) settling.finish(); // finish any in-flight settle cleanly before starting a new swipe
+      const car = !mouse ? target.closest('.car') : null;
+      const fullBleed = innerWidth <= 560;
+      return {
+        mode: cur.name, peek: false, startId: null, feedSlice: null, savedY: 0, fullBleed,
+        w: fullBleed ? innerWidth : Math.max(vistaEl.clientWidth || 0, feedEl.clientWidth || 0, 520),
+        car, carAtStart: car ? car.scrollLeft <= 2 : true, carAtEnd: car ? car.scrollLeft + car.clientWidth >= car.scrollWidth - 2 : true,
+      };
+    },
+    lock: (d, dx) => {
+      if (d.mode === 'scopri' && dx > 0) return false; // nothing to the left of Sfoglia: never hijack OS edge-back
+      if (d.car && ((dx < 0 && !d.carAtEnd) || (dx > 0 && !d.carAtStart))) return false; // "Correlati" scroll sideways first
+      if (!d.mouse && d.mode === 'vista' && dx < 0 && d.x0 > innerWidth - 28) return false;
+      feedSwiping = true;
+      if (dblTimer) { clearTimeout(dblTimer); dblTimer = null; } // don't open Mostra / pause after starting a swipe
+      document.body.classList.add('swipe-active');
+      if (d.mouse) document.body.classList.add('swiping');
+      if (d.mode === 'vista') { vistaEl.classList.add('swipe-moving'); vistaEl.style.transition = 'none'; }
+      return true;
+    },
+    paint: paintDrag,
+    end: endDrag,
   });
-  window.addEventListener('mousemove', e => {
-    if (!drag || !drag.mouse) return;
-    if (!(e.buttons & 1)) { endDrag(true); return; }
-    moveDrag(e.clientX, e.clientY, e);
-  });
-  window.addEventListener('mouseup', () => { if (drag?.mouse) endDrag(false); });
+  resetFeedSwipe = () => {
+    if (settling) { const abort = settling.abort; settling = null; abort(); }
+    const d = sw.cancel();
+    if (d) { clearEl(vistaEl); teardownPeek(d); }
+    feedSwiping = false;
+    document.body.classList.remove('swiping', 'swipe-active');
+  };
   document.addEventListener('dragstart', e => {
     if ((cur.name === 'scopri' || cur.name === 'vista') && e.target.closest('#feed, #vista')) e.preventDefault();
   });
-  // a mouse drag must never also click a post, open Mostra or pause a reel
-  document.addEventListener('click', e => {
-    if (!blockClick) return;
-    blockClick = false; clearTimeout(blockT);
-    e.stopPropagation(); e.preventDefault();
-  }, true);
 
   // Trackpad two-finger horizontal swipe
   let wheelAcc = 0, wheelResetT = 0, wheelCoolUntil = 0;
