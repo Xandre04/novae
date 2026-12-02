@@ -204,7 +204,6 @@ let feedSwiping = false;
     }
     feedSwiping = false;
     document.body.classList.remove('swiping', 'swipe-active');
-    setModeTabsSolid(cur.name === 'scopri');
   };
 
   const canStart = (target, mouse) => {
@@ -313,7 +312,6 @@ let feedSwiping = false;
       feedSwiping = true;
       if (dblTimer) { clearTimeout(dblTimer); dblTimer = null; } // don't open Mostra / pause after starting a swipe
       document.body.classList.add('swipe-active');
-      setModeTabsSolid(false);
       if (drag.mouse) { getSelection()?.removeAllRanges(); document.body.classList.add('swiping'); }
       if (drag.mode === 'vista') {
         vistaEl.classList.add('swipe-moving');
@@ -339,7 +337,7 @@ let feedSwiping = false;
     drag = null;
     feedSwiping = false;
     document.body.classList.remove('swiping');
-    if (d.locked !== 'h') { document.body.classList.remove('swipe-active'); setModeTabsSolid(cur.name === 'scopri'); return; }
+    if (d.locked !== 'h') { document.body.classList.remove('swipe-active'); return; }
     if (d.mouse) armClickBlock();
     paintDrag(d); // ensure final finger position is painted before settling
 
@@ -398,7 +396,6 @@ let feedSwiping = false;
       } else {
         clearEl(vistaEl);
         teardownPeek(d);
-        setModeTabsSolid(cur.name === 'scopri');
       }
     };
 

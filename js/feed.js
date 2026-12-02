@@ -99,10 +99,7 @@ function postX(w) {
     </div>
   </article>`;
 }
-// Sfoglia (list) / Scorri (full-screen) switch: single fixed bar in index.html, synced here
-function setModeTabsSolid(on) {
-  $('#modeTabs')?.classList.toggle('solid', !!on);
-}
+// Sfoglia (list) / Scorri (full-screen) switch: floating pills in index.html, synced here
 function syncModeTabs(mode) {
   $$('#modeTabs button').forEach(b => {
     const on = b.dataset.v === mode;
@@ -110,7 +107,6 @@ function syncModeTabs(mode) {
     b.setAttribute('aria-pressed', String(on));
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  setModeTabsSolid(mode === 'scopri' && !document.body.classList.contains('swipe-active'));
 }
 const feedList = () => [...MINE, ...FEED].filter(w => !hidden.has(w.id) && !muted.has(w.a) && canSee(w));
 const feedScroller = () => $('#feedScroll');
