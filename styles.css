@@ -1647,8 +1647,6 @@ img.broken { visibility: hidden; }
 .lat-img { border-width: 1px; }
 .bc { border-width: 1px; }
 .ps .pgrid { margin: 0 -12px; } .ps-row { margin: 0 -12px; padding-left: 4px; padding-right: 4px; scroll-padding: 4px; }
-/* Ultime uscite: every picture the same size, so the text lines up */
-.lat-img { width: 100px; height: 128px; aspect-ratio: auto !important; max-width: none; }
 .pc-with { left: 0; }
 .bc-cats { flex-wrap: wrap; } .bc-cats i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-hi); font-size: 15px; }
 /* Biografia: the banner behind the signature, down to the line through the picture */
@@ -1716,3 +1714,7 @@ body.swipe-active .ph-img { animation: none; }
 .ph-sort-panel.ph-moving .pc-rate { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ph-sort-panel.ph-moving .ph-img { animation: none; }
 .ph-sort-panel.ph-sort-peek { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+/* Ultime uscite: each picture keeps its own shape (same height, width from the work) */
+.lat-img { width: auto; height: 128px; max-width: 64%; }
+/* Biografia: the banner follows the rounded corners of the card */
+.bc-top { border-radius: 15px 15px 0 0; }
