@@ -552,7 +552,6 @@ document.addEventListener('click', e => {
     case 'unblock': unblockUser(el.dataset.a); break;
     case 'report-user': openReportUser(el.dataset.a); break;
     case 'card-save': saveCard(); break;
-    case 'show': openShow(showList); break;
     case 'cmp': break;
     case 'globe-out': zoomOut(); break;
     case 'globe-in': zoomIn(); break;

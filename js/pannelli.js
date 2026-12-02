@@ -243,7 +243,8 @@ function openShow({ works, name, start = 0 }) {
   if (!works.length) return;
   const many = new Set(works.map(w => w.a)).size > 1; // the feed: say who made each work on its label
   const box = document.createElement('div');
-  box.className = 'mostra'; // not 'show': the toast uses that class box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Mostra')}: ${name}`); box.tabIndex = -1;
+  box.className = 'mostra'; // not 'show': the toast uses that class
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Mostra')}: ${name}`); box.tabIndex = -1;
   box.innerHTML = `<header class="show-head"><p><strong>${name}</strong><span><b>${works.length}</b> ${label(works.length, 'opere')}</span></p><button class="icon-btn" data-close aria-label="Chiudi"><i class="ph-light ph-x"></i></button></header>
     <div class="show-wall">${works.map((w, i) => `<figure class="show-room" data-i="${i}">
       <div class="show-frame"><div class="show-pic"><img src="${w.img}" alt="${w.t}" ${i > 1 ? 'loading="lazy"' : ''} decoding="async" draggable="false"></div></div>

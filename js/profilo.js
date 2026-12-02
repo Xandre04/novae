@@ -64,11 +64,9 @@ function warmPaneImgs(el) {
 }
 function syncProfSortUi(key) {
   profSort = key;
-  if (profCtx) showList = { works: sortProfList(profCtx.base, key), name: profCtx.name };
   $$('#profile .ph-sort button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === key)));
 }
 let selectProfSort = (key, aid) => { profSort = key; renderProfile(aid || undefined); };
-let showList = { works: [], name: '' }; // the works on screen in the profile, for "Mostra" (pannelli.js: openShow)
 let profOf = null; // whose profile is on screen (a new one starts on its first tab)
 const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
 // dd/mm/yy of a work's publication
@@ -185,8 +183,6 @@ function renderProfile(aid) {
   const reviews = type === 'critico' ? reviewsOf(id) : [];
   const base = profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
     : profTab === 'Salvate' ? savedList : profTab === 'Opere' ? own : [];
-  const list = sortProfList(base, profSort);
-  showList = { works: list, name: a.name };
   const first = a.name.split(' ')[0];
   const empty = {
     Opere: locked ? ['Solo per i follower', `${first} condivide le sue opere solo con i suoi follower.`]
@@ -222,7 +218,7 @@ function renderProfile(aid) {
     </a>`;
   };
   finishProfSlide?.();
-  profCtx = profTab !== 'Recensioni' && !isBlocked ? { base, card, empty, emptyBtn, name: a.name, aid: aid || '' } : null;
+  profCtx = profTab !== 'Recensioni' && !isBlocked ? { base, card, empty, emptyBtn } : null;
   const bar = (act, text, extra = '', cls = 'btn-ghost') => `<button class="${cls}" data-act="${act}" ${extra}>${text}</button>`;
   $('#profile').innerHTML = `
     <div class="prof-banner ${banner ? 'has' : ''}" ${banner ? `style="background-image:url('${banner}')"` : ''}>
