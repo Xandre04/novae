@@ -30,7 +30,7 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 - **Novae**: il pianeta. Giralo (ha un po' di slancio) e scopri gli artisti di ogni paese: scegliendo un paese il globo fa zoom su di lui e compaiono stelle bianche sui suoi luoghi d'arte (musei, street art, gallerie, biennali); toccandole si apre una scheda.
 - **Scheda opera**: player, descrizione completa e opere correlate. Lo sfondo prende il colore principale dell'opera, come Spotify con le copertine.
 - **Mercato**: opere in vendita, con prezzi in crediti.
-- **Stile**: in arrivo.
+- **Plus**: in arrivo.
 - **Profilo, Messaggi, Impostazioni**.
 
 **Cose che puoi fare**

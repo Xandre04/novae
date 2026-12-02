@@ -50,12 +50,6 @@
     .vista { height: 100lvh; }
   }
 }
-html.ios-pwa {
-  --ui-top: calc(var(--safe-top) + 17px);
-}
-html.ios-pwa, html.ios-pwa body { min-height: 100lvh; }
-html.ios-pwa .screen[data-screen="scopri"],
-html.ios-pwa .vista { height: 100lvh; }
 
 /* Global top-edge fade strictly within the status-bar band (clock & icons beside Dynamic Island),
    disabled on Scorri (Reels) so full-screen videos stay completely unobstructed */

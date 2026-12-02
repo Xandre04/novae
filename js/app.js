@@ -388,8 +388,7 @@ let feedSwiping = false;
           scopriScr.classList.remove('swipe-peek', 'slide-in-l', 'slide-in-r');
           scopriScr.classList.add('no-anim', 'active');
           const fs = feedScroller();
-          if (d.feedSlice) hydrateFeed(d.feedSlice);
-          else if (fs) fs.scrollTop = d.savedY;
+          hydrateFeed(d.feedSlice);
           if (!d.feedSlice?.anchor && fs) fs.scrollTop = d.savedY;
           commitSwipeRoute('scopri', '', 0);
         }
@@ -891,7 +890,6 @@ window.addEventListener('popstate', e => {
   onLocationChange();
 });
 
-if (navigator.standalone) document.documentElement.classList.add('ios-pwa');
 drawSky();
 renderArc();
 markBars();
