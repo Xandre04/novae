@@ -87,6 +87,7 @@ novae/
 │   ├── screenshots/        le immagini del README
 │   ├── bozzetti/           i disegni originali delle schermate
 │   └── social/             icona, post e video per i social
+├── DESIGN.md               le regole di stile: colori, testo, forme, componenti, variabili
 ├── LICENSE                 licenza MIT del codice
 ├── ASSETS-LICENSE.md       diritti su marchio, logo e grafiche
 └── THIRD_PARTY_NOTICES.md  librerie, font e foto di terze parti

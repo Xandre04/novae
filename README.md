@@ -96,4 +96,4 @@ Si installa dal browser, senza store: **Condividi → Aggiungi alla schermata Ho
 
 ---
 
-<sub>NOVAE è in accesso anticipato: alcune parti sono ancora in costruzione. · [Guida rapida](docs/GUIDA.md) · [Note per lo sviluppo](docs/SVILUPPO.md) · Codice [MIT](LICENSE) · Marchio e grafiche © 2026 Xandre04, [tutti i diritti riservati](ASSETS-LICENSE.md) · [Terze parti](THIRD_PARTY_NOTICES.md)</sub>
+<sub>NOVAE è in accesso anticipato: alcune parti sono ancora in costruzione. · [Guida rapida](docs/GUIDA.md) · [Note per lo sviluppo](docs/SVILUPPO.md) · [Design](DESIGN.md) · Codice [MIT](LICENSE) · Marchio e grafiche © 2026 Xandre04, [tutti i diritti riservati](ASSETS-LICENSE.md) · [Terze parti](THIRD_PARTY_NOTICES.md)</sub>
