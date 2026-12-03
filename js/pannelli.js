@@ -44,13 +44,17 @@ function openSheet(html) {
   clearTimeout(sheetT); // a pending close must not hide the sheet we are opening now
   if (!sheetUp) sheetOpener = document.activeElement;
   $('#sheetBody').innerHTML = html;
+  const title = $('#sheetBody h3');
+  $('#sheet').setAttribute('aria-label', title ? title.textContent : T('Pannello'));
   $('#sheet').hidden = false; sheetUp = true;
   cancelAnimationFrame(sheetRaf);
   sheetRaf = requestAnimationFrame(() => {
     $('#sheet').classList.add('open'); $('#sheetScrim').classList.add('open');
     // with a mouse/keyboard, focus the first field so you can type right away (on phones, don't pop the keyboard unasked)
+    // (otherwise the sheet itself takes the focus, so the keyboard and screen readers are inside it)
     const field = $('#sheetBody input:not([type=file]), #sheetBody textarea');
     if (field && matchMedia('(hover: hover)').matches) field.focus({ preventScroll: true });
+    else $('#sheet').focus({ preventScroll: true });
   });
   holdBack(closeSheet);
 }
@@ -91,6 +95,44 @@ function closeSheet(then) {
   sheetOpener = null;
   releaseBack(then);
 }
+/* Keyboard and focus, the WAI-ARIA patterns that Ariakit implements (Tab, RadioGroup, Dialog), without React:
+   in a row of tabs or radio buttons only the selected one is in the Tab order, the arrows (and Home / End) move
+   and select; Tab stays inside an open sheet or Mostra. */
+const ROVE = '[role="tablist"] > [role="tab"], [role="radiogroup"] > button[role="radio"]';
+const rove = () => $$('[role="tablist"], [role="radiogroup"]').forEach(g => {
+  const items = [...g.children].filter(b => b.matches(ROVE));
+  const on = items.find(b => b.matches('[aria-selected="true"], [aria-checked="true"]')) || items[0];
+  items.forEach(b => { b.tabIndex = b === on ? 0 : -1; });
+});
+new MutationObserver(rove) // tabindex is not watched, so this never loops
+  .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-checked'] });
+document.addEventListener('keydown', e => {
+  const b = e.target.closest?.(ROVE);
+  if (b && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const items = [...b.parentElement.children].filter(x => x.matches(ROVE) && !x.disabled), i = items.indexOf(b);
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); e.stopImmediatePropagation(); // not also Sfoglia/Scorri or the next country
+    const t = items[(to + items.length) % items.length], { act, v } = t.dataset;
+    t.focus(); t.click();
+    // the click may draw the row again: keep the focus on the same choice
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) $(`[data-act="${act}"][data-v="${CSS.escape(v || '')}"]`)?.focus();
+    });
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const box = $('.mostra') || (sheetUp ? $('#sheet') : null);
+  if (!box) return;
+  const tabbable = $$('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select, textarea, [tabindex="0"]', box)
+    .filter(x => x.offsetParent);
+  if (!tabbable.length) { e.preventDefault(); return; }
+  const first = tabbable[0], last = tabbable[tabbable.length - 1], at = document.activeElement;
+  if (!box.contains(at)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && (at === first || at === box)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+});
+
 /* ---------------- Three bars in the dock: Notifiche, Crea, Codice QR, Segnala un problema ---------------- */
 const REPO_ISSUES = 'https://github.com/Xandre04/novae/issues/new';
 const markBars = () => {

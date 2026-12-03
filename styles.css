@@ -1662,3 +1662,5 @@ body.swipe-active .ph-img { animation: none; }
 .lat-img { width: auto; height: 128px; max-width: 64%; }
 /* Biografia: the banner follows the rounded corners of the card */
 .bc-top { border-radius: 15px 15px 0 0; }
+/* the sheet takes the focus when it opens (keyboard, screen readers): no ring around the whole panel */
+.sheet:focus, .mostra:focus { outline: none; }
