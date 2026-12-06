@@ -82,8 +82,8 @@ function rowHtml(g) {
   if (cineState.expanded === cw.id) {
     const a = ARTISTS[cw.a];
     return `<div class="cf-row">
-      <div class="cf-head">${label}<span class="cf-views"><i class="ph-light ph-eye"></i>${fmt(cw.views)}</span></div>
-      <button class="band-close icon-btn" data-act="collapse" aria-label="Chiudi"><i class="ph-light ph-x"></i></button>
+      <div class="cf-head">${label}<span class="cf-views"><i class="bi bi-views"></i>${fmt(cw.views)}</span></div>
+      <button class="band-close icon-btn" data-act="collapse" aria-label="Chiudi"><i class="bi bi-close"></i></button>
       <div class="band">
         <div class="band-left">${avatarRing(cw.a, 'sm')}<small>${a.name}</small><span class="line"></span>${rating(cw.rating, 15)}</div>
         <a class="band-media ph-img" href="#opera/${cw.id}" data-dbl="${cw.id}">${img(cw.img, cw.t)}<span class="play-ico"><i class="ph-fill ph-play"></i></span></a>
@@ -99,7 +99,7 @@ function rowHtml(g) {
     return `<button class="cf-item ${d === 0 ? 'center' : ''} ph-img" style="--wd:${wd}%;--h:${h}%" data-act="${d === 0 ? 'expand' : 'cf'}" data-g="${g}" data-i="${i}" data-id="${w.id}" aria-label="${w.t}">${img(w.thumb, '')}</button>`;
   }).join('');
   return `<div class="cf-row">
-    <div class="cf-head">${label}<span class="cf-views"><i class="ph-light ph-eye"></i>${fmt(cw.views)}</span></div>
+    <div class="cf-head">${label}<span class="cf-views"><i class="bi bi-views"></i>${fmt(cw.views)}</span></div>
     <div class="cf">${items}</div>
     <div class="cf-foot">${heart(cw, true)}<a href="#opera/${cw.id}">${cw.t}</a>${commentBtn(cw)}</div>
   </div>`;
@@ -115,7 +115,7 @@ function renderDetail(id) {
     <div class="player ph-img ${w.before || w.steps ? 'rich' : ''}" data-dbl="${w.id}">
       <button class="back icon-btn" data-act="back" data-fallback="#scopri" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>
       ${workMedia(w, w.img)}
-      ${w.type !== 'image' ? `<button class="vista-play" data-act="play" aria-label="Riproduci"><i class="ph-light ph-play"></i></button><div class="progress"><span></span></div>` : ''}
+      ${w.type !== 'image' ? `<button class="vista-play" data-act="play" aria-label="Riproduci"><i class="bi bi-views"></i></button><div class="progress"><span></span></div>` : ''}
     </div>
     <div class="d-title">${avatarRing(w.a, 'sm')}<h1>${w.t}</h1>${rating(w.rating, 20)}</div>
     <div class="d-actions">${heart(w, true)}<span class="grow"></span>${commentBtn(w)}${shareBtn(w)}${saveBtn(w)}<button class="act" data-act="more" data-id="${w.id}" aria-label="Altro"><i class="ph-light ph-dots-three"></i></button></div>

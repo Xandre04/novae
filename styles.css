@@ -1578,7 +1578,7 @@ img.broken { visibility: hidden; }
 /* the second column of numbers sits halfway across, like the mockup */
 .ph-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-4); }
 .ph-body .prof-ring, .ph-body .avatar-ring.lg { width: clamp(60px, 17vw, 76px); height: clamp(60px, 17vw, 76px); }
-.pc-stats .ph-heart { color: var(--ink); }
+.pc-stats .bi-like { color: var(--ink); }
 /* Mostra tutto: the same pill as the sort buttons */
 .ph-more-all { padding: 6px 14px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
 /* Ultime uscite and Collaborazioni like the mockup: square white frames, the picture at its own shape */
@@ -1594,7 +1594,7 @@ img.broken { visibility: hidden; }
 .bc { border: 2px solid var(--ink); }
 .bc-line::before { border-top: 2px solid var(--ink); }
 .bc-ring, .bc-line .avatar-ring { border: 2px solid var(--ink); }
-.lat-info .ph-heart { color: var(--ink); }
+.lat-info .bi-like { color: var(--ink); }
 .pc-price { top: 6px; right: 7px; gap: 3px; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: var(--fs-xs); text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
 .pc-price .coin { --w: 14px; width: 14px; height: 14px; }
 .sim-ava { border: 2px solid var(--ink); }
@@ -1618,8 +1618,8 @@ img.broken { visibility: hidden; }
 .pc-rate .nstar { filter: none; }
 .pcard.collab .pc-rate { top: var(--sp-4); }
 /* hearts: a white outline, full red once liked */
-.pc-stats .ph-heart, .lat-info .ph-heart { color: var(--ink); }
-.pc-stats .ph-heart.liked, .lat-info .ph-heart.liked { color: var(--accent-hi); }
+.pc-stats .bi-like, .lat-info .bi-like { color: var(--ink); }
+.pc-stats .bi-like.liked, .lat-info .bi-like.liked { color: var(--accent-hi); }
 /* the works grid closer to Instagram: thin frames, tight gaps */
 .pgrid { gap: var(--sp-1); padding: 0 var(--sp-1); }
 .pcard { border-width: 1px; }
@@ -1702,3 +1702,24 @@ body.swipe-active .ph-img { animation: none; }
 .bc-top { border-radius: calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0 0; }
 /* the sheet takes the focus when it opens (keyboard, screen readers): no ring around the whole panel */
 .sheet:focus, .mostra:focus { outline: none; }
+/* NOVAE action icons: the hand-drawn set in assets/svg/pulsanti (tools/trace-buttons.py), as masks so they take the text colour */
+.bi { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em; background: currentColor;
+  -webkit-mask: var(--bi) center / contain no-repeat; mask: var(--bi) center / contain no-repeat; }
+.bi-like { --bi: url(assets/svg/pulsanti/like.svg); }
+.bi-like-fill { --bi: url(assets/svg/pulsanti/like-fill.svg); }
+.bi-views { --bi: url(assets/svg/pulsanti/views.svg); }
+.bi-comment { --bi: url(assets/svg/pulsanti/comment.svg); }
+.bi-share { --bi: url(assets/svg/pulsanti/share.svg); }
+.bi-repost { --bi: url(assets/svg/pulsanti/repost.svg); }
+.bi-save { --bi: url(assets/svg/pulsanti/save.svg); }
+.bi-save-fill { --bi: url(assets/svg/pulsanti/save-fill.svg); }
+.bi-hide { --bi: url(assets/svg/pulsanti/hide.svg); }
+.bi-report { --bi: url(assets/svg/pulsanti/report.svg); }
+.bi-block { --bi: url(assets/svg/pulsanti/block.svg); }
+.bi-notify-on { --bi: url(assets/svg/pulsanti/notify-on.svg); }
+.bi-notify-off { --bi: url(assets/svg/pulsanti/notify-off.svg); }
+.bi-close { --bi: url(assets/svg/pulsanti/close.svg); }
+/* the icons are always white; only a given like turns red (full) and a repost green */
+.bi { background: var(--ink); }
+.act.like.on .bi, .bi.liked, .burst .bi { background: var(--accent-hi); }
+.act.repost.on .bi { background: #3ecf8e; }

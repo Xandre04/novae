@@ -398,7 +398,7 @@ function setLike(w, on, actorId = 'me') {
   saveLikes();
   $$(`[data-act="like"][data-id="${w.id}"]`).forEach(b => {
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-    b.querySelector('i').className = `${on ? 'ph-fill' : 'ph-light'} ph-heart`;
+    b.querySelector('i').className = `bi bi-like${on ? '-fill' : ''}`;
     b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
   });
   $$(`[data-count="${w.id}"]`).forEach(s => s.textContent = s.dataset.short ? short(likeCount(w)) : fmt(likeCount(w)));
@@ -412,7 +412,7 @@ function burst(host, e) {
   const r = host.getBoundingClientRect();
   const b = document.createElement('span');
   b.className = 'burst';
-  b.innerHTML = '<i class="ph-fill ph-heart"></i>';
+  b.innerHTML = '<i class="bi bi-like-fill"></i>';
   b.style.setProperty('--x', (e.clientX - r.left) + 'px');
   b.style.setProperty('--y', (e.clientY - r.top) + 'px');
   host.appendChild(b);
@@ -592,13 +592,13 @@ document.addEventListener('click', e => {
     case 'more':
       // three dots: Salva, Segnala, Non mi interessa (your own works: Salva, Elimina)
       openSheet(`<h3>${w.t}</h3><div class="action-list">
-        <button data-act="save" data-id="${w.id}"><i class="${saved.has(w.id) ? 'ph-fill' : 'ph-light'} ph-bookmark-simple"></i>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}</button>
+        <button data-act="save" data-id="${w.id}"><i class="bi bi-save${saved.has(w.id) ? '-fill' : ''}"></i>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}</button>
         ${w.a === 'me'
           ? `<button data-act="pick" data-id="${w.id}"><i class="${MY_PICKS.includes(w.id) ? 'ph-fill' : 'ph-light'} ph-push-pin"></i>${MY_PICKS.includes(w.id) ? 'Togli dai selezionati' : 'Metti tra i selezionati'}</button>
              <button data-act="edit-work" data-id="${w.id}"><i class="ph-light ph-pencil-simple"></i>Modifica opera</button>
              <button class="danger" data-act="delete" data-id="${w.id}"><i class="ph-light ph-trash"></i>Elimina opera</button>`
-          : `<button data-act="report" data-id="${w.id}"><i class="ph-light ph-flag"></i>Segnala</button>
-             <button data-act="not-interested" data-id="${w.id}"><i class="ph-light ph-eye-slash"></i>Non mi interessa</button>`}
+          : `<button data-act="report" data-id="${w.id}"><i class="bi bi-report"></i>Segnala</button>
+             <button data-act="not-interested" data-id="${w.id}"><i class="bi bi-hide"></i>Non mi interessa</button>`}
       </div>`);
       break;
     case 'pick': {
@@ -613,7 +613,7 @@ document.addEventListener('click', e => {
       saveSaved();
       $$(`.act[data-act="save"][data-id="${w.id}"]`).forEach(b => {
         b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-        b.querySelector('i').className = `${on ? 'ph-fill' : 'ph-light'} ph-bookmark-simple`;
+        b.querySelector('i').className = `bi bi-save${on ? '-fill' : ''}`;
       });
       if (el.closest('.sheet')) closeSheet();
       toast(on ? 'Salvata nel tuo profilo' : 'Rimossa dai salvati');
@@ -630,7 +630,7 @@ document.addEventListener('click', e => {
     case 'delete':
       openSheet(`<h3>Eliminare "${w.t}"?</h3><p>Sparisce dal feed e dal tuo profilo. Non si può annullare.</p>
         <div class="action-list"><button class="danger" data-act="delete-yes" data-id="${w.id}"><i class="ph-light ph-trash"></i>Elimina</button>
-        <button data-act="sheet-close"><i class="ph-light ph-x"></i>Annulla</button></div>`);
+        <button data-act="sheet-close"><i class="bi bi-close"></i>Annulla</button></div>`);
       break;
     case 'delete-yes': deleteMine(el.dataset.id); break;
     case 'publish': openPublish(); break;

@@ -73,7 +73,7 @@ const byRecent = (x, y) => (y.ts || 0) - (x.ts || 0) || x.ago - y.ago;
 const pubDate = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit' });
 const typePill = t => `<span class="type-pill t-${t}">${typeStar(t)}<span>${TYPES[t].label}</span></span>`;
 // a heart outlined in white; full red once you like the work
-const heartIco = w => liked.has(w.id) ? 'ph-fill ph-heart liked' : 'ph-light ph-heart';
+const heartIco = w => liked.has(w.id) ? 'bi bi-like-fill liked' : 'bi bi-like';
 const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
 function profExtras(id, { other, type, own, cats, stats, banner }) {
@@ -95,7 +95,7 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
         <span class="lat-info">
           <strong>${w.t}</strong>
           ${w.rating ? `<span class="lat-rate">${rating(w.rating, 12)}<b>${rateNum(w.rating)}</b></span>` : '<span class="new-tag">Nuova</span>'}
-          ${meta('ph-light ph-play', short(w.views || 0))}${meta(heartIco(w), short(likeCount(w)))}${meta('ph-light ph-chat-circle', short(replyCount(w)))}
+          ${meta('bi bi-views', short(w.views || 0))}${meta(heartIco(w), short(likeCount(w)))}${meta('bi bi-comment', short(replyCount(w)))}
           <time>${pubDate(w)}</time>
         </span></a>`).join('')}</div>
       ${own.length > latest.length || cats.length > 1 ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
@@ -105,7 +105,7 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
         <span class="pc-with">${img(avatar(with_), '')}<span>${ARTISTS[with_].handle}</span></span>
         <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
           ${w.rating ? `<span class="pc-rate"><i class="nstar"></i><b>${rateNum(w.rating)}</b></span>` : ''}
-          <span class="pc-stats"><span><i class="ph-light ph-play"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
+          <span class="pc-stats"><span><i class="bi bi-views"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
         </span>
         <span class="pc-title">${w.t}</span></a>`;
     }).join('')}</div>`) : ''}
@@ -204,7 +204,7 @@ function renderProfile(aid) {
   }[type] : [[followed.size, 'seguiti'], [savedList.length, 'salvate'], type === 'critico' ? [reviews.length, 'recensioni'] : [all.length, 'opere']];
   const tabIcon = t => t.startsWith('cat:')
     ? (CAT_COLORS[t.slice(4)] ? `<img src="assets/categorie/${slugOf(t.slice(4))}.svg" alt="">` : `<i class="ph-light ph-${CAT_ICONS[t.slice(4)] || 'squares-four'}"></i>`)
-    : { Opere: '<i class="ph-light ph-squares-four"></i>', Salvate: '<i class="ph-light ph-bookmark-simple"></i>', Recensioni: '<i class="ph-light ph-quotes"></i>' }[t];
+    : { Opere: '<i class="ph-light ph-squares-four"></i>', Salvate: '<i class="bi bi-save"></i>', Recensioni: '<i class="ph-light ph-quotes"></i>' }[t];
   const tabName = t => t.startsWith('cat:') ? t.slice(4) : t;
   const card = w => {
     const r = w.rating ? Math.round(w.rating) : 0;
@@ -212,7 +212,7 @@ function renderProfile(aid) {
       <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
         ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
         ${r ? `<span class="pc-rate" aria-label="${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })} stelle"><i class="nstar"></i><b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b></span>` : ''}
-        <span class="pc-stats"><span><i class="ph-light ph-play"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
+        <span class="pc-stats"><span><i class="bi bi-views"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
       </span>
       <span class="pc-title">${w.t}</span>
     </a>`;

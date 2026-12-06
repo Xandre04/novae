@@ -284,10 +284,10 @@ const rating = (v, size = 18) => {
 };
 const heart = (w, withCount = false, cls = '') => {
   const on = liked.has(w.id);
-  return `<button class="act like ${on ? 'on' : ''} ${cls}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="${on ? 'ph-fill' : 'ph-light'} ph-heart"></i>${withCount ? `<small data-count="${w.id}">${fmt(likeCount(w))}</small>` : ''}</button>`;
+  return `<button class="act like ${on ? 'on' : ''} ${cls}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="bi bi-like${on ? '-fill' : ''}"></i>${withCount ? `<small data-count="${w.id}">${fmt(likeCount(w))}</small>` : ''}</button>`;
 };
-const shareBtn = w => `<button class="act" data-act="share" data-id="${w.id}" aria-label="Condividi"><i class="ph-light ph-arrow-bend-up-right"></i></button>`;
-const commentBtn = w => `<button class="act" data-act="comments" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i></button>`;
+const shareBtn = w => `<button class="act" data-act="share" data-id="${w.id}" aria-label="Condividi"><i class="bi bi-share"></i></button>`;
+const commentBtn = w => `<button class="act" data-act="comments" data-id="${w.id}" aria-label="Commenti"><i class="bi bi-comment"></i></button>`;
 // a work's authors, each name linking to its profile; in the narrow post header a collaboration uses first names ("Ploy e Ananya")
 const byline = (w, cls = 'x-name') => [w.a, w.co].filter(Boolean).map(aid => `<a class="${cls}" href="${profileHref(aid)}">${w.co && cls ? ARTISTS[aid].name.split(' ')[0] : ARTISTS[aid].name}</a>`).join(' <span class="x-and">&amp;</span> ');
 const authorOf = (w, aid) => w.a === aid || w.co === aid;
@@ -323,7 +323,7 @@ const novaBadge = aid => NOVAE.has(aid) ? '<i class="nova-badge" role="img" aria
 const avatarRing = (aid, cls = '') => `<a class="avatar-ring ${cls}" href="${profileHref(aid)}" aria-label="${ARTISTS[aid].name}">${img(avatar(aid), '')}${novaBadge(aid)}</a>`;
 const saveBtn = w => {
   const on = saved.has(w.id);
-  return `<button class="act save ${on ? 'on' : ''}" data-act="save" data-id="${w.id}" aria-pressed="${on}" aria-label="Salva"><i class="${on ? 'ph-fill' : 'ph-light'} ph-bookmark-simple"></i></button>`;
+  return `<button class="act save ${on ? 'on' : ''}" data-act="save" data-id="${w.id}" aria-pressed="${on}" aria-label="Salva"><i class="bi bi-save${on ? '-fill' : ''}"></i></button>`;
 };
 const wave = seed => { const r = rng(seed); return `<span class="wave">${Array.from({ length: 34 }, () => `<span style="--h:${Math.round(18 + r() * 82)}%"></span>`).join('')}</span>`; };
 const mediaOverlay = w => w.type === 'video' ? '<span class="play-ico"><i class="ph-fill ph-play"></i></span>'

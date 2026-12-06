@@ -20,10 +20,10 @@ const replyCount = w => w.comments + (REPLIES_MINE[w.id]?.length || 0);
 const xActions = (w, big = false) => {
   const on = liked.has(w.id), rp = reposted.has(w.id);
   return `<div class="x-actions ${big ? 'big' : ''}">
-    <span class="act views" aria-label="${fmt(w.views || 0)} visualizzazioni"><i class="ph-light ph-play"></i><small>${short(w.views || 0)}</small></span>
-    <button class="act like ${on ? 'on' : ''}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="${on ? 'ph-fill' : 'ph-light'} ph-heart"></i><small data-count="${w.id}" data-short="1">${short(likeCount(w))}</small></button>
-    <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i><small>${short(replyCount(w))}</small></button>
-    <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="ph-light ph-repeat"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
+    <span class="act views" aria-label="${fmt(w.views || 0)} visualizzazioni"><i class="bi bi-views"></i><small>${short(w.views || 0)}</small></span>
+    <button class="act like ${on ? 'on' : ''}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="bi bi-like${on ? '-fill' : ''}"></i><small data-count="${w.id}" data-short="1">${short(likeCount(w))}</small></button>
+    <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="bi bi-comment"></i><small>${short(replyCount(w))}</small></button>
+    <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="bi bi-repost"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
     ${shareBtn(w)}
     <button class="act" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>
   </div>`;
@@ -194,7 +194,7 @@ const replyHtml = rp => `<div class="x-reply ${typeOf(rp.a) === 'critico' ? 'is-
     <div><p class="x-meta"><a class="x-name" href="${profileHref(rp.a)}">${ARTISTS[rp.a].name}</a> ${whoTag(rp.a)} <span class="x-time">· ${rp.ts ? agoText(rp) : agoText({ ago: rp.ago })}</span></p>
       ${rp.rating ? `<div class="x-reply-rating">${rating(rp.rating, 14)}</div>` : ''}
       <p class="x-text">${rp.pt ? ptChip(rp.pt) : ''}${rp.text}</p>
-      ${rp.likes ? `<p class="x-reply-likes"><i class="ph-light ph-heart"></i> ${fmt(rp.likes)}</p>` : ''}</div>
+      ${rp.likes ? `<p class="x-reply-likes"><i class="bi bi-like"></i> ${fmt(rp.likes)}</p>` : ''}</div>
   </div>`;
 // star picker for critics (the only ones who can give stars)
 const starPicker = n => `<div class="star-pick" role="radiogroup" aria-label="Le tue stelle">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${i === n}" aria-label="${i} ${i === 1 ? 'stella' : 'stelle'}" data-act="pick-star" data-v="${i}" class="${i <= n ? 'on' : ''}"><img src="${STAR_SRC}" alt=""></button>`).join('')}</div>`;
@@ -324,8 +324,8 @@ function reelInnerHtml(w) {
     ${w.type !== 'image' ? '<span class="reel-paused" aria-hidden="true"><i class="ph-fill ph-play"></i></span><div class="progress"><span></span></div>' : ''}
     <div class="reel-rail">
       ${heart(w, true)}
-      <button class="act" data-act="comments" data-id="${w.id}" aria-label="Commenti"><i class="ph-light ph-chat-circle"></i><small>${short(w.comments)}</small></button>
-      <button class="act repost ${reposted.has(w.id) ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${reposted.has(w.id)}" aria-label="Ripubblica"><i class="ph-light ph-repeat"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
+      <button class="act" data-act="comments" data-id="${w.id}" aria-label="Commenti"><i class="bi bi-comment"></i><small>${short(w.comments)}</small></button>
+      <button class="act repost ${reposted.has(w.id) ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${reposted.has(w.id)}" aria-label="Ripubblica"><i class="bi bi-repost"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
       ${shareBtn(w)}
       ${saveBtn(w)}
       <button class="act" data-act="more" data-id="${w.id}" aria-label="Altro"><i class="ph-light ph-dots-three"></i></button>

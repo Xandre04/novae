@@ -142,7 +142,7 @@ const markBars = () => {
 function openBars() {
   const fresh = !store.get('novae.notif');
   openSheet(`<h3>Menu</h3><div class="action-list">
-    <button data-act="notifs"><i class="ph-light ph-bell"></i>Notifiche${fresh ? '<span class="bars-new" aria-label="Nuove notifiche"></span>' : ''}</button>
+    <button data-act="notifs"><i class="bi bi-notify-on"></i>Notifiche${fresh ? '<span class="bars-new" aria-label="Nuove notifiche"></span>' : ''}</button>
     <button data-act="create"><i class="ph-light ph-plus-circle"></i>Crea</button>
     <button data-act="my-qr"><i class="ph-light ph-qr-code"></i>Codice QR</button>
     <button data-act="problem"><i class="ph-light ph-warning-circle"></i>Segnala un problema</button>
@@ -287,7 +287,7 @@ function openShow({ works, name, start = 0 }) {
   const box = document.createElement('div');
   box.className = 'mostra'; // not 'show': the toast uses that class
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Mostra')}: ${name}`); box.tabIndex = -1;
-  box.innerHTML = `<header class="show-head"><p><strong>${name}</strong><span><b>${works.length}</b> ${label(works.length, 'opere')}</span></p><button class="icon-btn" data-close aria-label="Chiudi"><i class="ph-light ph-x"></i></button></header>
+  box.innerHTML = `<header class="show-head"><p><strong>${name}</strong><span><b>${works.length}</b> ${label(works.length, 'opere')}</span></p><button class="icon-btn" data-close aria-label="Chiudi"><i class="bi bi-close"></i></button></header>
     <div class="show-wall">${works.map((w, i) => `<figure class="show-room" data-i="${i}">
       <div class="show-frame"><div class="show-pic"><img src="${w.img}" alt="${w.t}" ${i > 1 ? 'loading="lazy"' : ''} decoding="async" draggable="false"></div></div>
       <figcaption><strong>${w.t}</strong>${many ? `<em>${[w.a, w.co].filter(Boolean).map(a => ARTISTS[a].name).join(' e ')}</em>` : ''}<span>${T(w.disc)}, ${w.year}</span>${authorOf(w, 'me') && profile.signature ? `<img class="sig" src="${profile.signature}" alt="Firma">` : ''}<small>${i + 1} / ${works.length}</small></figcaption>
@@ -401,12 +401,12 @@ function openReport(w) {
 function openProfMore(aid) {
   const a = ARTISTS[aid], first = a.name.split(' ')[0];
   openSheet(`<h3>${a.name}</h3><div class="action-list">
-    <a href="#messaggi/${aid}" data-act="sheet-close"><i class="ph-light ph-chat-circle"></i>Messaggio</a>
-    <button data-act="share-profile" data-a="${aid}"><i class="ph-light ph-arrow-bend-up-right"></i>Condividi profilo</button>
-    <button data-act="mute" data-a="${aid}"><i class="ph-light ph-speaker-${muted.has(aid) ? 'high' : 'slash'}"></i><span>${muted.has(aid) ? `Riattiva ${first}` : `Silenzia ${first}`}<small>${muted.has(aid) ? 'Le sue opere tornano nel tuo feed' : 'Le sue opere spariscono dal tuo feed, non lo saprà'}</small></span></button>
-    ${blocked.has(aid) ? `<button data-act="unblock" data-a="${aid}"><i class="ph-light ph-prohibit"></i>Sblocca ${first}</button>`
-      : `<button class="danger" data-act="block" data-a="${aid}"><i class="ph-light ph-prohibit"></i><span>Blocca ${first}<small>Non vedi più le sue opere e non può scriverti</small></span></button>`}
-    <button class="danger" data-act="report-user" data-a="${aid}"><i class="ph-light ph-flag"></i>Segnala profilo</button>
+    <a href="#messaggi/${aid}" data-act="sheet-close"><i class="bi bi-comment"></i>Messaggio</a>
+    <button data-act="share-profile" data-a="${aid}"><i class="bi bi-share"></i>Condividi profilo</button>
+    <button data-act="mute" data-a="${aid}"><i class="bi bi-notify-${muted.has(aid) ? 'on' : 'off'}"></i><span>${muted.has(aid) ? `Riattiva ${first}` : `Silenzia ${first}`}<small>${muted.has(aid) ? 'Le sue opere tornano nel tuo feed' : 'Le sue opere spariscono dal tuo feed, non lo saprà'}</small></span></button>
+    ${blocked.has(aid) ? `<button data-act="unblock" data-a="${aid}"><i class="bi bi-block"></i>Sblocca ${first}</button>`
+      : `<button class="danger" data-act="block" data-a="${aid}"><i class="bi bi-block"></i><span>Blocca ${first}<small>Non vedi più le sue opere e non può scriverti</small></span></button>`}
+    <button class="danger" data-act="report-user" data-a="${aid}"><i class="bi bi-report"></i>Segnala profilo</button>
   </div>`);
 }
 function shareProfile(aid) {
