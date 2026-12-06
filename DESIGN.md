@@ -199,11 +199,10 @@ Abbonamento usa un vetro appena più chiaro (`.16`), perché pesa più di un pul
 ### Scelte a parole (ordinamenti, Sfoglia / Scorri)
 Popolari | Più votati | Più graditi: **parole, non pulsanti**, separate da una barra. La scelta attiva è sottolineata, nel colore della categoria aperta (rossa se non ce n'è una). Sfoglia / Scorri: parole maiuscole, quella attiva bianca e sottolineata.
 
-### Pulsante a parola (`.tbtn`)
-Una parola maiuscola tra due barre verticali: `| SEGUI |`, `| MOSTRA TUTTO |`. Per le azioni dentro le card (Biografia).
+**Tutti i pulsanti sono pill.** Solo le scelte tra viste o ordinamenti sono parole.
 
 ### Chip di categoria (Galleria)
-Tipi e stili di una categoria (es. Tatuaggio → Tradizionale, Minimalista…): rettangoli con angoli `--r-xs`, bordo e testo nel colore della categoria, **pieni** quando scelti. A sinistra di ogni fila il cerchio con la X (deseleziona).
+Tipi e stili di una categoria (es. Tatuaggio → Tradizionale, Minimalista…; in Cinema e video: Film / Serie → generi): pill, bordo e testo nel colore della categoria, **pieni** quando scelti. A sinistra di ogni fila il cerchio con la X (deseleziona).
 In una riga di scelte solo quella attiva è raggiungibile col tasto Tab; le frecce spostano e scelgono.
 
 ### Pill di etichetta (non cliccabili, o solo informative)
