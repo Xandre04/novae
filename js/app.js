@@ -660,14 +660,6 @@ document.addEventListener('click', e => {
       el.hidden = true;
       break;
     }
-    case 'ctab':
-      if (el.dataset.v === 'Ordina per') cineState.sortOpen = !cineState.sortOpen;
-      else { cineState.tab = prefs.cineTab = el.dataset.v; cineState.sortOpen = false; cineState.expanded = null; savePrefs(); }
-      renderCine(slugOf(CINEMA)); break;
-    case 'csort': cineState.sort = prefs.cineSort = el.dataset.v; cineState.sortOpen = false; savePrefs(); renderCine(slugOf(CINEMA)); break;
-    case 'cf': cineState.center[el.dataset.g] = +el.dataset.i; cineState.expanded = null; renderCine(slugOf(CINEMA)); break;
-    case 'expand': cineState.expanded = el.dataset.id; renderCine(slugOf(CINEMA)); break;
-    case 'collapse': cineState.expanded = null; renderCine(slugOf(CINEMA)); break;
     case 'related': {
       const open = el.getAttribute('aria-expanded') !== 'true';
       el.setAttribute('aria-expanded', open);

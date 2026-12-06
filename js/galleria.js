@@ -58,12 +58,14 @@ const SUBCATS = {
   'Videogiochi e arti interattive': { 'Videogioco': ['Narrativo', 'Puzzle', 'Arcade'], 'Pixel art': ['Personaggi', 'Ambienti', 'Animata'], 'Esperienze': ['VR', 'Web', 'Installazioni'] },
   'Arti culinarie': { 'Cucina': ['Tradizionale', 'Creativa', 'Vegetale'], 'Pasticceria': ['Classica', 'Moderna', 'Artistica'], 'Food styling': ['Still life', 'Editoriale'] },
   'Body art': { 'Tatuaggio': ['Tradizionale', 'Contemporaneo', 'Minimalista', 'Handpoke'], 'Piercing': ['Orecchio', 'Viso', 'Gioielli'], 'Body painting': ['Pittura', 'Effetti speciali', 'UV'], 'Trucco artistico': ['Teatrale', 'Fantasy', 'Editoriale'] },
+  'Cinema e video': { 'Film': Object.keys(FILM), 'Serie': Object.keys(FILM), 'Cortometraggio': ['Fiction', 'Animato', 'Sperimentale'], 'Documentario': ['Ritratto', 'Natura', 'Sociale'] },
   'Arte memetica': { 'Meme': ['Immagine', 'Video', 'Testo'], 'Remix': ['Collage', 'Parodia', 'Reaction'], 'Format': ['Classici', 'Nuovi'] },
 };
 const catPick = { cat: '', sub: '', styles: new Set() }; // what is selected on the category page on screen
 const seedOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const kindOf = (w, subs) => { const k = Object.keys(subs); return k[seedOf(w.id) % k.length]; };
-const styleOf = (w, subs) => { const st = subs[kindOf(w, subs)]; return st[seedOf(w.id + 's') % st.length]; };
+// a film knows its kind (Film / Serie) and genre; any other work gets a fixed sample pick
+const kindOf = (w, subs) => { const k = Object.keys(subs); return subs[w.kind] ? w.kind : k[seedOf(w.id) % k.length]; };
+const styleOf = (w, subs) => { const st = subs[kindOf(w, subs)]; return st.includes(w.genre) ? w.genre : st[seedOf(w.id + 's') % st.length]; };
 function renderCat(name) {
   const root = $('#cine'), c = CAT_COLORS[name] || 'var(--accent-hi)', subs = SUBCATS[name] || {};
   if (catPick.cat !== name) Object.assign(catPick, { cat: name, sub: '', styles: new Set() });
@@ -90,68 +92,12 @@ function renderCat(name) {
     </div>`;
 }
 
-const cineState = { tab: prefs.cineTab, sort: prefs.cineSort, expanded: null, sortOpen: false, center: { Novae: 3, Thriller: 3, Storico: 3 } };
-const SIZES = [[46, 100], [12, 44], [8, 30], [5, 17]]; // width %, height % by distance from center
-function genreWorks(g) {
-  let list = WORKS.filter(w => w.genre === g);
-  if (cineState.tab === 'Serie') list = [...list].sort((a, b) => (a.kind === 'Serie' ? -1 : 1) - (b.kind === 'Serie' ? -1 : 1));
-  if (cineState.tab === 'Classifica' || cineState.sort === 'stelle') list = [...list].sort((a, b) => b.rating - a.rating);
-  if (cineState.sort === 'visti') list = [...list].sort((a, b) => b.views - a.views);
-  if (cineState.tab === 'Classifica' || cineState.sort !== 'recenti') {
-    // put the best in the middle, alternating outward
-    const out = new Array(list.length); let l = 3, r = 3;
-    list.forEach((w, i) => { if (i === 0) out[3] = w; else if (i % 2) out[++r] = w; else out[--l] = w; });
-    list = out.filter(Boolean);
-  }
-  return list;
-}
 function renderCine(slug) {
   const name = DISCIPLINES.find(d => slugOf(d) === slug) || CINEMA; // unknown or old links (#galleria/cinematografia) -> Cinema e video
-  const root = $('#cine');
   document.title = `${name} | NOVAE`;
   queueSky(); // the stars take the category's colour
-  if (name !== CINEMA) { renderCat(name); return; } // every other category: kinds, styles and rows of works
-  const tabs = ['Serie', 'Film', 'Classifica', 'Ordina per'];
-  root.innerHTML = `
-    <button class="cine-back icon-btn" data-act="back" data-fallback="#galleria" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>
-    <h1 class="cine-title">${catIcon(name)}${name}</h1>
-    <div class="tabs" role="tablist">${tabs.map(t => `<button class="tab" role="tab" data-act="ctab" data-v="${t}" aria-selected="${t === cineState.tab || (t === 'Ordina per' && cineState.sortOpen)}">${t}</button>`).join('')}</div>
-    ${cineState.sortOpen ? `<div class="sortmenu" role="menu" style="top:${0}px">${[['recenti', 'Più recenti'], ['stelle', 'Più stelle'], ['visti', 'Più visti']].map(([v, l]) => `<button role="menuitemradio" aria-checked="${cineState.sort === v}" data-act="csort" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
-    ${Object.keys(FILM).map(rowHtml).join('')}`;
-  const menu = $('.sortmenu', root);
-  if (menu) menu.style.top = ($('.tabs', root).offsetTop + $('.tabs', root).offsetHeight + 6) + 'px';
+  renderCat(name);
 }
-function rowHtml(g) {
-  const list = genreWorks(g);
-  const c = Math.min(cineState.center[g], list.length - 1);
-  const cw = list[c];
-  const label = `<span class="cf-label ${g === 'Novae' ? 'red' : ''}">${g}</span>`;
-  if (cineState.expanded === cw.id) {
-    const a = ARTISTS[cw.a];
-    return `<div class="cf-row">
-      <div class="cf-head">${label}<span class="cf-views"><i class="bi bi-views"></i>${fmt(cw.views)}</span></div>
-      <button class="band-close icon-btn" data-act="collapse" aria-label="Chiudi"><i class="bi bi-close"></i></button>
-      <div class="band">
-        <div class="band-left">${avatarRing(cw.a, 'sm')}<small>${a.name}</small><span class="line"></span>${rating(cw.rating, 15)}</div>
-        <a class="band-media ph-img" href="#opera/${cw.id}" data-dbl="${cw.id}">${img(cw.img, cw.t)}<span class="play-ico"><i class="ph-fill ph-play"></i></span></a>
-        <div class="band-info"><h4>INFO*</h4>${cw.kind}, ${cw.year}. ${cw.desc}<br><a class="btn-ghost" href="#opera/${cw.id}">Scheda completa</a></div>
-      </div>
-      <div class="cf-foot">${heart(cw, true)}<a href="#opera/${cw.id}">${cw.t}</a>${commentBtn(cw)}</div>
-    </div>`;
-  }
-  const items = list.map((w, i) => {
-    const d = Math.abs(i - c);
-    if (d > 3) return '';
-    const [wd, h] = SIZES[d];
-    return `<button class="cf-item ${d === 0 ? 'center' : ''} ph-img" style="--wd:${wd}%;--h:${h}%" data-act="${d === 0 ? 'expand' : 'cf'}" data-g="${g}" data-i="${i}" data-id="${w.id}" aria-label="${w.t}">${img(w.thumb, '')}</button>`;
-  }).join('');
-  return `<div class="cf-row">
-    <div class="cf-head">${label}<span class="cf-views"><i class="bi bi-views"></i>${fmt(cw.views)}</span></div>
-    <div class="cf">${items}</div>
-    <div class="cf-foot">${heart(cw, true)}<a href="#opera/${cw.id}">${cw.t}</a>${commentBtn(cw)}</div>
-  </div>`;
-}
-
 /* ---------------- 8. Scheda opera ---------------- */
 function renderDetail(id) {
   const w = byId[id] || WORKS[0];

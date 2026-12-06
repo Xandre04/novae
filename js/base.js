@@ -111,7 +111,7 @@ const DISCIPLINES = [
   'Installazione e arti ambientali', 'Arti digitali e tecnologiche', 'Videogiochi e arti interattive',
   'Arti culinarie', 'Body art', 'Arte memetica',
 ];
-const CINEMA = 'Cinema e video'; // the category with its own page (rows of films by genre)
+const CINEMA = 'Cinema e video'; // the films (with a kind and a genre), and the default category page
 const slugOf = d => d.toLowerCase().replace(/\s+/g, '-');
 // old category names (works published before the new list) -> new ones
 const LEGACY_DISC = { Cinematografia: CINEMA, Pittura: 'Pittura e illustrazione', Illustrazione: 'Pittura e illustrazione', Poesia: 'Letteratura' };
@@ -242,7 +242,7 @@ const subbed = new Set(readJSON('novae.subbed', [])); // profiles you're subscri
 const subTier = readJSON('novae.subtier', {}); // the tier you picked, per profile
 const saveSubbed = () => { store.set('novae.subbed', JSON.stringify([...subbed])); store.set('novae.subtier', JSON.stringify(subTier)); };
 // UI preferences remembered between visits
-const prefs = Object.assign({ cineTab: 'Film', cineSort: 'recenti', country: 0, lastHub: '' }, readJSON('novae.prefs', {}));
+const prefs = Object.assign({ country: 0, lastHub: '' }, readJSON('novae.prefs', {}));
 const savePrefs = () => store.set('novae.prefs', JSON.stringify(prefs));
 let recent = readJSON('novae.recent', []);
 const addRecent = q => { q = q.trim(); if (q.length < 2) return; recent = [q, ...recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6); store.set('novae.recent', JSON.stringify(recent)); };

@@ -130,8 +130,8 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
       ${sig}
       <div class="bc-line">
         ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
-        ${other ? `<button class="tbtn ${followed.has(id) ? 'on' : ''}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
-          : '<button class="tbtn" data-act="edit-profile">Modifica</button>'}
+        ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'} bc-btn" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
+          : '<button class="btn-ghost bc-btn" data-act="edit-profile">Modifica</button>'}
       </div>
       </div>
       <div class="bc-id">
@@ -143,7 +143,7 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
     </div>
     ${bio ? `<p class="bc-bio ${bio.length > 240 ? 'clamp' : ''}" id="bcBio">${bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
     ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
-    ${bio.length > 240 ? '<button class="tbtn bc-more" data-act="bio-more">Mostra tutto</button>' : ''}`)}
+    ${bio.length > 240 ? '<button class="ph-more-all bc-more" data-act="bio-more">Mostra tutto</button>' : ''}`)}
     ${market.length && type === 'artista' ? sec('Mercato', wrow(market, { square: true })) : ''}
     ${similar.length ? sec(type === 'artista' ? 'Artisti simili' : 'Artisti da scoprire', `<div class="ps-row sim">${similar.map(x => `<div class="sim-item">
         <a class="sim-ava" href="${profileHref(x)}" aria-label="${ARTISTS[x].name}">${img(avatar(x), '')}</a>
