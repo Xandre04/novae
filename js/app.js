@@ -794,6 +794,43 @@ window.addEventListener('popstate', e => {
   onLocationChange();
 });
 
+/* Text that doesn't fit on its line (a long title, a long name): instead of "…" it slides to show the rest,
+   stops, and slides back. Every one-line text cut by the CSS with text-overflow: ellipsis does it, found from the
+   stylesheet itself; with "reduce motion" on, the "…" stays. */
+(() => {
+  if (reduceMotion) return;
+  const sels = [];
+  for (const sheet of document.styleSheets) {
+    let rules; try { rules = sheet.cssRules; } catch { continue; } // other sites' stylesheets can't be read
+    const walk = list => { for (const r of list) { if (r.selectorText && r.style?.textOverflow === 'ellipsis') sels.push(r.selectorText); if (r.cssRules?.length) walk(r.cssRules); } }; // @media blocks and nested rules too
+    walk(rules);
+  }
+  if (!sels.length) return;
+  const SEL = sels.join(',');
+  let t = 0;
+  const run = () => {
+    t = 0;
+    for (const el of document.querySelectorAll(SEL)) {
+      if (!el.clientWidth || getComputedStyle(el).whiteSpace !== 'nowrap') continue;
+      let inner = el.firstElementChild?.classList.contains('mq-in') && el.childNodes.length === 1 ? el.firstElementChild : null;
+      const full = inner ? inner.scrollWidth : el.scrollWidth;
+      const over = Math.ceil(full - el.clientWidth);
+      if (over <= 2) { if (inner) { inner.replaceWith(...inner.childNodes); el.classList.remove('mq'); } continue; }
+      if (!inner) { inner = document.createElement('span'); inner.className = 'mq-in'; inner.append(...el.childNodes); el.append(inner); }
+      el.classList.add('mq');
+      el.style.setProperty('--mq', over + 'px');
+      el.style.setProperty('--mq-t', (2.4 + over / 30).toFixed(1) + 's'); // about 30 px a second, plus the stops at the ends
+    }
+  };
+  const later = () => { if (!t) t = setTimeout(run, 160); };
+  new MutationObserver(later)
+    .observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', later);
+  addEventListener('hashchange', later);
+  addEventListener('load', later);
+  later();
+})();
+
 drawSky();
 renderArc();
 markBars();

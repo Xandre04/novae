@@ -1773,3 +1773,7 @@ body.swipe-active .ph-img { animation: none; }
 .map-credit { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-size: 10px; color: var(--ink-3); }
 .map-credit a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
 #globe .poi[style*="opacity: 0;"] { pointer-events: none; } /* a place behind the globe can't be tapped */
+/* a text too long for its line slides to show the rest (app.js), instead of ending with "…" */
+.mq { text-overflow: clip !important; }
+.mq-in { display: inline-block; animation: mq var(--mq-t, 6s) ease-in-out infinite alternate; }
+@keyframes mq { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(calc(var(--mq) * -1)); } }

@@ -149,7 +149,7 @@ Nei campi di testo la misura è sempre **16 px**: sotto, iPhone ingrandisce la p
 ### Regole
 - Le **etichette** (pulsanti a pill, schede, nomi delle categorie, titoli dei pannelli) sono MAIUSCOLE con spaziatura larga. Il **testo da leggere** no.
 - I numeri brevi si scrivono come su X: `842`, `4,2K`, `1,3M` (funzione `short()`). Per intero solo nella pagina del post.
-- Un titolo lungo va su una riga sola con i puntini. I nomi utente non vanno mai a capo a metà parola.
+- Un titolo lungo va su una riga sola: se non ci sta, **scorre piano** per mostrare il resto e torna indietro (al posto dei puntini, che restano solo con "riduci movimento"). I nomi utente non vanno mai a capo a metà parola.
 
 ---
 
