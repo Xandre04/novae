@@ -49,11 +49,13 @@ if (LANG === 'en' && window.NOVAE_I18N) {
 }
 // Third-party libraries load the first time they're needed (the globe, a real QR code), not at every start
 const LIBS = {
-  d3: 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js',
+  maplibre: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js',
+  maplibreCss: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',
   topojson: 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js',
   qrcode: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
 };
 const loaded = {};
+const loadCss = href => { if (!document.querySelector(`link[href="${href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href })); };
 const loadScript = src => loaded[src] ||= new Promise((res, rej) => {
   const s = document.createElement('script');
   s.src = src; s.onload = res;

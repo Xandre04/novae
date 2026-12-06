@@ -4,8 +4,7 @@
 
 /* ---------------- 9. Scopri ---------------- */
 const startC = COUNTRIES[prefs.country] || COUNTRIES[0];
-const globe = { ready: false, loading: false, idx: COUNTRIES.indexOf(startC), rot: [-startC.c[0], -startC.c[1], 0], scale: 258 };
-const WORLD = 258; // the globe's radius with nothing chosen; picking a country zooms in on it
+const globe = { ready: false, loading: false, idx: COUNTRIES.indexOf(startC), map: null };
 // Points of interest: real places of art in each country (museums, street art, galleries, biennials)
 const POIS = {
   Italia: [
@@ -76,164 +75,146 @@ function updateCountryUi() {
   $('#countryMeta').textContent = `${ids.length} ${ids.length === 1 ? 'artista' : 'artisti'}, ${works} opere`;
   $('#countryArtists').innerHTML = ids.map(id => `<a class="c-artist" href="#artista/${id}"><span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>${ARTISTS[id].name.split(' ')[0]}</a>`).join('');
 }
+/* The globe is a real map (MapLibre, globe projection, OpenStreetMap data from OpenFreeMap): spin it, pinch it,
+   and zooming in goes from the planet to countries, cities and streets. The countries' shapes (world-atlas)
+   are only used to tap a country and to light up the chosen one. */
+const MAP_FONT = ['Noto Sans Regular'];
+const nameField = ['coalesce', ['get', LANG === 'en' ? 'name:en' : 'name:it'], ['get', 'name:latin'], ['get', 'name']]; // Bangkok, not กรุงเทพ
+const mapStyle = () => ({
+  version: 8,
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  projection: { type: 'globe' },
+  sky: { 'atmosphere-blend': 0 }, // no blue halo: the globe sits in NOVAE's own starry sky
+  sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet',
+    attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' } },
+  layers: [
+    { id: 'land', type: 'background', paint: { 'background-color': '#1b1b1a' } },
+    { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#0c0c0c' } },
+    { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 9, paint: { 'fill-color': '#1f211e' } },
+    { id: 'building', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': '#242423', 'fill-outline-color': '#2e2d2b' } },
+    { id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12,
+      filter: ['match', ['get', 'class'], ['minor', 'service', 'track', 'path'], true, false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#3a3937', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, .5, 18, 9] } },
+    { id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 6,
+      filter: ['match', ['get', 'class'], ['primary', 'secondary', 'tertiary', 'trunk'], true, false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#55534f', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 6, .4, 18, 14] } },
+    { id: 'road-motorway', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 4,
+      filter: ['==', ['get', 'class'], 'motorway'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#6e6c68', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 4, .4, 18, 16] } },
+    { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 10, filter: ['==', ['get', 'class'], 'rail'],
+      paint: { 'line-color': '#3a3937', 'line-width': 1, 'line-dasharray': [2, 2] } },
+    { id: 'border', type: 'line', source: 'omt', 'source-layer': 'boundary',
+      filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
+      paint: { 'line-color': '#8c8a86', 'line-opacity': .45, 'line-width': ['interpolate', ['linear'], ['zoom'], 0, .6, 8, 1.2] } },
+    { id: 'street-name', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 15,
+      layout: { 'symbol-placement': 'line', 'text-field': nameField, 'text-font': MAP_FONT, 'text-size': 11 },
+      paint: { 'text-color': '#85837e', 'text-halo-color': '#141414', 'text-halo-width': 1.5 } },
+    { id: 'town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 9, filter: ['match', ['get', 'class'], ['town', 'village', 'suburb'], true, false],
+      layout: { 'text-field': nameField, 'text-font': MAP_FONT, 'text-size': 11 },
+      paint: { 'text-color': '#85837e', 'text-halo-color': '#141414', 'text-halo-width': 1.5 } },
+    { id: 'city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 4.5, filter: ['==', ['get', 'class'], 'city'],
+      layout: { 'text-field': nameField, 'text-font': MAP_FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 5, 11, 12, 15] },
+      paint: { 'text-color': '#b4b2ad', 'text-halo-color': '#141414', 'text-halo-width': 1.5 } },
+  ],
+});
+// the star of the logo as a map image (from the SVG, drawn on a canvas)
+const starImage = () => new Promise(res => {
+  const im = new Image(); im.onload = () => {
+    const c = document.createElement('canvas'); c.width = 36; c.height = 40;
+    c.getContext('2d').drawImage(im, 0, 0, 36, 40); res(c.getContext('2d').getImageData(0, 0, 36, 40));
+  }; im.onerror = () => res(null); im.src = STAR_SRC;
+});
+const worldZoom = () => Math.log2(($('#globe').clientWidth * .44 * 2 * Math.PI) / 512); // the whole globe fills its box
 async function initGlobe() {
   updateCountryUi();
-  if (globe.ready || globe.loading) return;
+  if (globe.ready || globe.loading) { globe.map?.resize(); return; }
   globe.loading = true;
   try {
-    await Promise.all([loadScript(LIBS.d3), loadScript(LIBS.topojson)]);
+    loadCss(LIBS.maplibreCss);
+    await Promise.all([loadScript(LIBS.maplibre), loadScript(LIBS.topojson)]);
     const world = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json());
     const feats = topojson.feature(world, world.objects.countries).features;
-    const land = topojson.mesh(world, world.objects.countries, (a, b) => a === b);
-    const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
-    const proj = d3.geoOrthographic().scale(WORLD).translate([270, 270]).clipAngle(90).rotate(globe.rot);
-    const path = d3.geoPath(proj);
-    const svg = d3.select('#globe');
-    svg.append('circle').attr('class', 'sphere').attr('cx', 270).attr('cy', 270).attr('r', WORLD);
-    // zoomed in, the map grows inside the globe's circle, like looking through a lens
-    svg.append('defs').append('clipPath').attr('id', 'globeClip').append('circle').attr('cx', 270).attr('cy', 270).attr('r', WORLD);
-    const g = svg.append('g').attr('filter', 'url(#chalk)').attr('clip-path', 'url(#globeClip)');
-    const grat = g.append('path').attr('class', 'grat').datum(d3.geoGraticule10());
-    const hits = g.append('g').selectAll('path').data(feats).join('path').attr('class', 'hit')
-      .on('click', (e, f) => {
-        const i = COUNTRIES.findIndex(c => c.en === f.properties.name);
-        if (i > -1) selectCountry(i); else toast('Ancora nessun artista in questo paese');
-      });
-    const coast = g.append('path').attr('class', 'land').datum(land);
-    const bord = g.append('path').attr('class', 'land').attr('stroke-opacity', .35).datum(borders);
-    const sel = g.append('path').attr('class', 'sel');
-    const r = rng(9);
-    const markers = COUNTRIES.flatMap(c => artistsIn(c).map(() => [c.c[0] + (r() - .5) * 6, c.c[1] + (r() - .5) * 4]))
-      .concat(Array.from({ length: 10 }, () => [r() * 360 - 180, r() * 120 - 50]));
-    const mk = svg.append('g').attr('clip-path', 'url(#globeClip)').selectAll('image').data(markers).join('image').attr('href', STAR_SRC).attr('class', 'mk').attr('width', 18).attr('height', 20);
-    // points of interest of the chosen country: white stars on its museums, street art, galleries..., with the name
-    const poiG = svg.append('g').attr('class', 'pois').attr('clip-path', 'url(#globeClip)');
-    globe.showPois = () => {
-      poiG.selectAll('*').remove();
-      (POIS[COUNTRIES[globe.idx].it] || []).forEach((p, i) => {
-        const g = poiG.append('g').attr('class', 'poi').datum(p).attr('tabindex', 0).attr('role', 'button')
-          .attr('aria-label', `${p.name}, ${T(p.type)}`).on('click', () => openPoi(p));
-        const inner = g.append('g').attr('class', 'poi-in').style('animation-delay', `${700 + i * 140}ms`);
-        inner.append('circle').attr('r', 18).attr('class', 'poi-hit');
-        inner.append('use').attr('href', '#star4').attr('x', -11).attr('y', -11).attr('width', 22).attr('height', 22);
-        inner.append('text').attr('x', 15).attr('y', 5).text(p.name);
-      });
-      drawFrame();
-    };
-    // While the globe moves: no chalk filter (it re-renders the whole map every frame) and no invisible
-    // tap areas; both come back once it stops. One redraw per frame at most.
-    const out = document.createElement('button'); // back to the whole world, when zoomed in
-    out.className = 'globe-out icon-btn'; out.dataset.act = 'globe-out'; out.setAttribute('aria-label', 'Torna al globo');
-    // one button, two jobs: zoomed in it goes back to the world, at world level it zooms in on the chosen country
-    $('.globe-wrap').append(out);
     globe.feats = feats;
-    const drawFrame = () => {
-      proj.rotate(globe.rot).scale(globe.scale);
-      const zoomed = globe.scale >= WORLD * 1.15;
-      if (out.dataset.zoomed !== String(zoomed)) {
-        out.dataset.zoomed = zoomed; out.dataset.act = zoomed ? 'globe-out' : 'globe-in';
-        out.setAttribute('aria-label', zoomed ? 'Torna al globo' : 'Avvicinati al paese');
-        out.innerHTML = `<i class="ph-light ph-${zoomed ? 'globe-hemisphere-west' : 'magnifying-glass-plus'}"></i>`;
-      }
-      const fade = Math.max(0, Math.min(1, (globe.scale / WORLD - 1.1) / .4)); // the places fade with the zoom: gone at world level
-      poiG.attr('opacity', fade).style('pointer-events', fade < .5 ? 'none' : null);
-      grat.attr('d', path); coast.attr('d', path); bord.attr('d', path);
-      const cur = feats.find(f => f.properties.name === COUNTRIES[globe.idx].en);
-      sel.datum(cur).attr('d', cur ? path : null);
-      const center = [-globe.rot[0], -globe.rot[1]];
-      const pois = poiG.selectAll('.poi'), xs = pois.data().map(p => proj(p.ll)[0]);
-      const mid = (Math.min(...xs) + Math.max(...xs)) / 2; // names point away from the middle of the country's places
-      pois.each(function (p) {
-        const [x, y] = proj(p.ll);
-        this.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-        const left = x < mid, t = this.querySelector('text');
-        t.setAttribute('x', left ? -15 : 15); t.setAttribute('text-anchor', left ? 'end' : 'start');
-        this.style.display = d3.geoDistance(p.ll, center) < Math.PI / 2 - .05 ? '' : 'none';
-      });
-      mk.each(function (p) {
-        const vis = d3.geoDistance(p, center) < Math.PI / 2 - .05;
-        const [x, y] = proj(p);
-        this.setAttribute('x', x - 9); this.setAttribute('y', y - 10);
-        this.style.display = vis ? '' : 'none';
-      });
+    const c = COUNTRIES[globe.idx];
+    const map = globe.map = new maplibregl.Map({
+      container: 'globe', style: mapStyle(), center: c.c, zoom: worldZoom(), minZoom: worldZoom() - .3, maxZoom: 18,
+      attributionControl: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    });
+    map.touchZoomRotate.disableRotation();
+    await new Promise((res, rej) => { map.once('load', res); map.once('error', e => (globe.ready ? null : rej(e))); });
+    // the countries (tap) and the chosen one (red, softly glowing)
+    map.addSource('countries', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
+    map.addLayer({ id: 'country-hit', type: 'fill', source: 'countries', paint: { 'fill-color': 'rgba(0,0,0,0)' } }, 'border');
+    map.addLayer({ id: 'country-sel', type: 'fill', source: 'countries', filter: ['==', ['get', 'name'], ''], paint: { 'fill-color': 'rgba(179,18,47,.12)', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 1, 8, 0] } }, 'border');
+    map.addLayer({ id: 'country-glow', type: 'line', source: 'countries', filter: ['==', ['get', 'name'], ''],
+      paint: { 'line-color': '#d61c40', 'line-width': 6, 'line-blur': 5, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 9, 0] } });
+    map.addLayer({ id: 'country-line', type: 'line', source: 'countries', filter: ['==', ['get', 'name'], ''],
+      paint: { 'line-color': '#d61c40', 'line-width': 2, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 10, .35] } });
+    // red stars where the artists are (a few scattered more over the world), only seen from far away
+    const star = await starImage();
+    if (star) map.addImage('star', star, { pixelRatio: 2 });
+    const r = rng(9);
+    const pts = COUNTRIES.flatMap(k => artistsIn(k).map(() => [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4]))
+      .concat(Array.from({ length: 10 }, () => [r() * 360 - 180, r() * 120 - 50]));
+    map.addSource('artists', { type: 'geojson', data: { type: 'FeatureCollection', features: pts.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: {} })) } });
+    if (star) map.addLayer({ id: 'artist-stars', type: 'symbol', source: 'artists', maxzoom: 5,
+      layout: { 'icon-image': 'star', 'icon-size': .55, 'icon-allow-overlap': true }, paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 1, 5, 0] } });
+    map.on('click', 'country-hit', e => {
+      const i = COUNTRIES.findIndex(k => k.en === e.features[0]?.properties.name);
+      if (i > -1) selectCountry(i); else toast('Ancora nessun artista in questo paese');
+    });
+    map.on('mouseenter', 'country-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'country-hit', () => { map.getCanvas().style.cursor = ''; });
+    // one button, two jobs: zoomed in it goes back to the world, at world level it zooms in on the chosen country
+    const out = document.createElement('button');
+    out.className = 'globe-out icon-btn';
+    $('.globe-wrap').append(out);
+    const syncOut = () => {
+      const zoomed = map.getZoom() > worldZoom() + .8;
+      if (out.dataset.zoomed === String(zoomed)) return;
+      out.dataset.zoomed = zoomed; out.dataset.act = zoomed ? 'globe-out' : 'globe-in';
+      out.setAttribute('aria-label', zoomed ? 'Torna al globo' : 'Avvicinati al paese');
+      out.innerHTML = `<i class="ph-light ph-${zoomed ? 'globe-hemisphere-west' : 'magnifying-glass-plus'}"></i>`;
+      $$('.poi', $('#globe')).forEach(p => p.classList.toggle('far', !zoomed));
     };
-    const settle = () => { drawFrame(); hits.attr('d', path); g.attr('filter', 'url(#chalk)'); };
-    let raf = 0, idleT;
-    const draw = () => {
-      g.attr('filter', null);
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawFrame(); });
-      clearTimeout(idleT); idleT = setTimeout(settle, 200);
-    };
-    globe.draw = draw;
-    // zoom by hand: pinch with two fingers, or the mouse wheel / a trackpad pinch; from the whole world to 9x
-    const setScale = s => { globe.anim?.stop(); globe.scale = Math.max(WORLD, Math.min(WORLD * 9, s)); draw(); };
-    const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    let pinch = null, pinched = false; // while two fingers pinch, the globe doesn't spin
-    const el = svg.node();
-    el.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch = { d: gap(e.touches) || 1, s: globe.scale }; pinched = true; globe.anim?.stop(); } }, { passive: true });
-    el.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); setScale(pinch.s * gap(e.touches) / pinch.d); } }, { passive: false });
-    el.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; if (!e.touches.length) pinched = false; });
-    el.addEventListener('wheel', e => { e.preventDefault(); setScale(globe.scale * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); }, { passive: false });
-    // drag to spin; on release it keeps going and slows down (momentum)
-    const spin = (dx, dy) => { globe.rot = [globe.rot[0] + dx, Math.max(-70, Math.min(70, globe.rot[1] + dy)), 0]; draw(); };
-    let vel = [0, 0], lastT = 0; // degrees per ms
-    svg.call(d3.drag().clickDistance(4)
-      .on('start', () => { globe.anim?.stop(); vel = [0, 0]; lastT = performance.now(); })
-      .on('drag', e => {
-        if (pinched) return;
-        const k = 100 / proj.scale(), dx = e.dx * k, dy = -e.dy * k, now = performance.now(), dt = Math.max(8, now - lastT);
-        lastT = now;
-        vel = [vel[0] * .4 + dx / dt * .6, vel[1] * .4 + dy / dt * .6]; // smoothed, so one jittery event doesn't fling it
-        spin(dx, dy);
-      })
-      .on('end', () => {
-        if (pinched || reduceMotion || performance.now() - lastT > 90) return; // the finger stopped before lifting: no fling
-        const cap = v => Math.max(-1.2, Math.min(1.2, v));
-        vel = vel.map(cap);
-        let prev = 0;
-        const t = globe.anim = d3.timer(el => {
-          const dt = el - prev; prev = el;
-          const f = Math.exp(-dt / 380); // friction: about 1s to glide to a stop
-          vel = [vel[0] * f, vel[1] * f];
-          spin(vel[0] * dt, vel[1] * dt);
-          if (Math.hypot(...vel) < .003) t.stop();
-        });
-      }));
-    settle();
+    map.on('zoom', syncOut);
+    globe.syncOut = syncOut;
     globe.ready = true;
-    selectCountry(globe.idx); // zoom in on the country picked last time
+    syncOut();
+    selectCountry(globe.idx);
     $('#globeMsg').textContent = '';
   } catch {
     $('#globeMsg').textContent = navigator.onLine ? 'Non riesco a caricare il globo' : 'Mappa non disponibile offline';
   } finally { globe.loading = false; }
 }
-// where to look for a country: centred on it, zoomed so the country and its places fill about half the globe
-function zoomFor(c) {
-  const to = [-c.c[0], -c.c[1], 0];
-  const p = d3.geoOrthographic().scale(WORLD).translate([270, 270]).clipAngle(90).rotate(to);
-  let f = globe.feats.find(x => x.properties.name === c.en);
-  if (f?.geometry.type === 'MultiPolygon') // only the land near the country's centre: France without French Guiana, etc.
-    f = { type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: f.geometry.coordinates.filter(poly => d3.geoDistance(d3.geoCentroid({ type: 'Polygon', coordinates: poly }), c.c) < .3) } };
-  let [[x0, y0], [x1, y1]] = f?.geometry.coordinates.length ? d3.geoPath(p).bounds(f) : [[270, 270], [270, 270]];
-  (POIS[c.it] || []).forEach(q => { const [x, y] = p(q.ll); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-  return [to, WORLD * Math.max(1, Math.min(9, 290 / Math.max(x1 - x0, y1 - y0, 1)))];
-}
-// fly: rotate and zoom together, pulling back a little halfway so a long trip doesn't race across a zoomed map
-function flyTo(to, scale) {
-  if (reduceMotion) { globe.rot = to; globe.scale = scale; globe.draw(); return; }
-  globe.anim?.stop();
-  const rot = d3.interpolate(globe.rot, to), zoom = d3.interpolate(globe.scale, scale);
-  const dip = Math.min(.6, d3.geoDistance([-globe.rot[0], -globe.rot[1]], [-to[0], -to[1]]) * .5);
-  const t = globe.anim = d3.timer(el => {
-    const k = Math.min(1, el / 1300), e = d3.easeCubicInOut(k);
-    globe.rot = rot(e);
-    globe.scale = Math.max(WORLD, zoom(e) * (1 - dip * Math.sin(Math.PI * k)));
-    globe.draw();
-    if (k === 1) t.stop();
+// the chosen country's places of art: white stars with their names, they show once you zoom in
+function showPois() {
+  globe.pois?.forEach(m => m.remove());
+  globe.pois = (POIS[COUNTRIES[globe.idx].it] || []).map((p, i) => {
+    const el = document.createElement('button');
+    el.className = 'poi'; el.style.setProperty('--d', `${300 + i * 120}ms`);
+    el.setAttribute('aria-label', `${p.name}, ${T(p.type)}`);
+    el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><use href="#star4"/></svg><span>${p.name}</span>`;
+    el.addEventListener('click', e => { e.stopPropagation(); openPoi(p); });
+    return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-11, 0] }).setLngLat(p.ll).addTo(globe.map);
   });
+  globe.syncOut && ($('.globe-out')?.removeAttribute('data-zoomed'), globe.syncOut());
 }
-function zoomOut() { if (globe.ready) flyTo(globe.rot, WORLD); }
-function zoomIn() { if (globe.ready) flyTo(...zoomFor(COUNTRIES[globe.idx])); }
+// the chosen country, with its places: the box to fit when zooming in (only the land near its centre: France without French Guiana)
+function countryBox(c) {
+  const f = globe.feats.find(x => x.properties.name === c.en);
+  const polys = !f ? [] : f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const near = ring => { const n = ring.length, lon = ring.reduce((s, p) => s + p[0], 0) / n, lat = ring.reduce((s, p) => s + p[1], 0) / n; return Math.hypot(lon - c.c[0], lat - c.c[1]) < 18; };
+  const pts = polys.filter(p => near(p[0])).flatMap(p => p[0]).concat((POIS[c.it] || []).map(q => q.ll));
+  if (!pts.length) return [[c.c[0] - 4, c.c[1] - 4], [c.c[0] + 4, c.c[1] + 4]];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
+}
+function zoomOut() { if (globe.ready) globe.map.flyTo({ zoom: worldZoom(), duration: reduceMotion ? 0 : 1300 }); }
+function zoomIn() { if (globe.ready) globe.map.fitBounds(countryBox(COUNTRIES[globe.idx]), { padding: 40, maxZoom: 9, duration: reduceMotion ? 0 : 1300 }); }
 // dir: the wheel's direction (1 = next, -1 = previous), for its little slide
 function selectCountry(i, dir) {
   globe.idx = (i + COUNTRIES.length) % COUNTRIES.length;
@@ -243,11 +224,11 @@ function selectCountry(i, dir) {
   wh.classList.remove('slide-l', 'slide-r'); void wh.offsetWidth;
   if (dir) wh.classList.add(dir > 0 ? 'slide-l' : 'slide-r');
   if (!globe.ready) return;
-  globe.showPois();
-  const sel = document.querySelector('#globe .sel'); // a red glow pulses around the new country, then stays soft
-  if (sel) { sel.classList.toggle('pulse', false); void sel.getBoundingClientRect(); sel.classList.toggle('pulse', true); }
-  const c = COUNTRIES[globe.idx];
-  flyTo([-c.c[0], -c.c[1], 0], globe.scale); // turn to it, keeping the zoom: zooming in is by hand (pinch) or the button
+  const c = COUNTRIES[globe.idx], map = globe.map, is = ['==', ['get', 'name'], c.en];
+  ['country-sel', 'country-glow', 'country-line'].forEach(l => map.setFilter(l, is));
+  showPois();
+  // turn to it, keeping the zoom; from far away it stays a globe, close up it flies there
+  map.flyTo({ center: c.c, zoom: Math.min(map.getZoom(), worldZoom() + 3), duration: reduceMotion ? 0 : 1300 });
 }
 // swipe the wheel to run through the countries: one step every 56px dragged
 {

@@ -53,7 +53,7 @@ Gli **artisti** pubblicano. Gli **utenti** guardano, salvano e seguono. Ognuno c
 
 ## Il mondo, a portata di dito.
 
-Fai girare il pianeta. Scegli un paese e scopri chi crea laggiù, e dove si trova l'arte da vedere dal vivo.
+Fai girare il pianeta e avvicinati: dal globo ai paesi, fino alle strade. Scegli un paese e scopri chi crea laggiù, e dove si trova l'arte da vedere dal vivo.
 
 <div align="center">
 <img src="docs/screenshots/07-novae.jpg" width="250" alt="Il pianeta Novae con gli artisti di un paese">&nbsp;&nbsp;

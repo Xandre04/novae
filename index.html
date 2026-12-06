@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/light/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
   <link rel="stylesheet" href="styles.css">
-  <!-- d3 + topojson (the globe) and qrcode-generator are loaded when first needed: see loadScript in js/base.js -->
+  <!-- MapLibre + topojson (the globe) and qrcode-generator are loaded when first needed: see loadScript in js/base.js -->
   <link rel="preconnect" href="https://picsum.photos">
   <link rel="preconnect" href="https://fastly.picsum.photos">
   <script src="i18n.js" defer></script>
@@ -54,10 +54,6 @@
       <symbol id="star4" viewBox="-50 -50 100 100">
         <path transform="scale(.1475) translate(-500 -500)" d="M446.6 394.4L487.9 181.6Q500.0 161.0 512.1 181.6L553.4 394.4Q563.1 444.4 597.0 451.0L597.0 451.0L792.4 488.9Q812.0 500.0 792.4 511.1L597.0 549.0Q563.1 555.6 553.4 605.6L553.4 605.6L512.1 818.5Q500.0 839.0 487.9 818.5L446.6 605.6Q436.9 555.6 403.0 549.0L403.0 549.0L207.6 511.1Q188.0 500.0 207.6 488.9L403.0 451.0Q436.9 444.4 446.6 394.4Z"/>
       </symbol>
-      <filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="540" height="540"><!-- the globe's box: a size that follows the zoomed map breaks Safari -->
-        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/>
-        <feDisplacementMap in="SourceGraphic" scale="2.2"/>
-      </filter>
     </defs>
   </svg>
 
@@ -145,8 +141,9 @@
     <section class="screen" data-screen="novae" aria-label="Novae">
       <div class="discover">
         <div class="globe-wrap">
-          <svg id="globe" viewBox="0 0 540 540" role="img" aria-label="Globo con gli artisti nel mondo"></svg>
+          <div id="globe" role="region" aria-label="Mappa del mondo con gli artisti: trascina per girarla, pizzica per avvicinarti"></div>
           <p class="globe-msg" id="globeMsg">Carico il mondo...</p>
+          <p class="map-credit"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
         </div>
         <div class="country-wheel" id="countryWheel" role="group" aria-label="Paesi">
           <button class="cw-side" data-act="country-prev" id="countryPrev"></button>

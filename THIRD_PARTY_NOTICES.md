@@ -5,8 +5,9 @@ NOVAE non include copie di librerie nel repository: le carica da CDN quando apri
 | Componente | Uso in NOVAE | Licenza | Autori |
 |---|---|---|---|
 | [Phosphor Icons](https://github.com/phosphor-icons/web) (`@phosphor-icons/web` 2.1.1) | icone dell'interfaccia | [MIT](https://github.com/phosphor-icons/web/blob/master/LICENSE) | Phosphor Icons (Tobias Fried, Helena Zhang) |
-| [D3](https://github.com/d3/d3) 7.9.0 | globo in Scopri | [ISC](https://github.com/d3/d3/blob/main/LICENSE) | Mike Bostock |
-| [topojson-client](https://github.com/topojson/topojson-client) 3.1.0 | forme dei paesi nel globo | [ISC](https://github.com/topojson/topojson-client/blob/master/LICENSE) | Mike Bostock |
+| [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.1 | il globo di Novae, che zoomando arriva alle strade | [BSD-3-Clause](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt) | MapLibre contributors |
+| [OpenFreeMap](https://openfreemap.org/) | i pezzi di mappa (vettoriali) e i caratteri delle scritte | dati [ODbL](https://www.openstreetmap.org/copyright) © OpenStreetMap contributors, schema © [OpenMapTiles](https://www.openmaptiles.org/) | Zsolt Ero; OpenStreetMap contributors |
+| [topojson-client](https://github.com/topojson/topojson-client) 3.1.0 | forme dei paesi nel globo (per toccarli e per evidenziare quello scelto) | [ISC](https://github.com/topojson/topojson-client/blob/master/LICENSE) | Mike Bostock |
 | [world-atlas](https://github.com/topojson/world-atlas) 2 | confini dei paesi | [ISC](https://github.com/topojson/world-atlas/blob/master/LICENSE) | Mike Bostock; dati da [Natural Earth](https://www.naturalearthdata.com/) (pubblico dominio) |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 | QR degli inviti | [MIT](https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE) | Kazuhiko Arase |
 | [Outfit](https://fonts.google.com/specimen/Outfit) (Google Fonts) | carattere tipografico | [SIL Open Font License 1.1](https://openfontlicense.org/) | The Outfit Project Authors |

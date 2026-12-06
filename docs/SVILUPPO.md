@@ -93,5 +93,5 @@ novae/
 └── THIRD_PARTY_NOTICES.md  librerie, font e foto di terze parti
 ```
 
-Librerie caricate da CDN: [Phosphor Icons](https://phosphoricons.com/), [D3](https://d3js.org/) e [world-atlas](https://github.com/topojson/world-atlas) per il globo, [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) per il QR degli inviti, font [Outfit](https://fonts.google.com/specimen/Outfit). Le foto segnaposto arrivano da [Picsum](https://picsum.photos/).
+Librerie caricate da CDN: [Phosphor Icons](https://phosphoricons.com/), [MapLibre](https://maplibre.org/) con i dati di [OpenFreeMap](https://openfreemap.org/) e [world-atlas](https://github.com/topojson/world-atlas) per il globo, [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) per il QR degli inviti, font [Outfit](https://fonts.google.com/specimen/Outfit). Le foto segnaposto arrivano da [Picsum](https://picsum.photos/).
 
