@@ -35,6 +35,61 @@ addEventListener('resize', queueSky);
 addEventListener('hashchange', queueSky); // leaving Galleria turns them grey again
 
 /* ---------------- 7. Disciplina ---------------- */
+/* Every category (but Cinema e video, which has its rows by genre) has kinds and, under each kind, styles:
+   pick one kind, then any styles; the works are Per te / Popolari / Più votati, each a row of up to 9.
+   In the alpha a work's kind and style are a fixed sample pick (no field for them yet when publishing). */
+const SUBCATS = {
+  'Pittura e illustrazione': { 'Olio': ['Figurativo', 'Astratto', 'Paesaggio', 'Ritratto'], 'Acquerello': ['Botanico', 'Urbano', 'Paesaggio'], 'Illustrazione digitale': ['Editoriale', 'Fantasy', 'Character design'], 'Acrilico': ['Pop', 'Astratto', 'Murale'] },
+  'Musica': { 'Elettronica': ['Ambient', 'Techno', 'Lo-fi'], 'Cantautorato': ['Acustico', 'Indie', 'Folk'], 'Classica': ['Pianoforte', 'Archi', 'Contemporanea'], 'Hip hop': ['Rap', 'Beat', 'Strumentale'] },
+  'Letteratura': { 'Poesia': ['Verso libero', 'Haiku', 'Spoken word'], 'Racconto': ['Breve', 'Fantastico', 'Realista'], 'Saggio': ['Critica', 'Diario', 'Reportage'] },
+  'Fotografia': { 'Ritratto': ['Studio', 'Ambientato', 'Bianco e nero'], 'Street': ['Notturna', 'Colore', 'Documentaria'], 'Paesaggio': ['Montagna', 'Mare', 'Urbano'], 'Analogica': ['35 mm', 'Medio formato', 'Polaroid'] },
+  'Design': { 'Prodotto': ['Arredo', 'Oggetti', 'Lampade'], 'Grafico': ['Poster', 'Identità', 'Tipografia'], 'Interni': ['Abitare', 'Negozi', 'Allestimenti'] },
+  'Architettura': { 'Residenziale': ['Case', 'Ristrutturazioni', 'Micro'], 'Pubblica': ['Cultura', 'Spazi aperti', 'Scuole'], 'Disegno': ['Schizzi', 'Modelli', 'Render'] },
+  'Moda': { 'Abbigliamento': ['Sartoriale', 'Streetwear', 'Sostenibile'], 'Accessori': ['Borse', 'Gioielli', 'Cappelli'], 'Tessuti': ['Maglia', 'Stampa', 'Ricamo'] },
+  'Scultura': { 'Metallo': ['Saldato', 'Fuso', 'Riciclato'], 'Pietra': ['Marmo', 'Pietra lavica', 'Arenaria'], 'Legno': ['Intaglio', 'Assemblaggio'], 'Ceramica': ['Raku', 'Grès', 'Porcellana'] },
+  'Fumetto': { 'Graphic novel': ['Autobiografico', 'Storico', 'Noir'], 'Strisce': ['Umoristico', 'Quotidiano'], 'Manga': ['Shōnen', 'Slice of life', 'Horror'] },
+  'Animazione': { '2D': ['A mano', 'Cut-out', 'Rotoscopio'], '3D': ['Personaggi', 'Ambienti', 'Motion'], 'Stop motion': ['Pupazzi', 'Plastilina', 'Carta'] },
+  'Teatro e performance': { 'Prosa': ['Classico', 'Contemporaneo', 'Monologo'], 'Performance': ['Corpo', 'Site-specific', 'Partecipata'], 'Teatro di figura': ['Burattini', 'Ombre', 'Oggetti'] },
+  'Danza': { 'Contemporanea': ['Improvvisazione', 'Coreografia', 'Videodanza'], 'Classica': ['Repertorio', 'Neoclassica'], 'Urbana': ['Breaking', 'Popping', 'Voguing'] },
+  'Street art': { 'Murale': ['Figurativo', 'Astratto', 'Lettering'], 'Graffiti': ['Wildstyle', 'Throw-up', 'Tag'], 'Interventi': ['Stencil', 'Poster', 'Installazioni'] },
+  'Artigianato': { 'Ceramica': ['Tornio', 'Smalti', 'Decorata'], 'Legno': ['Intaglio', 'Ebanisteria'], 'Tessile': ['Telaio', 'Tintura naturale', 'Ricamo'] },
+  'Installazione e arti ambientali': { 'Installazione': ['Luce', 'Suono', 'Oggetti'], 'Land art': ['Pietre', 'Vegetale', 'Effimera'], 'Site-specific': ['Urbana', 'Museo', 'Paesaggio'] },
+  'Arti digitali e tecnologiche': { 'Generativa': ['Codice', 'Algoritmica', 'AI'], 'Interattiva': ['Web', 'Installazioni', 'Realtà aumentata'], '3D': ['Scultura digitale', 'Ambienti', 'Render'] },
+  'Videogiochi e arti interattive': { 'Videogioco': ['Narrativo', 'Puzzle', 'Arcade'], 'Pixel art': ['Personaggi', 'Ambienti', 'Animata'], 'Esperienze': ['VR', 'Web', 'Installazioni'] },
+  'Arti culinarie': { 'Cucina': ['Tradizionale', 'Creativa', 'Vegetale'], 'Pasticceria': ['Classica', 'Moderna', 'Artistica'], 'Food styling': ['Still life', 'Editoriale'] },
+  'Body art': { 'Tatuaggio': ['Tradizionale', 'Contemporaneo', 'Minimalista', 'Handpoke'], 'Piercing': ['Orecchio', 'Viso', 'Gioielli'], 'Body painting': ['Pittura', 'Effetti speciali', 'UV'], 'Trucco artistico': ['Teatrale', 'Fantasy', 'Editoriale'] },
+  'Arte memetica': { 'Meme': ['Immagine', 'Video', 'Testo'], 'Remix': ['Collage', 'Parodia', 'Reaction'], 'Format': ['Classici', 'Nuovi'] },
+};
+const catPick = { cat: '', sub: '', styles: new Set() }; // what is selected on the category page on screen
+const seedOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const kindOf = (w, subs) => { const k = Object.keys(subs); return k[seedOf(w.id) % k.length]; };
+const styleOf = (w, subs) => { const st = subs[kindOf(w, subs)]; return st[seedOf(w.id + 's') % st.length]; };
+function renderCat(name) {
+  const root = $('#cine'), c = CAT_COLORS[name] || 'var(--accent-hi)', subs = SUBCATS[name] || {};
+  if (catPick.cat !== name) Object.assign(catPick, { cat: name, sub: '', styles: new Set() });
+  const all = WORKS.filter(w => discOf(w.disc) === name && canSee(w));
+  const ws = all.filter(w => (!catPick.sub || kindOf(w, subs) === catPick.sub) && (!catPick.styles.size || catPick.styles.has(styleOf(w, subs))));
+  const chips = (row, items, isOn) => `<div class="cat-chips" role="group" aria-label="${row === 'sub' ? 'Tipo' : 'Stile'}">
+      <button class="cat-clear" data-act="cat-clear" data-v="${row}" aria-label="Deseleziona" ${(row === 'sub' ? catPick.sub : catPick.styles.size) ? '' : 'disabled'}><i class="bi bi-close"></i></button>
+      <div class="cat-chips-row">${items.map(v => `<button class="cat-chip ${isOn(v) ? 'on' : ''}" data-act="cat-${row}" data-v="${v}" aria-pressed="${isOn(v)}">${v}</button>`).join('')}</div>
+    </div>`;
+  // Per te: artists you follow first, then the rest, newest first
+  const perTe = ws.slice().sort((x, y) => (followed.has(y.a) - followed.has(x.a)) || byRecent(x, y));
+  const row = (title, list) => list.length ? `<section class="cat-sec"><h2>${title}</h2>${wrow(list.slice(0, 9), { ranked: true, by: true })}</section>` : '';
+  root.innerHTML = `
+    <header class="cat-head" style="--cc:${c}">
+      <button class="icon-btn cat-back" data-act="back" data-fallback="#galleria" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>
+      ${catIcon(name)}<h1>${name}</h1>
+    </header>
+    <div class="cat-page" style="--cc:${c}">
+      ${Object.keys(subs).length ? chips('sub', Object.keys(subs), v => catPick.sub === v) : ''}
+      ${catPick.sub ? chips('style', subs[catPick.sub], v => catPick.styles.has(v)) : ''}
+      ${!all.length ? `<div class="empty">${starSvg()}<strong>In arrivo</strong><p>Nessuna opera di ${name.toLowerCase()} per ora. Se sei un artista, pubblica la prima dal tuo profilo.</p><a class="btn-ghost" href="#scopri">Apri Scopri</a></div>`
+        : !ws.length ? `<div class="empty">${starSvg()}<strong>Niente con questi filtri</strong><p>Togli un tipo o uno stile per vedere più opere.</p></div>`
+        : row('Per te', perTe) + row('Popolari', ws.slice().sort((x, y) => y.views - x.views)) + row('Più votati', ws.slice().sort((x, y) => y.rating - x.rating))}
+    </div>`;
+}
+
 const cineState = { tab: prefs.cineTab, sort: prefs.cineSort, expanded: null, sortOpen: false, center: { Novae: 3, Thriller: 3, Storico: 3 } };
 const SIZES = [[46, 100], [12, 44], [8, 30], [5, 17]]; // width %, height % by distance from center
 function genreWorks(g) {
@@ -55,15 +110,7 @@ function renderCine(slug) {
   const root = $('#cine');
   document.title = `${name} | NOVAE`;
   queueSky(); // the stars take the category's colour
-  if (name !== CINEMA) {
-    // every other category: its works in a grid, or "In arrivo" while it's empty
-    const ws = WORKS.filter(w => w.disc === name && canSee(w)).sort(byRecent);
-    root.innerHTML = `<button class="cine-back icon-btn" data-act="back" data-fallback="#galleria" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>
-      <h1 class="cine-title">${catIcon(name)}${name}</h1>
-      ${ws.length ? `<p class="cat-count">${ws.length} ${ws.length === 1 ? 'opera' : 'opere'}</p><div class="grid3 cat-grid">${ws.map(w => `<a href="#opera/${w.id}" class="ph-img">${img(thumbOf(w), w.t)}</a>`).join('')}</div>`
-        : `<div class="empty">${starSvg()}<strong>In arrivo</strong><p>Nessuna opera di ${name.toLowerCase()} per ora. Se sei un artista, pubblica la prima dal tuo profilo.</p><a class="btn-ghost" href="#scopri">Apri Scopri</a></div>`}`;
-    return;
-  }
+  if (name !== CINEMA) { renderCat(name); return; } // every other category: kinds, styles and rows of works
   const tabs = ['Serie', 'Film', 'Classifica', 'Ordina per'];
   root.innerHTML = `
     <button class="cine-back icon-btn" data-act="back" data-fallback="#galleria" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>

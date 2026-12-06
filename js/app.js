@@ -485,6 +485,9 @@ document.addEventListener('click', e => {
   const act = el.dataset.act;
   const w = byId[el.dataset.id];
   switch (act) {
+    case 'cat-sub': catPick.sub = catPick.sub === el.dataset.v ? '' : el.dataset.v; catPick.styles.clear(); refresh(); break;
+    case 'cat-style': { const v = el.dataset.v; catPick.styles.has(v) ? catPick.styles.delete(v) : catPick.styles.add(v); refresh(); break; }
+    case 'cat-clear': if (el.dataset.v === 'sub') { catPick.sub = ''; catPick.styles.clear(); } else catPick.styles.clear(); refresh(); break;
     case 'mode': {
       const to = el.dataset.v;
       if (to === cur.name) {
@@ -603,7 +606,7 @@ document.addEventListener('click', e => {
       break;
     case 'pick': {
       const i = MY_PICKS.indexOf(w.id);
-      if (i > -1) MY_PICKS.splice(i, 1); else { MY_PICKS.unshift(w.id); MY_PICKS.length = Math.min(MY_PICKS.length, 6); }
+      if (i > -1) MY_PICKS.splice(i, 1); else { MY_PICKS.unshift(w.id); MY_PICKS.length = Math.min(MY_PICKS.length, 4); }
       savePicks(); closeSheet(); toast(i > -1 ? 'Tolta dai selezionati' : 'Tra i selezionati del tuo profilo'); refresh();
       break;
     }

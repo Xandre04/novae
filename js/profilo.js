@@ -41,7 +41,7 @@ const thumbOf = w => w.ts ? w.img : pic(w.id, 300, 300);
 
 const MY_PICKS = readJSON('novae.picks', []);
 const savePicks = () => store.set('novae.picks', JSON.stringify(MY_PICKS));
-let profAll = false; // the grid shows 6 works until "Vedi tutte"
+let profAll = false; // a row shows the top 9 works; "Tutte le opere" shows them all
 const PROF_SORTS = ['pop', 'voti', 'cuori'];
 let profSort = 'pop'; // works order: pop (views) / voti (stars) / cuori (likes)
 let profCtx = null; // active profile sort context, so swiping/clicking tabs slides cleanly without rebuilding #profile
@@ -53,7 +53,7 @@ function profPanelHtml(key) {
   if (!profCtx) return '';
   const list = sortProfList(profCtx.base, key);
   return list.length
-    ? `<div class="pgrid">${(profAll ? list : list.slice(0, 3)).map(profCtx.card).join('')}</div>${!profAll && list.length > 3 ? '<button class="ph-more-all" data-act="pall">Mostra tutto</button>' : ''}`
+    ? wrow(profAll ? list : list.slice(0, 9), { ranked: true })
     : `<div class="empty">${starSvg()}<strong>${profCtx.empty[0]}</strong><p>${profCtx.empty[1]}</p>${profCtx.emptyBtn}</div>`;
 }
 function warmPaneImgs(el) {
@@ -75,6 +75,22 @@ const typePill = t => `<span class="type-pill t-${t}">${typeStar(t)}<span>${TYPE
 // a heart outlined in white; full red once you like the work
 const heartIco = w => liked.has(w.id) ? 'bi bi-like-fill liked' : 'bi bi-like';
 const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
+/* A work as a card: its own shape at a fixed height (at most half the screen wide), the title underneath.
+   o.rank: "1#" before the title; o.by: the authors under it; o.square: square picture with the price under it (Mercato) */
+const workAr = w => (w.w || 1200) / (w.h || 900);
+function wcard(w, o = {}) {
+  const by = o.by ? `<span class="wc-by">${[w.a, w.co].filter(Boolean).map(x => ARTISTS[x]?.name || '').join(' e ')}</span>` : '';
+  return `<a href="#opera/${w.id}" class="wcard ${o.square ? 'sq' : ''}" style="--ar:${o.square ? 1 : workAr(w).toFixed(3)}">
+    <span class="wc-media ph-img">${img(o.square ? thumbOf(w) : w.thumb || w.img, w.t)}
+      ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
+      ${o.square ? '' : `${w.rating ? `<span class="pc-rate" aria-label="${rateNum(w.rating)} stelle"><i class="nstar"></i><b>${rateNum(w.rating)}</b></span>` : ''}
+      <span class="pc-stats"><span><i class="bi bi-views"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>`}
+    </span>
+    ${o.square ? `<span class="wc-line"><span class="wc-title">${w.t}</span><span class="wc-price">${short(w.price)}${coin()}</span></span>`
+      : `<span class="wc-title">${o.rank ? `<b>${o.rank}#</b>` : ''}${w.t}</span>${by}`}
+  </a>`;
+}
+const wrow = (ws, o = {}) => `<div class="wrow">${ws.map((w, i) => wcard(w, { ...o, rank: o.ranked ? i + 1 : 0 })).join('')}</div>`;
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
 function profExtras(id, { other, type, own, cats, stats, banner }) {
   const a = ARTISTS[id];
@@ -114,8 +130,8 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
       ${sig}
       <div class="bc-line">
         ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
-        ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
-          : '<button class="btn-ghost" data-act="edit-profile">Modifica</button>'}
+        ${other ? `<button class="tbtn ${followed.has(id) ? 'on' : ''}" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
+          : '<button class="tbtn" data-act="edit-profile">Modifica</button>'}
       </div>
       </div>
       <div class="bc-id">
@@ -123,15 +139,12 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
         ${typePill(type)}
         ${cats.length ? `<span class="bc-cats">${cats.map(d => CAT_COLORS[d] ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${d}" title="${d}">` : `<i class="ph-light ph-${CAT_ICONS[d] || 'squares-four'}" role="img" aria-label="${d}" title="${d}"></i>`).join('')}</span>` : ''}
       </div>
-      <p class="bc-name">${a.name}<span class="place"><i class="ph-light ph-map-pin"></i>${a.country}</span></p>
-      <p class="bc-stats">${stats.map(([n, l]) => `<span>${short(n)} <span>${label(n, l)}</span></span>`).join('')}</p>
-      ${bio ? `<p class="bc-bio ${bio.length > 120 ? 'clamp' : ''}" id="bcBio">${bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
-      ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
-      ${bio.length > 120 ? '<button class="link-btn bc-more" data-act="bio-more">Mostra tutto</button>' : ''}
-    </div>`)}
-    ${market.length && type === 'artista' ? sec('Mercato', `<div class="ps-row">${market.map(w => `<a href="#opera/${w.id}" class="pcard">
-        <span class="pc-media ph-img">${img(thumbOf(w), w.t)}<span class="pc-price">${fmt(w.price)}${coin()}</span></span>
-        <span class="pc-title">${w.t}</span></a>`).join('')}</div>`) : ''}
+      <p class="bc-stats">${stats.filter(([, l]) => !other || l !== 'seguiti').slice(0, 3).map(([n, l]) => `<span>${short(n)} <span>${label(n, l)}</span></span>`).join('')}</p>
+    </div>
+    ${bio ? `<p class="bc-bio ${bio.length > 240 ? 'clamp' : ''}" id="bcBio">${bio}</p>` : other ? '' : '<button class="bio-empty" data-act="edit-profile"><i class="ph-light ph-plus"></i>Aggiungi una bio per farti trovare</button>'}
+    ${!other && profile.link ? `<a class="prof-link" href="${esc(profile.link)}" target="_blank" rel="noopener nofollow ugc"><i class="ph-light ph-link-simple"></i>${esc(profile.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
+    ${bio.length > 240 ? '<button class="tbtn bc-more" data-act="bio-more">Mostra tutto</button>' : ''}`)}
+    ${market.length && type === 'artista' ? sec('Mercato', wrow(market, { square: true })) : ''}
     ${similar.length ? sec(type === 'artista' ? 'Artisti simili' : 'Artisti da scoprire', `<div class="ps-row sim">${similar.map(x => `<div class="sim-item">
         <a class="sim-ava" href="${profileHref(x)}" aria-label="${ARTISTS[x].name}">${img(avatar(x), '')}</a>
         ${novaBadge(x)}
@@ -178,8 +191,8 @@ function renderProfile(aid) {
   if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = tabs[0]; // "Opere" (all of them) also comes from "Tutte le opere"
   const savedList = WORKS.filter(w => saved.has(w.id));
   // the works the artist puts in evidence: yours are the ones you picked, others' a sample (their best voted)
-  const picks = type === 'critico' ? [] : other ? own.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 3)
-    : MY_PICKS.map(i => byId[i]).filter(Boolean).slice(0, 6);
+  const picks = type === 'critico' ? [] : other ? own.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 4)
+    : MY_PICKS.map(i => byId[i]).filter(Boolean).slice(0, 4);
   const reviews = type === 'critico' ? reviewsOf(id) : [];
   const base = profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
     : profTab === 'Salvate' ? savedList : profTab === 'Opere' ? own : [];
@@ -248,9 +261,11 @@ function renderProfile(aid) {
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
       : profTab !== 'Recensioni' ? `<div class="ph-sort-wrap" data-a="${aid || ''}"><div class="ph-sort-panel">${profPanelHtml(profSort)}</div></div>`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
-    ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2><div class="pgrid">${picks.map(card).join('')}</div></section>`
+    ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2>${wrow(picks)}</section>`
       : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
     ${profExtras(id, { other, type, own, cats, stats, banner })}`}`;
+  const cc = profTab.startsWith('cat:') ? CAT_COLORS[profTab.slice(4)] : '';
+  cc ? $('#profile').style.setProperty('--cc', cc) : $('#profile').style.removeProperty('--cc'); // words, titles and ring in its colour
   queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
 
@@ -365,7 +380,7 @@ function renderProfile(aid) {
   };
 
   sw = hDrag(root, {
-    canStart: target => !overlayOpen() && !!profCtx && !!target.closest('.ph-sort-wrap') && !target.closest('.ps-row, .ph-tabs, button, input, textarea, select'),
+    canStart: target => !overlayOpen() && !!profCtx && !!target.closest('.ph-sort-wrap') && !target.closest('.ps-row, .wrow, .ph-tabs, button, input, textarea, select'),
     begin: target => {
       if (settling) settling.finish(); // finish any in-flight slide so rapid swipes never stall
       const wrap = target.closest('.ph-sort-wrap'), outEl = wrap.querySelector('.ph-sort-panel:not(.ph-sort-peek)');

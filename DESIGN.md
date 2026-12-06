@@ -74,6 +74,8 @@ Ogni profilo ha una stella del suo colore, la stessa forma del logo:
 | Utente | argento, sfumato `#ffffff → #c4c8ce → #858b94` | `#c9ccd1` |
 
 ### Colori delle categorie
+Quando una categoria è aperta (nel profilo o in Galleria) il suo colore va anche su titoli delle sezioni, scelta attiva e anello della foto profilo (`--cc`).
+
 Le 21 categorie hanno un colore ciascuna (`CAT_COLORS` in `js/feed.js`). Si usano per l'icona della categoria, la pill della categoria e le stelle del cielo quando la categoria è aperta. Nient'altro.
 
 | Categoria | Colore | Categoria | Colore |
@@ -194,8 +196,14 @@ Pill in **vetro grigio**: sfondo `rgba(255,255,255,.08)`, bordo `rgba(255,255,25
 Per Segui già, Modifica, Mostra tutto, Tutte le opere, •••.
 Abbonamento usa un vetro appena più chiaro (`.16`), perché pesa più di un pulsante qualsiasi ma meno di Segui.
 
-### Pill di scelta (filtri e ordinamenti)
-Popolari / Più votati / Più graditi: pill 11 px maiuscole, vetro grigio. **La scelta attiva è rossa piena**. Niente separatori tra le pill.
+### Scelte a parole (ordinamenti, Sfoglia / Scorri)
+Popolari | Più votati | Più graditi: **parole, non pulsanti**, separate da una barra. La scelta attiva è sottolineata, nel colore della categoria aperta (rossa se non ce n'è una). Sfoglia / Scorri: parole maiuscole, quella attiva bianca e sottolineata.
+
+### Pulsante a parola (`.tbtn`)
+Una parola maiuscola tra due barre verticali: `| SEGUI |`, `| MOSTRA TUTTO |`. Per le azioni dentro le card (Biografia).
+
+### Chip di categoria (Galleria)
+Tipi e stili di una categoria (es. Tatuaggio → Tradizionale, Minimalista…): rettangoli con angoli `--r-xs`, bordo e testo nel colore della categoria, **pieni** quando scelti. A sinistra di ogni fila il cerchio con la X (deseleziona).
 In una riga di scelte solo quella attiva è raggiungibile col tasto Tab; le frecce spostano e scelgono.
 
 ### Pill di etichetta (non cliccabili, o solo informative)
@@ -204,7 +212,12 @@ In una riga di scelte solo quella attiva è raggiungibile col tasto Tab; le frec
 - **Tipo di profilo** (`.type-pill`): stella del tipo + ARTISTA / CRITICO / UTENTE, maiuscolo 12 px, del colore del tipo.
 - **Categoria** (`.cat-tag`): icona disegnata + nome, nel colore della categoria.
 
-### Scheda opera (`.pcard`)
+### Opera in una fila (`.wcard`, `.wrow`)
+- Ogni opera ha **la sua forma**: altezza fissa (38% della colonna), larghezza che segue le proporzioni, **al massimo metà schermo**.
+- File orizzontali da scorrere: classifiche fino a **9** opere con il numero (`1#`), Selezionati al massimo **4** senza numero, Mercato con **opere quadrate** e titolo + prezzo sotto.
+- Il titolo sta sotto l'immagine, fuori dalla cornice; in Galleria sotto c'è anche l'artista.
+
+### Scheda opera (`.pcard`, Collaborazioni)
 - Immagine 5:6 con bordo 1 px `--ink` e angoli di 10 px.
 - In alto a destra il voto, in una pill di vetro con una sola stella.
 - In basso, sopra una sfumatura scura: visite (▷ vuoto) a sinistra, cuori a destra.
@@ -222,7 +235,8 @@ Le schede stanno in una griglia di 3 colonne, quasi attaccate (4 px), come su In
 Capsula fissa in basso: cerca a sinistra, la stella NOVAE al centro (in un cerchio che sporge), il menu a destra. Vetro scuro, larghezza 292 px. Sparisce solo nell'invito e nel menu principale.
 
 ### Icone
-- **Interfaccia**: [Phosphor](https://phosphoricons.com/), peso **light** (linea sottile). Il peso **fill** (pieno) solo per uno stato attivo: cuore dato, salvato.
+- **Azioni** (mi piace, visualizzazioni, commenti, ripubblica, inoltra, salva, segnala, non mi interessa, blocca, notifiche, chiudi): i disegni a mano in `assets/svg/pulsanti/` (`.bi .bi-<nome>`, da `tools/trace-buttons.py`). **Sempre bianche**; il mi piace dato è rosso e pieno, la ripubblicazione verde.
+- **Il resto dell'interfaccia**: [Phosphor](https://phosphoricons.com/), peso **light**.
 - **Sezioni e categorie**: i disegni a mano ricalcati in SVG (`assets/svg/`, `assets/categorie/`), sempre dentro il loro cerchio.
 - **Stella**: `assets/svg/stella.svg`, usata come maschera (`.nstar`) così prende qualsiasi colore.
 
