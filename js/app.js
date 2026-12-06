@@ -60,7 +60,6 @@ function commitSwipeRoute(to, param, prevY) {
   if (HUB.some(x => x.k === to)) { prefs.lastHub = to; savePrefs(); }
   cur = { name: to, param: param || '' };
   syncModeTabs(to);
-  markScrollable();
 }
 function route(replace = false) {
   resetFeedSwipe?.();
@@ -100,7 +99,6 @@ function route(replace = false) {
   if (HUB.some(h => h.k === name)) { prefs.lastHub = name; savePrefs(); }
   cur = { name, param };
   RENDER[name](param, extra);
-  markScrollable();
   const y = scrollMemo.get(curHash) || 0;
   window.scrollTo(0, 0);
   if (screen === 'scopri') { const fs = feedScroller(); if (fs) fs.scrollTop = y; }
@@ -111,17 +109,11 @@ let cur = { name: '', param: '' };
 function refresh() {
   const y = cur.name === 'scopri' ? feedScrollY() : window.scrollY;
   RENDER[cur.name]?.(cur.param);
-  markScrollable();
   requestAnimationFrame(() => {
     if (cur.name === 'scopri') { const fs = feedScroller(); if (fs) fs.scrollTop = y; }
     else window.scrollTo(0, y);
   });
 }
-// the scroll rail only makes sense when the page scrolls; checked again once the enter animation and images settle
-const checkScrollable = () => document.body.classList.toggle('no-scroll', document.documentElement.scrollHeight <= innerHeight + 8);
-let scrollT;
-const markScrollable = () => { checkScrollable(); clearTimeout(scrollT); scrollT = setTimeout(checkScrollable, 900); };
-window.addEventListener('resize', checkScrollable);
 // Pull to refresh on the feed (touch): pull down from the top, release to get a fresh order
 let feedSwiping = false;
 (() => {

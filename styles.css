@@ -323,16 +323,7 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 .scrim.open { opacity: 1; pointer-events: auto; }
 
 /* ---------- Scroll rail ---------- */
-.rail {
-  position: fixed; z-index: 20; top: 28vh; right: max(var(--sp-1), calc(50% - 280px + 2px)); display: none; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-2); font-size: 18px;
-}
-body[data-screen="disciplina"] .rail { display: flex; }
-body[data-screen="disciplina"] .rail { right: max(var(--sp-1), calc(50% - 560px + 2px)); }
-.rail-track { position: relative; width: 2px; height: 34vh; background-image: radial-gradient(circle, var(--ink-2) 1px, transparent 1.5px); background-size: 2px 14px; background-position: center; }
-.rail-dot { position: absolute; left: 50%; top: 0; width: 11px; height: 11px; margin-left: -5.5px; margin-top: -5.5px; border-radius: 50%; background: var(--ink); }
-@supports (animation-timeline: scroll()) {
-  .rail-dot { animation: railMove linear both; animation-timeline: scroll(root block); }
-}
+
 @keyframes railMove { to { transform: translateY(34vh); } }
 
 /* ---------- 3. Feed ---------- */
@@ -917,7 +908,7 @@ body[data-screen="disciplina"] .rail { right: max(var(--sp-1), calc(50% - 560px 
 .cat-tag img { width: 16px; height: 16px; margin-left: -4px; } /* the hand-drawn category icon, ring included */
 
 /* polish pass */
-body.no-scroll .rail { display: none; } /* nothing to scroll: no scroll rail */
+ /* nothing to scroll: no scroll rail */
 .reel-tags { text-shadow: 0 1px 3px rgba(0, 0, 0, .75); } /* stars stay readable on bright photos without GPU filter passes */
 .btn-accent:disabled { opacity: .4; cursor: not-allowed; }
 
@@ -1727,7 +1718,6 @@ body.swipe-active .ph-img { animation: none; }
 
 /* ---------- A category page (Galleria): icon and name in its colour, kinds and styles as chips, rows of works ---------- */
 .cat-head { display: flex; align-items: center; gap: var(--sp-3); padding: calc(var(--ui-top) + var(--sp-2)) var(--sp-4) var(--sp-3) var(--sp-2); color: var(--cc); }
-.cat-head .cat-back { flex: none; width: 36px; height: 36px; font-size: 24px; color: var(--ink-2); }
 .cat-head .cat-ico { width: 52px; height: 52px; }
 .cat-head h1 { min-width: 0; font-size: var(--fs-h1); font-weight: 600; letter-spacing: .01em; line-height: 1.1; color: var(--cc); }
 .cat-page { padding-bottom: calc(var(--dock-h) + var(--sp-5)); }
@@ -1777,3 +1767,4 @@ body.swipe-active .ph-img { animation: none; }
 .mq { text-overflow: clip !important; }
 .mq-in { display: inline-block; animation: mq var(--mq-t, 6s) ease-in-out infinite alternate; }
 @keyframes mq { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(calc(var(--mq) * -1)); } }
+.cat-head { padding-left: var(--sp-4); } /* no back arrow: the icon starts at the margin */

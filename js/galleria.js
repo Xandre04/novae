@@ -80,7 +80,6 @@ function renderCat(name) {
   const row = (title, list) => list.length ? `<section class="cat-sec"><h2>${title}</h2>${wrow(list.slice(0, 9), { ranked: true, by: true })}</section>` : '';
   root.innerHTML = `
     <header class="cat-head" style="--cc:${c}">
-      <button class="icon-btn cat-back" data-act="back" data-fallback="#galleria" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>
       ${catIcon(name)}<h1>${name}</h1>
     </header>
     <div class="cat-page" style="--cc:${c}">
