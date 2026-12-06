@@ -1772,3 +1772,4 @@ body.swipe-active .ph-img { animation: none; }
 #globe { border-radius: 50%; overflow: hidden; -webkit-mask-image: radial-gradient(circle closest-side, #000 99.5%, transparent 100%); } /* the mask: Safari ignores rounded corners on a WebGL canvas */
 .map-credit { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-size: 10px; color: var(--ink-3); }
 .map-credit a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+#globe .poi[style*="opacity: 0;"] { pointer-events: none; } /* a place behind the globe can't be tapped */

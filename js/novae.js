@@ -160,8 +160,10 @@ async function initGlobe() {
     const pts = COUNTRIES.flatMap(k => artistsIn(k).map(() => [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4]))
       .concat(Array.from({ length: 10 }, () => [r() * 360 - 180, r() * 120 - 50]));
     map.addSource('artists', { type: 'geojson', data: { type: 'FeatureCollection', features: pts.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: {} })) } });
-    if (star) map.addLayer({ id: 'artist-stars', type: 'symbol', source: 'artists', maxzoom: 5,
-      layout: { 'icon-image': 'star', 'icon-size': .55, 'icon-allow-overlap': true }, paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 1, 5, 0] } });
+    // always upright and facing you (not laid on the curved globe, which squashed them at the edges), at every zoom
+    if (star) map.addLayer({ id: 'artist-stars', type: 'symbol', source: 'artists',
+      layout: { 'icon-image': 'star', 'icon-size': ['interpolate', ['linear'], ['zoom'], 0, .8, 6, 1.1], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' } });
     map.on('click', 'country-hit', e => {
       const i = COUNTRIES.findIndex(k => k.en === e.features[0]?.properties.name);
       if (i > -1) selectCountry(i); else toast('Ancora nessun artista in questo paese');
@@ -199,7 +201,7 @@ function showPois() {
     el.setAttribute('aria-label', `${p.name}, ${T(p.type)}`);
     el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><use href="#star4"/></svg><span>${p.name}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); openPoi(p); });
-    return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-11, 0] }).setLngLat(p.ll).addTo(globe.map);
+    return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-11, 0], opacityWhenCovered: '0' }).setLngLat(p.ll).addTo(globe.map); // behind the globe: not there at all
   });
   globe.syncOut && ($('.globe-out')?.removeAttribute('data-zoomed'), globe.syncOut());
 }
