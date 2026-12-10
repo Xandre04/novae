@@ -79,7 +79,9 @@ const rateNum = v => v.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
    o.rank: "1#" before the title; o.by: the authors under it; o.square: square picture with the price under it (Mercato) */
 const workAr = w => (w.w || 1200) / (w.h || 900);
 function wcard(w, o = {}) {
-  const by = o.by ? `<span class="wc-by">${[w.a, w.co].filter(Boolean).map(x => ARTISTS[x]?.name || '').join(' e ')}</span>` : '';
+  const other = o.withOf && (w.a === o.withOf ? w.co : w.a); // a collaboration: who it was made with
+  const by = other ? `<span class="wc-by">con @${ARTISTS[other]?.handle || ''}</span>`
+    : o.by ? `<span class="wc-by">${[w.a, w.co].filter(Boolean).map(x => ARTISTS[x]?.name || '').join(' e ')}</span>` : '';
   return `<a href="#opera/${w.id}" class="wcard ${o.square ? 'sq' : ''}" style="--ar:${o.square ? 1 : workAr(w).toFixed(3)}">
     <span class="wc-media ph-img">${img(o.square ? thumbOf(w) : w.thumb || w.img, w.t)}
       ${w.audience === 'followers' ? '<i class="ph-fill ph-lock-simple grid-lock" aria-label="Solo follower"></i>' : ''}
@@ -115,22 +117,13 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
           <time>${pubDate(w)}</time>
         </span></a>`).join('')}</div>
       ${own.length > latest.length || cats.length > 1 ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
-    ${collabs.length ? sec('Collaborazioni', `<div class="ps-row">${collabs.map(w => {
-      const with_ = w.a === id ? w.co : w.a;
-      return `<a href="#opera/${w.id}" class="pcard collab">
-        <span class="pc-with">${img(avatar(with_), '')}<span>${ARTISTS[with_].handle}</span></span>
-        <span class="pc-media ph-img">${img(thumbOf(w), w.t)}
-          ${w.rating ? `<span class="pc-rate"><i class="nstar"></i><b>${rateNum(w.rating)}</b></span>` : ''}
-          <span class="pc-stats"><span><i class="bi bi-views"></i>${short(w.views || 0)}</span><span><i class="${heartIco(w)}"></i>${short(likeCount(w))}</span></span>
-        </span>
-        <span class="pc-title">${w.t}</span></a>`;
-    }).join('')}</div>`) : ''}
+    ${collabs.length ? sec('Collaborazioni', wrow(collabs, { withOf: id })) : ''}
     ${sec('Biografia', `<div class="bc">
       <div class="bc-top ${banner ? 'has' : ''}" ${banner ? `style="--bn:url('${banner}')"` : ''}>
       ${sig}
       <div class="bc-line">
         ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
-        ${other ? `<button class="${followed.has(id) ? 'btn-ghost' : 'btn-accent'} bc-btn" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
+        ${other ? `<button class="${followed.has(id) ? 'btn-accent' : 'btn-follow'} bc-btn" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
           : '<button class="btn-ghost bc-btn" data-act="edit-profile">Modifica</button>'}
       </div>
       </div>
@@ -248,7 +241,7 @@ function renderProfile(aid) {
         <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
         <div class="prof-cta">${other
           ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
-            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-ghost' : 'btn-accent')
+            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-accent' : 'btn-follow')
               + (type === 'utente' ? '' : bar('subscribe', subbed.has(aid) ? 'Abbonato' : 'Abbonamento', `data-a="${aid}" aria-pressed="${subbed.has(aid)}" aria-haspopup="dialog"`, 'btn-ghost ph-sub'))
               + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
           : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>
@@ -256,7 +249,7 @@ function renderProfile(aid) {
       ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}${novaBadge(aid)}</span>` : `<span class="prof-ring">${crop('profilo')}</span>`}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
-    <div class="ph-tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
+    <div class="ph-tabs" role="tablist">${cats.length > 1 ? `<button role="tab" class="ph-alltab" aria-selected="${profTab === 'Opere'}" data-act="ptab" data-v="Opere" data-a="${aid || ''}" aria-label="Tutte le categorie" title="Tutte le categorie"><i class="bi bi-close"></i></button>` : ''}${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
     ${profTab !== 'Recensioni' ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
       : profTab !== 'Recensioni' ? `<div class="ph-sort-wrap" data-a="${aid || ''}"><div class="ph-sort-panel">${profPanelHtml(profSort)}</div></div>`

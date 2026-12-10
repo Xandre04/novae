@@ -480,6 +480,17 @@ document.addEventListener('click', e => {
     case 'cat-sub': catPick.sub = catPick.sub === el.dataset.v ? '' : el.dataset.v; catPick.styles.clear(); refresh(); break;
     case 'cat-style': { const v = el.dataset.v; catPick.styles.has(v) ? catPick.styles.delete(v) : catPick.styles.add(v); refresh(); break; }
     case 'cat-clear': if (el.dataset.v === 'sub') { catPick.sub = ''; catPick.styles.clear(); } else catPick.styles.clear(); refresh(); break;
+    case 'story': e.preventDefault(); openStory(el.dataset.a); break;
+    case 'scope': {
+      const v = el.dataset.v;
+      if (v === 'luogo' && feedScope === 'luogo') { openPlaces(); break; } // the place again: choose another
+      feedScope = prefs.feedScope = v; savePrefs(); syncScope(); refresh();
+      feedScroller()?.scrollTo({ top: 0 }); $('#reels')?.scrollTo({ top: 0 });
+      break;
+    }
+    case 'place': feedPlace = prefs.place = el.dataset.v; feedScope = prefs.feedScope = 'luogo'; savePrefs(); syncScope(); closeSheet(); refresh(); break;
+    case 'speed': openSheet(`<h3>Velocità di riproduzione</h3><div class="action-list">${[.5, 1, 1.5, 2].map(v => `<button data-act="speed-set" data-v="${v}" aria-pressed="${(prefs.speed || 1) === v}">${String(v).replace('.', ',')}×${(prefs.speed || 1) === v ? ' <i class="ph-light ph-check"></i>' : ''}</button>`).join('')}</div>`); break;
+    case 'speed-set': prefs.speed = +el.dataset.v; savePrefs(); $$('video').forEach(v => { v.playbackRate = prefs.speed; }); document.documentElement.style.setProperty('--speed', prefs.speed); closeSheet(); toast(`Velocità ${String(prefs.speed).replace('.', ',')}×`); break;
     case 'mode': {
       const to = el.dataset.v;
       if (to === cur.name) {
@@ -587,13 +598,14 @@ document.addEventListener('click', e => {
     case 'more':
       // three dots: Salva, Segnala, Non mi interessa (your own works: Salva, Elimina)
       openSheet(`<h3>${w.t}</h3><div class="action-list">
-        <button data-act="save" data-id="${w.id}"><i class="bi bi-save${saved.has(w.id) ? '-fill' : ''}"></i>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}</button>
+        <button data-act="save" data-id="${w.id}"><i class="bi bi-save${saved.has(w.id) ? '-fill' : ''}"></i><span>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}<small>@${(ARTISTS[w.a] || ARTISTS.me).handle}</small></span></button>
         ${w.a === 'me'
           ? `<button data-act="pick" data-id="${w.id}"><i class="${MY_PICKS.includes(w.id) ? 'ph-fill' : 'ph-light'} ph-push-pin"></i>${MY_PICKS.includes(w.id) ? 'Togli dai selezionati' : 'Metti tra i selezionati'}</button>
              <button data-act="edit-work" data-id="${w.id}"><i class="ph-light ph-pencil-simple"></i>Modifica opera</button>
              <button class="danger" data-act="delete" data-id="${w.id}"><i class="ph-light ph-trash"></i>Elimina opera</button>`
           : `<button data-act="report" data-id="${w.id}"><i class="bi bi-report"></i>Segnala</button>
              <button data-act="not-interested" data-id="${w.id}"><i class="bi bi-hide"></i>Non mi interessa</button>`}
+        ${w.type === 'video' ? `<button data-act="speed" data-id="${w.id}"><i class="ph-light ph-gauge"></i><span>Velocità di riproduzione<small>${String(prefs.speed || 1).replace('.', ',')}×</small></span></button>` : ''}
       </div>`);
       break;
     case 'pick': {
@@ -822,6 +834,25 @@ window.addEventListener('popstate', e => {
   addEventListener('load', later);
   later();
 })();
+
+// Per te / Seguiti / place and Feed / Swipe slide away while you scroll down, and come back as soon as you scroll up
+(() => {
+  const last = new WeakMap();
+  document.addEventListener('scroll', e => {
+    const el = e.target;
+    if (!(el.id === 'feedScroll' || el.id === 'reels')) return;
+    const y = el.scrollTop, prev = last.get(el) ?? y;
+    if (Math.abs(y - prev) < 6) return;
+    last.set(el, y);
+    document.body.classList.toggle('bars-hidden', y > prev && y > 60);
+  }, true);
+  addEventListener('hashchange', () => document.body.classList.remove('bars-hidden'));
+})();
+// where to see works from: the places with artists on NOVAE
+function openPlaces() {
+  const places = [...new Set(AIDS.map(a => ARTISTS[a].country).filter(Boolean))].sort((x, y) => T(x).localeCompare(T(y), LOCALE));
+  openSheet(`<h3>Luogo</h3><div class="action-list">${places.map(p => `<button data-act="place" data-v="${p}" aria-pressed="${p === feedPlace}"><i class="ph-light ph-map-pin"></i>${p}${p === feedPlace ? ' <i class="ph-light ph-check"></i>' : ''}</button>`).join('')}</div>`);
+}
 
 drawSky();
 renderArc();

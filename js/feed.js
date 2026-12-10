@@ -24,8 +24,10 @@ const xActions = (w, big = false) => {
     <button class="act like ${on ? 'on' : ''}" data-act="like" data-id="${w.id}" aria-pressed="${on}" aria-label="Mi piace"><i class="bi bi-like${on ? '-fill' : ''}"></i><small data-count="${w.id}" data-short="1">${short(likeCount(w))}</small></button>
     <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="bi bi-comment"></i><small>${short(replyCount(w))}</small></button>
     <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="bi bi-repost"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
+    <span class="x-grow"></span>
+    ${saveBtn(w)}
     ${shareBtn(w)}
-    <button class="act" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>
+    ${big ? `<button class="act" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>` : ''}
   </div>`;
 };
 // A "prima e dopo" (drag the bar to compare sketch and finished work) or a process (the stages play one after the other,
@@ -81,34 +83,59 @@ const catIcon = d => CAT_COLORS[d] ? `<img class="cat-ico" src="assets/categorie
 const catTag = w => CAT_ICONS[w.disc] ? `<a class="cat-tag" href="#galleria/${slugOf(w.disc)}"${CAT_COLORS[w.disc] ? ` style="--c:${CAT_COLORS[w.disc]}"` : ''}>${CAT_COLORS[w.disc] ? `<img src="assets/categorie/${slugOf(w.disc)}.svg" alt="" aria-hidden="true">` : `<i class="ph-light ph-${CAT_ICONS[w.disc]}"></i>`}${w.disc}</a>` : '';
 // the stars in a pill with the vote in numbers ("3,9"), in every feed; a work with no vote yet says "Nuova"
 const ratePill = w => `<span class="rate-pill">${w.rating ? `${rating(w.rating, 11)}<b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b>` : '<b>Nuova</b>'}</span>`;
-// in Scorri the category is just its icon (the name is in its label for screen readers)
-const catIconLink = w => CAT_ICONS[w.disc] ? `<a class="reel-cat" href="#galleria/${slugOf(w.disc)}" aria-label="${w.disc}" title="${w.disc}">${CAT_COLORS[w.disc] ? `<img src="assets/categorie/${slugOf(w.disc)}.svg" alt="">` : `<i class="ph-light ph-${CAT_ICONS[w.disc]}"></i>`}</a>` : '';
+const handles = w => [w.a, w.co].filter(Boolean).map(aid => `<a class="x-handle" href="${profileHref(aid)}">@${(ARTISTS[aid] || ARTISTS.me).handle}</a>`).join(' <span class="x-and">&amp;</span> ');
+// Segui on a post: in the colour of the work's category; full once you follow
+const followBtn = (w, cls) => w.a === 'me' ? '' : `<button class="${cls} ${followed.has(w.a) ? 'on' : ''}" data-act="follow" data-a="${w.a}" aria-pressed="${followed.has(w.a)}" style="--c:${CAT_COLORS[w.disc] || 'var(--accent-hi)'}">${followed.has(w.a) ? 'Segui già' : 'Segui'}</button>`;
 function postX(w) {
   return `<article class="xpost" data-thread="${w.id}">
-    <div class="x-ava">${avatarRing(w.a)}${w.co ? avatarRing(w.co, 'co') : ''}</div>
+    <div class="x-ava">${storyRing(w.a)}${w.co ? avatarRing(w.co, 'co') : ''}</div>
     <div class="x-body">
       <div class="x-head">
-        <p class="x-meta">${byline(w)} <span class="x-time">· ${agoText(w)}</span></p>
-        ${ratePill(w)}
+        <div class="x-who"><p class="x-meta">${handles(w)} <span class="x-time">${dayMonth(w)}</span></p><p class="x-title">${w.t}</p></div>
+        <button class="x-more" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>
+        ${followBtn(w, 'x-follow')}
       </div>
-      <p class="x-title">${w.t}</p>
       <p class="x-tags">${catTag(w)}${audTag(w)}</p>
       <p class="x-desc">${w.desc}</p>
       ${mediaFrame(w)}
+      <div class="x-rate">${ratePill(w)}</div>
       ${xActions(w)}
     </div>
   </article>`;
 }
 // Sfoglia (list) / Scorri (full-screen) switch: floating pills in index.html, synced here
 function syncModeTabs(mode) {
-  $$('#modeTabs button').forEach(b => {
+  $$('#modeTabs [data-act="mode"]').forEach(b => {
     const on = b.dataset.v === mode;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-const feedList = () => [...MINE, ...FEED].filter(w => !hidden.has(w.id) && !muted.has(w.a) && canSee(w));
+// Per te: everything; Seguiti: the people you follow; a place: its artists. The place starts as where you are (from the clock's time zone)
+const TZ_PLACE = { 'Europe/Rome': 'Italia', 'Asia/Bangkok': 'Thailandia', 'Asia/Tokyo': 'Giappone', 'Asia/Kolkata': 'India', 'Asia/Calcutta': 'India', 'Africa/Lagos': 'Nigeria', 'Europe/Paris': 'Francia', 'America/Sao_Paulo': 'Brasile', 'America/Mexico_City': 'Messico' };
+const placeGuess = () => { try { return TZ_PLACE[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'Italia'; } catch { return 'Italia'; } };
+let feedScope = prefs.feedScope || 'perte';
+let feedPlace = prefs.place || placeGuess();
+const inScope = w => feedScope === 'seguiti' ? followed.has(w.a) || followed.has(w.co)
+  : feedScope === 'luogo' ? [w.a, w.co].some(x => ARTISTS[x]?.country === feedPlace) : true;
+const feedList = () => [...MINE, ...FEED].filter(w => !hidden.has(w.id) && !muted.has(w.a) && canSee(w) && inScope(w));
+function syncScope() {
+  $$('#modeTabs [data-act="scope"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === feedScope)));
+  const p = $('#scopePlace'); if (p) p.textContent = T(feedPlace);
+}
+// the date of a post, as "11-07"
+const dayMonth = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' }).replace(/\D/g, '-');
+// the stories at the top of the feed: whoever has one, the ones not watched yet first
+function storiesRow() {
+  const ids = AIDS.filter(hasStory).sort((x, y) => seenStories.has(x) - seenStories.has(y));
+  return ids.length ? `<div class="stories" role="list" aria-label="Storie">${ids.map(aid => `<button class="story-item" role="listitem" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">
+      <span class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''}">${img(avatar(aid), '')}</span><span class="story-name">@${ARTISTS[aid].handle}</span></button>`).join('')}</div>` : '';
+}
+// a picture with its story ring (red in the feed; in Swipe the work's category colour): tap it to watch the story
+const storyRing = (aid, cls = '') => hasStory(aid)
+  ? `<button class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''} ${cls}" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">${img(avatar(aid), '')}${novaBadge(aid)}</button>`
+  : avatarRing(aid, cls);
 const feedScroller = () => $('#feedScroll');
 const feedScrollY = () => feedScroller()?.scrollTop || 0;
 // the work currently in view in Sfoglia, so swiping into Scorri picks up from there
@@ -143,19 +170,22 @@ function renderFeed(peek = false) {
   const root = $('#feed');
   root.className = 'xfeed';
   if (!peek) syncModeTabs('scopri');
+  if (!peek) syncScope();
   if (!list.length) {
-    root.innerHTML = `<div class="empty">${starSvg()}<strong>Hai nascosto tutto</strong><p>Le opere che segni "Non mi interessa" spariscono da qui.</p><button class="btn-ghost" data-act="unhide-all">Mostrale di nuovo</button></div>`;
+    root.innerHTML = storiesRow() + (feedScope === 'seguiti' ? `<div class="empty">${starSvg()}<strong>Ancora niente</strong><p>Quando segui qualcuno, le sue opere arrivano qui.</p></div>`
+      : feedScope === 'luogo' ? `<div class="empty">${starSvg()}<strong>Nessuna opera da ${T(feedPlace)}</strong><p>Tocca il nome del luogo, in alto, per sceglierne un altro.</p></div>`
+      : `<div class="empty">${starSvg()}<strong>Hai nascosto tutto</strong><p>Le opere che segni "Non mi interessa" spariscono da qui.</p><button class="btn-ghost" data-act="unhide-all">Mostrale di nuovo</button></div>`);
     return null;
   }
   if (!peek) {
-    root.innerHTML = list.map(postX).join('');
+    root.innerHTML = storiesRow() + list.map(postX).join('');
     return null;
   }
   // during a live swipe back from Scorri, render only the 3-4 visible posts (~10x faster on mobile)
   const idx = feedAnchor ? Math.max(0, list.findIndex(w => w.id === feedAnchor.id)) : 0;
   const from = feedAnchor ? Math.max(0, Math.min(idx > 0 ? idx - 1 : 0, Math.max(0, list.length - 4))) : 0;
   const to = Math.min(list.length, from + 4);
-  root.innerHTML = list.slice(from, to).map(postX).join('');
+  root.innerHTML = (from ? '' : storiesRow()) + list.slice(from, to).map(postX).join('');
   return { list, from, to, anchor: feedAnchor };
 }
 function hydrateFeed(slice) {
@@ -163,7 +193,7 @@ function hydrateFeed(slice) {
   const { list, from, to, anchor } = slice;
   const root = $('#feed'), fs = feedScroller();
   const anchorEl = anchor ? $(`.xpost[data-thread="${anchor.id}"]`, root) : null;
-  if (from > 0) root.insertAdjacentHTML('afterbegin', list.slice(0, from).map(postX).join(''));
+  if (from > 0) root.insertAdjacentHTML('afterbegin', storiesRow() + list.slice(0, from).map(postX).join(''));
   if (to < list.length) root.insertAdjacentHTML('beforeend', list.slice(to).map(postX).join(''));
   if (anchorEl && fs) fs.scrollTop = Math.max(0, anchorEl.offsetTop - anchor.top);
 }
@@ -331,12 +361,13 @@ function reelInnerHtml(w) {
       <button class="act" data-act="more" data-id="${w.id}" aria-label="Altro"><i class="ph-light ph-dots-three"></i></button>
     </div>
     <div class="reel-meta">
-      <div class="reel-who">${avatarRing(w.a, 'sm')}
-        <p class="reel-by">${[w.a, w.co].filter(Boolean).map(aid => `<a href="${profileHref(aid)}">@${(ARTISTS[aid] || ARTISTS.me).handle}</a>`).join(' <span class="x-and">&amp;</span> ')} <span class="reel-time">· ${agoText(w)}</span></p>
-        ${w.a === 'me' ? '' : `<button class="reel-follow ${follows ? 'on' : ''}" data-act="follow" data-a="${w.a}" aria-pressed="${follows}">${follows ? 'Segui già' : 'Segui'}</button>`}
+      <div class="reel-who" style="--c:${CAT_COLORS[w.disc] || 'var(--accent-hi)'}">${storyRing(w.a, 'sm')}
+        <p class="reel-by">${[w.a, w.co].filter(Boolean).map(aid => `<a href="${profileHref(aid)}">@${(ARTISTS[aid] || ARTISTS.me).handle}</a>`).join(' <span class="x-and">&amp;</span> ')} <span class="reel-time">${dayMonth(w)}</span></p>
+        ${followBtn(w, 'reel-follow')}
       </div>
-      <div class="reel-title">${catIconLink(w)}<h2>${w.t}</h2></div>
+      <div class="reel-title"><h2>${w.t}</h2></div>
       <p class="reel-tags">${ratePill(w)}</p>
+      <p class="reel-cats">${catTag(w)}</p>
       <p class="reel-desc" data-act="expand">${w.desc}</p>
     </div>`;
 }
@@ -415,7 +446,7 @@ function activateVista() {
   nodes.forEach(r => reelObserver.observe(r));
 }
 function renderVista(id, peek = false) {
-  const all = [...MINE, ...FEED].filter(w => (!hidden.has(w.id) && !muted.has(w.a) && canSee(w)) || w.id === id);
+  const all = feedList();
   const start = byId[id] || all[0];
   const root = $('#vista');
   releaseImgs(root);
@@ -455,4 +486,36 @@ function renderVista(id, peek = false) {
 function stepVista(dir) {
   const reels = $('#reels');
   if (reels) reels.scrollBy({ top: dir * reels.clientHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
+/* ---------------- Stories: the latest works of an artist, one after the other, full screen ---------------- */
+function openStory(aid) {
+  const works = WORKS.filter(w => authorOf(w, aid) && canSee(w)).sort(byRecent).slice(0, 4);
+  if (!works.length) { location.hash = profileHref(aid); return; }
+  seenStories.add(aid); saveStories();
+  const box = document.createElement('div');
+  box.className = 'story-view'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Storia di')} @${ARTISTS[aid].handle}`); box.tabIndex = -1;
+  box.innerHTML = `<div class="sv-bars">${works.map(() => '<span><i></i></span>').join('')}</div>
+    <header class="sv-head"><a href="${profileHref(aid)}" class="sv-who" data-close>${img(avatar(aid), '')}<strong>@${ARTISTS[aid].handle}</strong></a><button class="icon-btn" data-close aria-label="Chiudi"><i class="bi bi-close"></i></button></header>
+    <div class="sv-pic"></div><p class="sv-cap"></p>`;
+  document.body.append(box); box.focus();
+  let i = -1, t = 0;
+  const DUR = 4500;
+  const show = n => {
+    if (n >= works.length) return close();
+    i = Math.max(0, n); const w = works[i];
+    $('.sv-pic', box).innerHTML = img(w.img, w.t);
+    $('.sv-cap', box).innerHTML = `<a href="#opera/${w.id}" data-close>${w.t}</a>`;
+    $$('.sv-bars span', box).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; });
+    clearTimeout(t); t = setTimeout(() => show(i + 1), reduceMotion ? DUR * 1.5 : DUR);
+  };
+  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista') refresh(); };
+  const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); };
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { if (!e.target.closest('a')) e.preventDefault(); close(); return; }
+    show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); // tap the left third: back; anywhere else: next
+  });
+  addEventListener('keydown', key);
+  holdBack(close);
+  show(0);
 }

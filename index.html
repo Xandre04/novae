@@ -182,8 +182,15 @@
 
   <!-- Scopri mode switch (floating pills above both Sfoglia and Scorri) -->
   <nav class="mode-tabs" id="modeTabs" aria-label="Modo di vista">
-    <button type="button" data-act="mode" data-v="scopri" class="on" aria-pressed="true" aria-current="page">Sfoglia</button>
-    <button type="button" data-act="mode" data-v="vista" aria-pressed="false">Scorri</button>
+    <div class="feed-scope" role="tablist" aria-label="Cosa vedere">
+      <button type="button" role="tab" data-act="scope" data-v="perte" aria-selected="true">Per te</button>
+      <button type="button" role="tab" data-act="scope" data-v="seguiti" aria-selected="false">Seguiti</button>
+      <button type="button" role="tab" data-act="scope" data-v="luogo" aria-selected="false" aria-haspopup="dialog"><span id="scopePlace">Italia</span><i class="ph-light ph-caret-down" aria-hidden="true"></i></button>
+    </div>
+    <div class="feed-mode">
+      <button type="button" data-act="mode" data-v="scopri" class="on" aria-pressed="true" aria-current="page">Feed</button>
+      <button type="button" data-act="mode" data-v="vista" aria-pressed="false">Swipe</button>
+    </div>
   </nav>
 
   <!-- Dock -->

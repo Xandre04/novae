@@ -383,8 +383,6 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 .reel-rail .act { text-shadow: 0 1px 4px rgba(0, 0, 0, .65); }
 .reel-rail .act small { font-weight: 600; color: var(--ink); }
 
-.reel-follow { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 17px; line-height: 1; display: grid; place-items: center; }
-.reel-follow:hover { background: var(--accent-hi); }
 .reel-meta { position: absolute; left: 14px; z-index: 2; text-shadow: 0 1px 4px rgba(0, 0, 0, .55); }
 .reel-by { font-weight: 600; font-size: var(--fs-lg); }
 .reel-meta h2 { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; }
@@ -1183,9 +1181,6 @@ img.broken { visibility: hidden; }
 .reel-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .reel-who .avatar-ring.sm { width: 38px; height: 38px; padding: 2px; border-color: var(--ink); flex: none; }
 .reel-who .reel-by { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-.reel-who .reel-follow { position: static; transform: none; width: auto; height: auto; padding: 5px 14px; border-radius: calc(var(--r-sm) - 1px); background: none; border: 1.5px solid rgba(255, 255, 255, .85); color: #fff; font-size: var(--fs-md); font-weight: 600; line-height: 1.2; flex: none; text-shadow: none; }
-.reel-who .reel-follow:hover { background: rgba(255, 255, 255, .12); }
-.reel-who .reel-follow.on { background: rgba(255, 255, 255, .2); } /* "Segui già": the same outline as "Segui", plus a light fill */
 .reel-meta h2 { font-size: var(--fs-xl); margin: 10px 0 var(--sp-1); }
 .reel-meta .reel-desc { -webkit-line-clamp: 1; margin-top: var(--sp-2); }
 
@@ -1767,3 +1762,77 @@ body.swipe-active .ph-img { animation: none; }
 .mq-in { display: inline-block; animation: mq var(--mq-t, 6s) ease-in-out infinite alternate; }
 @keyframes mq { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(calc(var(--mq) * -1)); } }
 .cat-head { padding-left: var(--sp-4); } /* no back arrow: the icon starts at the margin */
+/* Segui: a red outline and red word while you don't follow; full red ("Segui già") once you do */
+.btn-follow { border: 1.5px solid var(--accent-hi); border-radius: var(--r-pill); color: var(--accent-hi); background: none; padding: 10px 20px; font-weight: 600; white-space: nowrap; transition: background .2s, transform .15s var(--ease); }
+.btn-follow:hover { background: rgba(214, 28, 64, .1); }
+.btn-follow:active { transform: scale(.97); }
+.ph-main .prof-cta .btn-follow { padding: 7px 13px; font-size: var(--fs-md); }
+.bc-line .bc-btn.btn-follow { background: var(--bg); }
+/* the circled X before the category tabs: all the categories together */
+.ph-tabs .ph-alltab i.bi { width: 34px; height: 34px; border: 0; border-radius: 0; font-size: 34px; color: var(--ink); }
+/* collaborations: title in white, "con @nome" in grey, on the left */
+.wcard .wc-title, .wcard .wc-by { text-align: left; }
+
+/* ---------- Feed / Swipe header: Per te · Seguiti · place (words), then Feed / Swipe (pills); it slides away while you scroll down ---------- */
+:root { --mode-h: calc(var(--mode-top) + 80px); }
+.mode-tabs { flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-2); transition: transform .3s var(--ease-out), opacity .2s; }
+body.bars-hidden .mode-tabs { transform: translateY(-115%); opacity: 0; pointer-events: none; }
+.feed-scope { display: flex; justify-content: space-around; width: 100%; pointer-events: auto; }
+.mode-tabs .feed-scope button, .mode-tabs .feed-scope button:hover { border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; letter-spacing: 0; text-transform: none; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 4px 2px; font-size: var(--fs-lg); font-weight: 500; color: rgba(238, 237, 233, .7); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); position: relative; }
+.mode-tabs .feed-scope button[aria-selected="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.mode-tabs .feed-scope button i { font-size: 14px; }
+.feed-mode { display: flex; gap: var(--sp-5); pointer-events: auto; }
+.mode-tabs .feed-mode button, .mode-tabs .feed-mode button:hover, body.swipe-active .mode-tabs .feed-mode button:not(.on) {
+  min-width: 96px; padding: 4px 18px; border: 1.5px solid var(--ink); border-radius: var(--r-pill); background: rgba(15, 15, 15, .5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--ink); font-size: var(--fs-lg); font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.mode-tabs .feed-mode button.on, .mode-tabs .feed-mode button.on:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mode-tabs .feed-mode button.on::after { display: none; }
+
+/* ---------- Stories at the top of the feed ---------- */
+.stories { display: flex; gap: var(--sp-3); overflow-x: auto; scrollbar-width: none; padding: var(--sp-3) var(--sp-4) var(--sp-4); border-bottom: var(--stroke) solid var(--line); }
+.stories::-webkit-scrollbar { display: none; }
+.story-item { flex: none; display: grid; justify-items: center; gap: 6px; width: 78px; }
+.story-item .avatar-ring { width: 74px; height: 74px; padding: 4px; }
+.story-name { max-width: 78px; font-size: var(--fs-md); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avatar-ring.story { border: 3px solid var(--accent-hi); }
+.avatar-ring.story.seen { border: 2px solid var(--line); }
+button.avatar-ring { cursor: pointer; }
+.reel-who .avatar-ring.story { border-color: var(--c, var(--accent-hi)); }
+.reel-who .avatar-ring.story.seen { border-color: rgba(255, 255, 255, .45); }
+
+/* ---------- A post: @name + date and title, ••• and Segui on the right; vote under the picture; save and share on the right ---------- */
+.x-who { flex: 1; min-width: 0; }
+.x-who .x-title { margin-top: 1px; font-size: var(--fs-h4); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.x-handle { font-weight: 500; color: var(--ink); }
+.x-time { margin-left: 4px; color: var(--ink-3); }
+.x-more { flex: none; width: 34px; height: 30px; display: grid; place-items: center; font-size: 22px; color: var(--ink); }
+.x-follow, .reel-follow, .reel-follow:hover { flex: none; padding: 3px 12px; border: 1.5px solid var(--c); border-radius: var(--r-pill); background: none; color: var(--c); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; transition: background .15s, color .15s, transform .16s var(--ease-out); }
+.x-follow.on, .reel-follow.on { background: var(--c); color: #fff; }
+.x-follow:active, .reel-follow:active { transform: scale(.97); }
+.x-rate { margin-top: var(--sp-2); }
+.x-rate .rate-pill { background: rgba(255, 255, 255, .04); border-color: var(--line-hi); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.x-actions { justify-content: flex-start; gap: 2px; }
+.x-actions .x-grow { flex: 1; }
+.x-desc { -webkit-line-clamp: 2; }
+
+/* ---------- Swipe: Segui next to the name (not on the picture), title, vote, category, text ---------- */
+.reel-follow, .reel-follow:hover { position: static; transform: none; width: auto; height: auto; line-height: 1.3; }
+.reel-cats { margin: 6px 0 4px; }
+.reel-cats .cat-tag { min-height: 22px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- Story viewer ---------- */
+.story-view { position: fixed; inset: 0; z-index: 70; background: #000; display: grid; grid-template-rows: auto auto 1fr auto; padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-3) calc(env(safe-area-inset-bottom) + var(--sp-4)); animation: show-in .2s var(--ease-out); }
+.sv-bars { display: flex; gap: 4px; }
+.sv-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.sv-bars i { display: block; height: 100%; width: 0; background: #fff; }
+.sv-bars .done i { width: 100%; }
+.sv-bars .now i { animation: sv-fill 4.5s linear forwards; }
+@keyframes sv-fill { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .sv-bars .now i { animation: none; width: 100%; } }
+.sv-head { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-2); }
+.sv-who { display: flex; align-items: center; gap: var(--sp-2); }
+.sv-who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.sv-head .icon-btn { font-size: 28px; }
+.sv-pic { display: grid; place-items: center; min-height: 0; margin: var(--sp-3) 0; }
+.sv-pic img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-sm); }
+.sv-cap { text-align: center; font-size: var(--fs-lg); font-weight: 600; }

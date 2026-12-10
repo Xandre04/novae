@@ -242,6 +242,10 @@ const followed = new Set(readJSON('novae.followed', ['aiko', 'kitti', 'livia', '
 const saveFollowed = () => store.set('novae.followed', JSON.stringify([...followed]));
 const subbed = new Set(readJSON('novae.subbed', [])); // profiles you're subscribed to (their "fan")
 const subTier = readJSON('novae.subtier', {}); // the tier you picked, per profile
+// Stories: the people you follow (and a few others) have one; once watched, the ring goes grey
+const seenStories = new Set(readJSON('novae.stories', []));
+const saveStories = () => store.set('novae.stories', JSON.stringify([...seenStories]));
+const hasStory = aid => !!aid && aid !== 'me' && !!ARTISTS[aid] && (followed.has(aid) || [...aid].reduce((h, c) => h + c.charCodeAt(0), 0) % 3 === 0);
 const saveSubbed = () => { store.set('novae.subbed', JSON.stringify([...subbed])); store.set('novae.subtier', JSON.stringify(subTier)); };
 // UI preferences remembered between visits
 const prefs = Object.assign({ country: 0, lastHub: '' }, readJSON('novae.prefs', {}));
