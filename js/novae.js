@@ -52,6 +52,45 @@ const POIS = {
     { name: 'MACO', type: 'Arte contemporanea', city: 'Oaxaca', ll: [-96.7253, 17.0627] },
   ],
 };
+// Events of each country: art fairs, biennials, festivals (real ones; the months are indicative)
+const EVENTS = {
+  Italia: [
+    { name: 'Biennale Arte', when: 'aprile – novembre', city: 'Venezia', ll: [12.3575, 45.429] },
+    { name: 'Artissima', when: 'novembre', city: 'Torino', ll: [7.667, 45.0322] },
+    { name: 'Arte Fiera', when: 'febbraio', city: 'Bologna', ll: [11.3631, 44.5113] },
+  ],
+  Thailandia: [{ name: 'Bangkok Art Biennale', when: 'ottobre – febbraio', city: 'Bangkok', ll: [100.4916, 13.7516] }],
+  Giappone: [{ name: 'Art Week Tokyo', when: 'novembre', city: 'Tokyo', ll: [139.7454, 35.6586] }],
+  India: [{ name: 'India Art Fair', when: 'febbraio', city: 'Nuova Delhi', ll: [77.2731, 28.5534] }],
+  Nigeria: [{ name: 'Art X Lagos', when: 'novembre', city: 'Lagos', ll: [3.4136, 6.4269] }],
+  Francia: [
+    { name: 'Art Basel Paris', when: 'ottobre', city: 'Parigi', ll: [2.3125, 48.8661] },
+    { name: 'Rencontres d\'Arles', when: 'luglio – settembre', city: 'Arles', ll: [4.6278, 43.6768] },
+  ],
+  Brasile: [{ name: 'Bienal de São Paulo', when: 'settembre – dicembre', city: 'San Paolo', ll: [-46.6553, -23.5874] }],
+  Messico: [{ name: 'Zona Maco', when: 'febbraio', city: 'Città del Messico', ll: [-99.2186, 19.4417] }],
+};
+// what the map shows: the rising artists (red), the places of art (white), the events (gold); each can be switched off
+const glayers = Object.assign({ nova: true, poi: true, event: true }, readJSON('novae.glayers', {}));
+function syncLayers() {
+  $$('.globe-layers [data-act="glayer"]').forEach(b => b.setAttribute('aria-pressed', String(!!glayers[b.dataset.v])));
+  const g = $('#globe');
+  g?.classList.toggle('no-poi', !glayers.poi); g?.classList.toggle('no-event', !glayers.event);
+  if (globe.ready && globe.map.getLayer('artist-stars')) globe.map.setLayoutProperty('artist-stars', 'visibility', glayers.nova ? 'visible' : 'none');
+}
+function toggleLayer(v) {
+  glayers[v] = !glayers[v]; store.set('novae.glayers', JSON.stringify(glayers));
+  syncLayers();
+  // places and events show close up: switching one on from far away flies to the chosen country
+  if (glayers[v] && v !== 'nova' && globe.ready && globe.map.getZoom() < worldZoom() + .8) zoomIn();
+}
+function openEvent(ev) {
+  const c = COUNTRIES[globe.idx];
+  openSheet(`<h3>${ev.name}</h3><div class="poi-sheet">
+    <p class="poi-type ev"><i class="ph-light ph-calendar-blank"></i>${ev.when}<span><span>${ev.city}</span>, <span>${c.it}</span></span></p>
+    <p class="x-note">Le date sono indicative: controlla sul sito dell'evento.</p>
+  </div>`);
+}
 const POI_ICONS = { Museo: 'bank', 'Street art': 'spray-bottle', Galleria: 'frame-corners', Biennale: 'globe-hemisphere-west', 'Arte contemporanea': 'cube', 'Arte digitale': 'cpu', "Luogo d'arte": 'tree' };
 function openPoi(p) {
   const c = COUNTRIES[globe.idx], ids = artistsIn(c);
@@ -157,8 +196,8 @@ async function initGlobe() {
     const star = await starImage();
     if (star) map.addImage('star', star, { pixelRatio: 2 });
     const r = rng(9);
-    const pts = COUNTRIES.flatMap(k => artistsIn(k).map(() => [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4]))
-      .concat(Array.from({ length: 10 }, () => [r() * 360 - 180, r() * 120 - 50]));
+    // the rising artists (Novae), each near the middle of their country
+    const pts = COUNTRIES.flatMap(k => artistsIn(k).filter(id => NOVAE.has(id)).map(() => [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4]));
     map.addSource('artists', { type: 'geojson', data: { type: 'FeatureCollection', features: pts.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: {} })) } });
     // always upright and facing you (not laid on the curved globe, which squashed them at the edges), at every zoom
     if (star) map.addLayer({ id: 'artist-stars', type: 'symbol', source: 'artists',
@@ -185,6 +224,7 @@ async function initGlobe() {
     map.on('zoom', syncOut);
     globe.syncOut = syncOut;
     globe.ready = true;
+    syncLayers();
     syncOut();
     selectCountry(globe.idx);
     $('#globeMsg').textContent = '';
@@ -195,14 +235,16 @@ async function initGlobe() {
 // the chosen country's places of art: white stars with their names, they show once you zoom in
 function showPois() {
   globe.pois?.forEach(m => m.remove());
-  globe.pois = (POIS[COUNTRIES[globe.idx].it] || []).map((p, i) => {
+  const it = COUNTRIES[globe.idx].it;
+  const mk = (p, i, kind, open) => {
     const el = document.createElement('button');
-    el.className = 'poi'; el.style.setProperty('--d', `${300 + i * 120}ms`);
-    el.setAttribute('aria-label', `${p.name}, ${T(p.type)}`);
+    el.className = `poi ${kind}`; el.style.setProperty('--d', `${300 + i * 120}ms`);
+    el.setAttribute('aria-label', `${p.name}, ${kind === 'event' ? p.when : T(p.type)}`);
     el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><use href="#star4"/></svg><span>${p.name}</span>`;
-    el.addEventListener('click', e => { e.stopPropagation(); openPoi(p); });
+    el.addEventListener('click', e => { e.stopPropagation(); open(p); });
     return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-11, 0], opacityWhenCovered: '0' }).setLngLat(p.ll).addTo(globe.map); // behind the globe: not there at all
-  });
+  };
+  globe.pois = [...(POIS[it] || []).map((p, i) => mk(p, i, 'place', openPoi)), ...(EVENTS[it] || []).map((p, i) => mk(p, i + 3, 'event', openEvent))];
   globe.syncOut && ($('.globe-out')?.removeAttribute('data-zoomed'), globe.syncOut());
 }
 // the chosen country, with its places: the box to fit when zooming in (only the land near its centre: France without French Guiana)

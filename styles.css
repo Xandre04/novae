@@ -1836,3 +1836,15 @@ button.avatar-ring { cursor: pointer; }
 .sv-pic { display: grid; place-items: center; min-height: 0; margin: var(--sp-3) 0; }
 .sv-pic img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-sm); }
 .sv-cap { text-align: center; font-size: var(--fs-lg); font-weight: 600; }
+/* ---------- Novae: what the map shows. Off: an outline and a word in the colour; on: filled ---------- */
+.globe-layers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: var(--sp-6) var(--sp-4) var(--sp-1); }
+.gl { --gc: var(--accent-hi); padding: 6px 14px; border: 1.5px solid var(--gc); border-radius: var(--r-pill); color: var(--gc); background: none; font-size: var(--fs-md); font-weight: 600; transition: background .15s, color .15s, transform .16s var(--ease-out); }
+.gl-poi { --gc: var(--ink); }
+.gl-event { --gc: #e2b965; }
+.gl[aria-pressed="true"] { background: var(--gc); color: #141414; }
+.gl-nova[aria-pressed="true"] { color: #fff; }
+.gl:active { transform: scale(.97); }
+#globe .poi.event { color: #f2d48a; }
+#globe .poi.event svg { fill: #e2b965; filter: drop-shadow(0 0 5px rgba(226, 185, 101, .8)); }
+#globe.no-poi .poi.place, #globe.no-event .poi.event { display: none; }
+.poi-type.ev i { color: #e2b965; }

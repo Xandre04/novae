@@ -559,6 +559,7 @@ document.addEventListener('click', e => {
     case 'report-user': openReportUser(el.dataset.a); break;
     case 'card-save': saveCard(); break;
     case 'cmp': break;
+    case 'glayer': toggleLayer(el.dataset.v); break;
     case 'globe-out': zoomOut(); break;
     case 'globe-in': zoomIn(); break;
     case 'car-step': { // a mouse has no sideways swipe: the arrows move the carousel one slide
