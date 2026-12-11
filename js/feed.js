@@ -117,8 +117,10 @@ const TZ_PLACE = { 'Europe/Rome': 'Italia', 'Asia/Bangkok': 'Thailandia', 'Asia/
 const placeGuess = () => { try { return TZ_PLACE[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'Italia'; } catch { return 'Italia'; } };
 let feedScope = prefs.feedScope || 'perte';
 let feedPlace = prefs.place || placeGuess();
-const inScope = w => feedScope === 'seguiti' ? followed.has(w.a) || followed.has(w.co)
-  : feedScope === 'luogo' ? [w.a, w.co].some(x => ARTISTS[x]?.country === feedPlace) : true;
+const artistInScope = aid => !aid ? false
+  : feedScope === 'seguiti' ? followed.has(aid)
+  : feedScope === 'luogo' ? ARTISTS[aid]?.country === feedPlace : true;
+const inScope = w => artistInScope(w.a) || artistInScope(w.co);
 const feedList = () => [...MINE, ...FEED].filter(w => !hidden.has(w.id) && !muted.has(w.a) && canSee(w) && inScope(w));
 function syncScope() {
   $$('#modeTabs [data-act="scope"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === feedScope)));
@@ -126,9 +128,9 @@ function syncScope() {
 }
 // the date of a post, as "11-07"
 const dayMonth = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' }).replace(/\D/g, '-');
-// the stories at the top of the feed: whoever has one, the ones not watched yet first
+// the stories at the top of the feed: whoever has one in the active scope, the ones not watched yet first
 function storiesRow() {
-  const ids = AIDS.filter(hasStory).sort((x, y) => seenStories.has(x) - seenStories.has(y));
+  const ids = AIDS.filter(aid => hasStory(aid) && artistInScope(aid)).sort((x, y) => seenStories.has(x) - seenStories.has(y));
   return ids.length ? `<div class="stories" role="list" aria-label="Storie">${ids.map(aid => `<button class="story-item" role="listitem" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">
       <span class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''}">${img(avatar(aid), '')}</span><span class="story-name">@${ARTISTS[aid].handle}</span></button>`).join('')}</div>` : '';
 }
