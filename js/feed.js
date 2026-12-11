@@ -25,8 +25,8 @@ const xActions = (w, big = false) => {
     <button class="act" data-act="thread" data-id="${w.id}" aria-label="Commenti"><i class="bi bi-comment"></i><small>${short(replyCount(w))}</small></button>
     <button class="act repost ${rp ? 'on' : ''}" data-act="repost" data-id="${w.id}" aria-pressed="${rp}" aria-label="Ripubblica"><i class="bi bi-repost"></i><small data-rp="${w.id}" data-short="1">${short(repostCount(w))}</small></button>
     <span class="x-grow"></span>
-    ${saveBtn(w)}
     ${shareBtn(w)}
+    ${saveBtn(w)}
     ${big ? `<button class="act" data-act="more" data-id="${w.id}" aria-label="Altre azioni"><i class="ph-light ph-dots-three"></i></button>` : ''}
   </div>`;
 };

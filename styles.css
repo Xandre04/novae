@@ -1321,7 +1321,6 @@ img.broken { visibility: hidden; }
 
 /* Sfoglia: views left of the like (not a button) */
 .x-actions .act.views { cursor: default; }
-.x-actions .act.views i { font-size: .82em; }
 
 /* Profile, below the works: sections with a big title */
 .ph-all { display: block; margin: var(--sp-4) auto 0; padding: 9px 22px; font-size: var(--fs-base); font-weight: 600; }
