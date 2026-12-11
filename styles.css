@@ -1645,7 +1645,7 @@ body.swipe-active .ph-img { animation: none; }
 .bi-share { --bi: url(assets/svg/pulsanti/share.svg); }
 .bi-repost { --bi: url(assets/svg/pulsanti/repost.svg); }
 .bi-save { --bi: url(assets/svg/pulsanti/save.svg); }
-
+.bi-save-fill { --bi: url(assets/svg/pulsanti/save-fill.svg); }
 .bi-hide { --bi: url(assets/svg/pulsanti/hide.svg); }
 .bi-report { --bi: url(assets/svg/pulsanti/report.svg); }
 .bi-block { --bi: url(assets/svg/pulsanti/block.svg); }
