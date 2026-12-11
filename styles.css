@@ -1690,7 +1690,6 @@ body.swipe-active .ph-img { animation: none; }
 .ph-sort button + button { border-left: 2px solid var(--ink); }
 .ph-sort button[aria-checked="true"] { color: var(--cc, var(--accent-hi)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 #profile .ps-h { color: var(--cc, var(--ink)); }
-#profile .ph-body .avatar-ring.lg { border-color: var(--cc, var(--line)); border-width: 2px; }
 
 /* ---------- Biografia like the drawing ---------- */
 .bc .bc-sig { justify-self: start; padding: 4px 0 0 6px; }
@@ -1797,7 +1796,7 @@ body.bars-hidden .mode-tabs { transform: translateY(-115%); opacity: 0; pointer-
 .avatar-ring.story { border: 3px solid var(--accent-hi); }
 .avatar-ring.story.seen { border: 2px solid var(--line); }
 button.avatar-ring { cursor: pointer; }
-.reel-who .avatar-ring.story { border-color: var(--c, var(--accent-hi)); }
+.reel-who .avatar-ring.story { border-color: var(--accent-hi); }
 .reel-who .avatar-ring.story.seen { border-color: rgba(255, 255, 255, .45); }
 
 /* ---------- A post: @name + date and title, ••• and Segui on the right; vote under the picture; save and share on the right ---------- */
@@ -1806,8 +1805,8 @@ button.avatar-ring { cursor: pointer; }
 .x-handle { font-weight: 500; color: var(--ink); }
 .x-time { margin-left: 4px; color: var(--ink-3); }
 .x-more { flex: none; width: 34px; height: 30px; display: grid; place-items: center; font-size: 22px; color: var(--ink); }
-.x-follow, .reel-follow, .reel-follow:hover { flex: none; padding: 3px 12px; border: 1.5px solid var(--c); border-radius: var(--r-pill); background: none; color: var(--c); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; transition: background .15s, color .15s, transform .16s var(--ease-out); }
-.x-follow.on, .reel-follow.on { background: var(--c); color: #fff; }
+.x-follow, .reel-follow, .reel-follow:hover { flex: none; padding: 3px 12px; border: 1.5px solid var(--accent-hi); border-radius: var(--r-pill); background: none; color: var(--accent-hi); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; transition: background .15s, color .15s, transform .16s var(--ease-out); }
+.x-follow.on, .reel-follow.on, .reel-follow.on:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .x-follow:active, .reel-follow:active { transform: scale(.97); }
 .x-rate { margin-top: var(--sp-2); }
 .x-rate .rate-pill { background: rgba(255, 255, 255, .04); border-color: var(--line-hi); -webkit-backdrop-filter: none; backdrop-filter: none; }

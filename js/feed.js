@@ -84,8 +84,8 @@ const catTag = w => CAT_ICONS[w.disc] ? `<a class="cat-tag" href="#galleria/${sl
 // the stars in a pill with the vote in numbers ("3,9"), in every feed; a work with no vote yet says "Nuova"
 const ratePill = w => `<span class="rate-pill">${w.rating ? `${rating(w.rating, 11)}<b>${w.rating.toLocaleString(LOCALE, { minimumFractionDigits: 1 })}</b>` : '<b>Nuova</b>'}</span>`;
 const handles = w => [w.a, w.co].filter(Boolean).map(aid => `<a class="x-handle" href="${profileHref(aid)}">@${(ARTISTS[aid] || ARTISTS.me).handle}</a>`).join(' <span class="x-and">&amp;</span> ');
-// Segui on a post: in the colour of the work's category; full once you follow
-const followBtn = (w, cls) => w.a === 'me' ? '' : `<button class="${cls} ${followed.has(w.a) ? 'on' : ''}" data-act="follow" data-a="${w.a}" aria-pressed="${followed.has(w.a)}" style="--c:${CAT_COLORS[w.disc] || 'var(--accent-hi)'}">${followed.has(w.a) ? 'Segui già' : 'Segui'}</button>`;
+// Segui on a post: red outline while you don't follow; full red once you follow
+const followBtn = (w, cls) => w.a === 'me' ? '' : `<button class="${cls} ${followed.has(w.a) ? 'on' : ''}" data-act="follow" data-a="${w.a}" aria-pressed="${followed.has(w.a)}">${followed.has(w.a) ? 'Segui già' : 'Segui'}</button>`;
 function postX(w) {
   return `<article class="xpost" data-thread="${w.id}">
     <div class="x-ava">${storyRing(w.a)}${w.co ? avatarRing(w.co, 'co') : ''}</div>
@@ -132,7 +132,7 @@ function storiesRow() {
   return ids.length ? `<div class="stories" role="list" aria-label="Storie">${ids.map(aid => `<button class="story-item" role="listitem" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">
       <span class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''}">${img(avatar(aid), '')}</span><span class="story-name">@${ARTISTS[aid].handle}</span></button>`).join('')}</div>` : '';
 }
-// a picture with its story ring (red in the feed; in Swipe the work's category colour): tap it to watch the story
+// a picture with its story ring (red): tap it to watch the story
 const storyRing = (aid, cls = '') => hasStory(aid)
   ? `<button class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''} ${cls}" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">${img(avatar(aid), '')}${novaBadge(aid)}</button>`
   : avatarRing(aid, cls);
@@ -361,7 +361,7 @@ function reelInnerHtml(w) {
       <button class="act" data-act="more" data-id="${w.id}" aria-label="Altro"><i class="ph-light ph-dots-three"></i></button>
     </div>
     <div class="reel-meta">
-      <div class="reel-who" style="--c:${CAT_COLORS[w.disc] || 'var(--accent-hi)'}">${storyRing(w.a, 'sm')}
+      <div class="reel-who">${storyRing(w.a, 'sm')}
         <p class="reel-by">${[w.a, w.co].filter(Boolean).map(aid => `<a href="${profileHref(aid)}">@${(ARTISTS[aid] || ARTISTS.me).handle}</a>`).join(' <span class="x-and">&amp;</span> ')} <span class="reel-time">${dayMonth(w)}</span></p>
         ${followBtn(w, 'reel-follow')}
       </div>
@@ -509,7 +509,7 @@ function openStory(aid) {
     $$('.sv-bars span', box).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; });
     clearTimeout(t); t = setTimeout(() => show(i + 1), reduceMotion ? DUR * 1.5 : DUR);
   };
-  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista') refresh(); };
+  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista' || cur.name === 'artista') refresh(); };
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); };
   box.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { if (!e.target.closest('a')) e.preventDefault(); close(); return; }

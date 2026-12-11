@@ -94,16 +94,18 @@ function wcard(w, o = {}) {
 }
 const wrow = (ws, o = {}) => `<div class="wrow">${ws.map((w, i) => wcard(w, { ...o, rank: o.ranked ? i + 1 : 0 })).join('')}</div>`;
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
-function profExtras(id, { other, type, own, cats, stats, banner }) {
+function profExtras(id, { other, type, scoped, cats, activeCat, stats, banner }) {
   const a = ARTISTS[id];
   const sec = (title, body, cls = '') => `<section class="ps ${cls}"><h2 class="ps-h">${title}</h2>${body}</section>`;
-  const latest = own.slice().sort(byRecent).slice(0, 4);
-  const collabs = own.filter(w => w.co).sort(byRecent);
-  const market = own.filter(w => w.price > 0).sort((x, y) => y.rating - x.rating).slice(0, 6);
+  const latest = scoped.slice().sort(byRecent).slice(0, 4);
+  const collabs = scoped.filter(w => w.co).sort(byRecent);
+  const market = scoped.filter(w => w.price > 0).sort((x, y) => y.rating - x.rating).slice(0, 6);
   const meta = (ico, n) => `<span><i class="${ico}"></i>${n}</span>`;
-  // other artists, the ones sharing the most categories first
+  // other artists, the ones sharing the most categories first (or only artists in the active category)
+  const simCats = activeCat ? [activeCat] : cats;
   const similar = AIDS.filter(x => x !== 'me' && x !== id && typeOf(x) === 'artista' && !blocked.has(x))
-    .map(x => [x, WORKS.filter(w => authorOf(w, x) && cats.includes(discOf(w.disc))).length])
+    .map(x => [x, WORKS.filter(w => authorOf(w, x) && simCats.includes(discOf(w.disc))).length])
+    .filter(p => !activeCat || p[1] > 0)
     .sort((p, q) => q[1] - p[1]).slice(0, 6).map(p => p[0]);
   const sig = other ? `<span class="bc-sig">${a.name}</span>` : profile.signature ? `<img class="bc-sig-img" src="${profile.signature}" alt="Firma">` : `<span class="bc-sig">${a.name}</span>`;
   const bio = a.bio || '';
@@ -116,7 +118,7 @@ function profExtras(id, { other, type, own, cats, stats, banner }) {
           ${meta('bi bi-views', short(w.views || 0))}${meta(heartIco(w), short(likeCount(w)))}${meta('bi bi-comment', short(replyCount(w)))}
           <time>${pubDate(w)}</time>
         </span></a>`).join('')}</div>
-      ${own.length > latest.length || cats.length > 1 ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
+      ${scoped.length > latest.length ? '<button class="ph-more-all" data-act="pall-works">Tutte le opere</button>' : ''}`) : ''}
     ${collabs.length ? sec('Collaborazioni', wrow(collabs, { withOf: id })) : ''}
     ${sec('Biografia', `<div class="bc">
       <div class="bc-top ${banner ? 'has' : ''}" ${banner ? `style="--bn:url('${banner}')"` : ''}>
@@ -182,13 +184,15 @@ function renderProfile(aid) {
   ];
   if (profOf !== id) { profOf = id; profTab = tabs[0]; profAll = false; }
   if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = tabs[0]; // "Opere" (all of them) also comes from "Tutte le opere"
+  const activeCat = profTab.startsWith('cat:') ? profTab.slice(4) : null;
+  const matchCat = w => !activeCat || discOf(w.disc) === activeCat;
+  const scoped = activeCat ? own.filter(matchCat) : own;
   const savedList = WORKS.filter(w => saved.has(w.id));
   // the works the artist puts in evidence: yours are the ones you picked, others' a sample (their best voted)
-  const picks = type === 'critico' ? [] : other ? own.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 4)
-    : MY_PICKS.map(i => byId[i]).filter(Boolean).slice(0, 4);
+  const picks = type === 'critico' ? [] : other ? scoped.filter(w => w.rating).sort((x, y) => y.rating - x.rating).slice(0, 4)
+    : MY_PICKS.map(i => byId[i]).filter(w => w && matchCat(w)).slice(0, 4);
   const reviews = type === 'critico' ? reviewsOf(id) : [];
-  const base = profTab.startsWith('cat:') ? own.filter(w => discOf(w.disc) === profTab.slice(4))
-    : profTab === 'Salvate' ? savedList : profTab === 'Opere' ? own : [];
+  const base = profTab === 'Salvate' ? savedList : profTab === 'Recensioni' ? [] : scoped;
   const first = a.name.split(' ')[0];
   const empty = {
     Opere: locked ? ['Solo per i follower', `${first} condivide le sue opere solo con i suoi follower.`]
@@ -246,7 +250,7 @@ function renderProfile(aid) {
               + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
           : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>
       </div>
-      ${other ? `<span class="avatar-ring lg">${img(avatar(aid), '')}${novaBadge(aid)}</span>` : `<span class="prof-ring">${crop('profilo')}</span>`}
+      ${other ? (hasStory(aid) && !isBlocked && own.length ? storyRing(aid, 'lg') : `<span class="avatar-ring lg">${img(avatar(aid), '')}${novaBadge(aid)}</span>`) : `<span class="prof-ring">${crop('profilo')}</span>`}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
     <div class="ph-tabs" role="tablist">${cats.length > 1 ? `<button role="tab" class="ph-alltab" aria-selected="${profTab === 'Opere'}" data-act="ptab" data-v="Opere" data-a="${aid || ''}" aria-label="Tutte le categorie" title="Tutte le categorie"><i class="bi bi-close"></i></button>` : ''}${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
@@ -255,10 +259,10 @@ function renderProfile(aid) {
       : profTab !== 'Recensioni' ? `<div class="ph-sort-wrap" data-a="${aid || ''}"><div class="ph-sort-panel">${profPanelHtml(profSort)}</div></div>`
       : `<div class="empty">${starSvg()}<strong>${empty[0]}</strong><p>${empty[1]}</p>${emptyBtn}</div>`}
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2>${wrow(picks)}</section>`
-      : !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
-    ${profExtras(id, { other, type, own, cats, stats, banner })}`}`;
-  const cc = profTab.startsWith('cat:') ? CAT_COLORS[profTab.slice(4)] : '';
-  cc ? $('#profile').style.setProperty('--cc', cc) : $('#profile').style.removeProperty('--cc'); // words, titles and ring in its colour
+      : !activeCat && !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
+    ${profExtras(id, { other, type, scoped, cats, activeCat, stats, banner })}`}`;
+  const cc = activeCat ? CAT_COLORS[activeCat] : '';
+  cc ? $('#profile').style.setProperty('--cc', cc) : $('#profile').style.removeProperty('--cc'); // words and titles in its colour
   queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
 
