@@ -1848,3 +1848,13 @@ button.avatar-ring { cursor: pointer; }
 #globe .poi.event svg { fill: #e2b965; filter: drop-shadow(0 0 5px rgba(226, 185, 101, .8)); }
 #globe.no-poi .poi.place, #globe.no-event .poi.event { display: none; }
 .poi-type.ev i { color: #e2b965; }
+/* Segui, everywhere: red outline and red word on the grey of the vote pill; Segui già: the same, tinted red,
+   like a category's pill but red */
+.btn-follow, .x-follow, .reel-follow, .reel-follow:hover, .bc-line .bc-btn.btn-follow {
+  border: 1.5px solid var(--accent-hi); color: var(--accent-hi); background: rgba(255, 255, 255, .06); }
+.btn-follow:hover, .x-follow:hover { background: rgba(255, 255, 255, .1); }
+.btn-follow.on, .x-follow.on, .reel-follow.on, .reel-follow.on:hover, .bc-line .bc-btn.btn-follow.on {
+  border-color: color-mix(in srgb, var(--accent-hi) 75%, transparent); color: color-mix(in srgb, var(--accent-hi) 55%, #fff);
+  background: color-mix(in srgb, var(--accent-hi) 22%, var(--bg)); }
+.reel-follow { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.reel-follow:not(.on) { background: rgba(0, 0, 0, .38); }

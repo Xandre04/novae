@@ -125,7 +125,7 @@ function profExtras(id, { other, type, scoped, cats, activeCat, stats, banner })
       ${sig}
       <div class="bc-line">
         ${other ? `<span class="avatar-ring">${img(avatar(id), '')}${novaBadge(id)}</span>` : `<span class="bc-ring">${crop('profilo')}</span>`}
-        ${other ? `<button class="${followed.has(id) ? 'btn-accent' : 'btn-follow'} bc-btn" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
+        ${other ? `<button class="btn-follow ${followed.has(id) ? 'on' : ''} bc-btn" data-act="follow" data-a="${id}" aria-pressed="${followed.has(id)}">${followed.has(id) ? 'Segui già' : 'Segui'}</button>`
           : '<button class="btn-ghost bc-btn" data-act="edit-profile">Modifica</button>'}
       </div>
       </div>
@@ -245,7 +245,7 @@ function renderProfile(aid) {
         <p class="ph-stats">${stats.map(([n, l]) => `<span><strong>${short(n)}</strong> <span>${label(n, l)}</span></span>`).join('')}</p>
         <div class="prof-cta">${other
           ? isBlocked ? bar('unblock', 'Sblocca', `data-a="${aid}"`)
-            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-accent' : 'btn-follow')
+            : bar('follow', followed.has(aid) ? 'Segui già' : 'Segui', `data-a="${aid}" aria-pressed="${followed.has(aid)}"`, followed.has(aid) ? 'btn-follow on' : 'btn-follow')
               + (type === 'utente' ? '' : bar('subscribe', subbed.has(aid) ? 'Abbonato' : 'Abbonamento', `data-a="${aid}" aria-pressed="${subbed.has(aid)}" aria-haspopup="dialog"`, 'btn-ghost ph-sub'))
               + bar('prof-more', '<i class="ph-light ph-dots-three"></i>', `data-a="${aid}" aria-label="Altre azioni"`, 'btn-ghost ph-more')
           : (type === 'critico' ? '<a class="btn-accent" href="#scopri">Recensisci</a>' : bar('publish', 'Pubblica', '', 'btn-accent')) + bar('edit-profile', 'Modifica')}</div>

@@ -199,6 +199,8 @@ Abbonamento usa un vetro appena più chiaro (`.16`), perché pesa più di un pul
 ### Scelte a parole (ordinamenti, Sfoglia / Scorri)
 Popolari | Più votati | Più graditi: **parole, non pulsanti**, separate da una barra. La scelta attiva è sottolineata, nel colore della categoria aperta (rossa se non ce n'è una). Sfoglia / Scorri: parole maiuscole, quella attiva bianca e sottolineata.
 
+**Segui**: pill con contorno e scritta rossi sul grigio della pill delle stelle; **Segui già**: stesso contorno e scritta, con lo sfondo rosso tenue (come la pill di una categoria, ma rossa). Uguale in profilo, Feed, Swipe e Biografia. Gli altri pulsanti seguiranno lo stesso stile.
+
 **Tutti i pulsanti sono pill.** Solo le scelte tra viste o ordinamenti sono parole.
 
 ### Chip di categoria (Galleria)
