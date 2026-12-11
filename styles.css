@@ -1581,7 +1581,7 @@ img.broken { visibility: hidden; }
 /* Scopri: single-layer GPU swipe between Sfoglia (feed) and Scorri (reels) */
 body.swiping { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 #feed.xfeed, #reels { touch-action: pan-y; }
-.car { touch-action: pan-x pan-y; }
+.car, .stories { touch-action: pan-x pan-y; }
 .vista.swipe-moving {
   will-change: transform;
   contain: layout style paint;
@@ -1775,7 +1775,8 @@ body.swipe-active .ph-img { animation: none; }
 /* ---------- Feed / Swipe header: Per te · Seguiti · place (words), then Feed / Swipe (pills); it slides away while you scroll down ---------- */
 :root { --mode-h: calc(var(--mode-top) + 80px); }
 .mode-tabs { flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-2); transition: transform .3s var(--ease-out), opacity .2s; }
-body.bars-hidden .mode-tabs { transform: translateY(-115%); opacity: 0; pointer-events: none; }
+body.bars-hidden .mode-tabs { transform: translateY(-115%); opacity: 0; }
+body.bars-hidden .mode-tabs, body.bars-hidden .mode-tabs * { pointer-events: none; }
 .feed-scope { display: flex; justify-content: space-around; width: 100%; pointer-events: auto; }
 .mode-tabs .feed-scope button, .mode-tabs .feed-scope button:hover { border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; letter-spacing: 0; text-transform: none; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 4px 2px; font-size: var(--fs-lg); font-weight: 500; color: rgba(238, 237, 233, .7); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); position: relative; }
 .mode-tabs .feed-scope button[aria-selected="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -1788,7 +1789,7 @@ body.bars-hidden .mode-tabs { transform: translateY(-115%); opacity: 0; pointer-
 .mode-tabs .feed-mode button.on::after { display: none; }
 
 /* ---------- Stories at the top of the feed ---------- */
-.stories { display: flex; gap: var(--sp-3); overflow-x: auto; scrollbar-width: none; padding: var(--sp-3) var(--sp-4) var(--sp-4); border-bottom: var(--stroke) solid var(--line); }
+.stories { display: flex; gap: var(--sp-3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--sp-3) var(--sp-4) var(--sp-4); border-bottom: var(--stroke) solid var(--line); }
 .stories::-webkit-scrollbar { display: none; }
 .story-item { flex: none; display: grid; justify-items: center; gap: 6px; width: 78px; }
 .story-item .avatar-ring { width: 74px; height: 74px; padding: 4px; }

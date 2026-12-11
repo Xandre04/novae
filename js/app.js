@@ -29,7 +29,7 @@ const scrollMemo = new Map(); // hash -> scrollY, so "back" lands where you left
 let curHash = null;
 const trail = []; // visited hashes, so the back button knows if history.back() stays inside NOVAE
 const overlayOpen = () => $('#arc').classList.contains('open') || sheetUp || !$('#search').hidden || !!$('.mostra');
-let resetFeedSwipe = null;
+let resetFeedSwipe = null, resetBars = null;
 function goHash(h, replace = false) {
   if (replace) {
     try { history.replaceState(null, '', h); } catch { /* Safari rate-limit guard */ }
@@ -60,6 +60,7 @@ function commitSwipeRoute(to, param, prevY) {
   if (HUB.some(x => x.k === to)) { prefs.lastHub = to; savePrefs(); }
   cur = { name: to, param: param || '' };
   syncModeTabs(to);
+  resetBars?.();
 }
 function route(replace = false) {
   resetFeedSwipe?.();
@@ -103,6 +104,7 @@ function route(replace = false) {
   window.scrollTo(0, 0);
   if (screen === 'scopri') { const fs = feedScroller(); if (fs) fs.scrollTop = y; }
   else if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+  resetBars?.();
 }
 let cur = { name: '', param: '' };
 // Re-render the current screen in place (after follow, publish, edits...), keeping the scroll position
@@ -281,6 +283,7 @@ let feedSwiping = false;
           clearEl(vistaEl);
           commitSwipeRoute('vista', d.startId, prevY);
           activateVista();
+          resetBars?.();
         } else {
           reelObserver?.disconnect();
           releaseImgs(vistaEl);
@@ -301,7 +304,7 @@ let feedSwiping = false;
       }
     };
 
-    if (commit) syncModeTabs(d.mode === 'scopri' ? 'vista' : 'scopri'); // switch active pill immediately on release
+    if (commit) { syncModeTabs(d.mode === 'scopri' ? 'vista' : 'scopri'); resetBars?.(); } // switch active pill immediately on release
     if (dur === 0 || (d.mode === 'scopri' && !d.peek)) { finish(); return; }
     // flush starting transform so even a 1-frame flick animates smoothly
     void vistaEl.offsetWidth;
@@ -318,7 +321,7 @@ let feedSwiping = false;
 
   const sw = hDrag(window, {
     canStart: (target, mouse) => (cur.name === 'scopri' || cur.name === 'vista') && !overlayOpen()
-      && !target.closest('.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, input, textarea, select' + (mouse ? ', button' : '')),
+      && !target.closest('.dock, #arc, #sheet, #search, .mostra, .cmp, .mode-tabs, .stories, input, textarea, select' + (mouse ? ', button' : '')),
     begin: (target, mouse) => {
       if (settling) settling.finish(); // finish any in-flight settle cleanly before starting a new swipe
       const car = !mouse ? target.closest('.car') : null;
@@ -358,7 +361,7 @@ let feedSwiping = false;
   let wheelAcc = 0, wheelResetT = 0, wheelCoolUntil = 0;
   window.addEventListener('wheel', e => {
     if ((cur.name !== 'scopri' && cur.name !== 'vista') || overlayOpen()) return;
-    if (e.ctrlKey || e.metaKey || e.target.closest('.car, .dock, #arc, #sheet, #search, .mostra')) return;
+    if (e.ctrlKey || e.metaKey || e.target.closest('.car, .stories, .dock, #arc, #sheet, #search, .mostra')) return;
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.6 || Math.abs(e.deltaX) < 3) return;
     const wantRight = cur.name === 'scopri' && e.deltaX > 0;
     const wantLeft = cur.name === 'vista' && e.deltaX < 0;
@@ -486,9 +489,10 @@ document.addEventListener('click', e => {
       if (v === 'luogo' && feedScope === 'luogo') { openPlaces(); break; } // the place again: choose another
       feedScope = prefs.feedScope = v; savePrefs(); syncScope(); refresh();
       feedScroller()?.scrollTo({ top: 0 }); $('#reels')?.scrollTo({ top: 0 });
+      resetBars?.();
       break;
     }
-    case 'place': feedPlace = prefs.place = el.dataset.v; feedScope = prefs.feedScope = 'luogo'; savePrefs(); syncScope(); closeSheet(); refresh(); break;
+    case 'place': feedPlace = prefs.place = el.dataset.v; feedScope = prefs.feedScope = 'luogo'; savePrefs(); syncScope(); closeSheet(); refresh(); resetBars?.(); break;
     case 'speed': openSheet(`<h3>Velocità di riproduzione</h3><div class="action-list">${[.5, 1, 1.5, 2].map(v => `<button data-act="speed-set" data-v="${v}" aria-pressed="${(prefs.speed || 1) === v}">${String(v).replace('.', ',')}×${(prefs.speed || 1) === v ? ' <i class="ph-light ph-check"></i>' : ''}</button>`).join('')}</div>`); break;
     case 'speed-set': prefs.speed = +el.dataset.v; savePrefs(); $$('video').forEach(v => { v.playbackRate = prefs.speed; }); document.documentElement.style.setProperty('--speed', prefs.speed); closeSheet(); toast(`Velocità ${String(prefs.speed).replace('.', ',')}×`); break;
     case 'mode': {
@@ -839,15 +843,29 @@ window.addEventListener('popstate', e => {
 // Per te / Seguiti / place and Feed / Swipe slide away while you scroll down, and come back as soon as you scroll up
 (() => {
   const last = new WeakMap();
+  let lockUntil = 0; // ignore async scroll events fired by programmatic scrollTop restores
+  resetBars = (lockMs = 100) => {
+    document.body.classList.remove('bars-hidden');
+    const fs = feedScroller(), r = $('#reels');
+    if (fs) last.set(fs, Math.max(0, fs.scrollTop));
+    if (r) last.set(r, Math.max(0, r.scrollTop));
+    if (lockMs) lockUntil = performance.now() + lockMs;
+  };
   document.addEventListener('scroll', e => {
     const el = e.target;
     if (!(el.id === 'feedScroll' || el.id === 'reels')) return;
-    const y = el.scrollTop, prev = last.get(el) ?? y;
-    if (Math.abs(y - prev) < 6) return;
+    if ((el.id === 'feedScroll' && cur.name !== 'scopri') || (el.id === 'reels' && cur.name !== 'vista')) return;
+    const max = Math.max(0, el.scrollHeight - el.clientHeight);
+    const y = Math.max(0, Math.min(el.scrollTop, max));
+    if (performance.now() < lockUntil) { last.set(el, y); return; }
+    if (y <= 16) { last.set(el, y); document.body.classList.remove('bars-hidden'); return; }
+    const prev = last.get(el);
+    if (prev === undefined) { last.set(el, y); return; }
+    const dy = y - prev;
+    if (Math.abs(dy) < 10) return;
     last.set(el, y);
-    document.body.classList.toggle('bars-hidden', y > prev && y > 60);
+    document.body.classList.toggle('bars-hidden', dy > 0 && y > 60);
   }, true);
-  addEventListener('hashchange', () => document.body.classList.remove('bars-hidden'));
 })();
 // where to see works from: the places with artists on NOVAE
 function openPlaces() {
