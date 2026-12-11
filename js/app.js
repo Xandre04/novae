@@ -600,10 +600,11 @@ document.addEventListener('click', e => {
     case 'info':
       openSheet(`<h3>${w.t}</h3>${rating(w.rating, 18)}<p style="margin-top:12px">${w.desc}</p><p style="margin-top:8px;color:var(--ink-3)">${ARTISTS[w.a].name}, ${w.disc.toLowerCase()}, ${w.year}</p><a class="btn-ghost" href="#opera/${w.id}">Scheda completa</a>`);
       break;
-    case 'more':
-      // three dots: Salva, Segnala, Non mi interessa (your own works: Salva, Elimina)
+    case 'more': {
+      // three dots: Salva (only when not already inline), Segnala, Non mi interessa (your own works: Selezionati, Modifica, Elimina)
+      const hasSave = !!el.closest('.xpost, .reel, .d-actions')?.querySelector(`[data-act="save"][data-id="${w.id}"]`);
       openSheet(`<h3>${w.t}</h3><div class="action-list">
-        <button data-act="save" data-id="${w.id}"><i class="bi bi-save${saved.has(w.id) ? '-fill' : ''}"></i><span>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}<small>@${(ARTISTS[w.a] || ARTISTS.me).handle}</small></span></button>
+        ${hasSave ? '' : `<button data-act="save" data-id="${w.id}"><i class="bi bi-save${saved.has(w.id) ? '-fill' : ''}"></i><span>${saved.has(w.id) ? 'Rimuovi dai salvati' : 'Salva'}<small>@${(ARTISTS[w.a] || ARTISTS.me).handle}</small></span></button>`}
         ${w.a === 'me'
           ? `<button data-act="pick" data-id="${w.id}"><i class="${MY_PICKS.includes(w.id) ? 'ph-fill' : 'ph-light'} ph-push-pin"></i>${MY_PICKS.includes(w.id) ? 'Togli dai selezionati' : 'Metti tra i selezionati'}</button>
              <button data-act="edit-work" data-id="${w.id}"><i class="ph-light ph-pencil-simple"></i>Modifica opera</button>
@@ -613,6 +614,7 @@ document.addEventListener('click', e => {
         ${w.type === 'video' ? `<button data-act="speed" data-id="${w.id}"><i class="ph-light ph-gauge"></i><span>Velocità di riproduzione<small>${String(prefs.speed || 1).replace('.', ',')}×</small></span></button>` : ''}
       </div>`);
       break;
+    }
     case 'pick': {
       const i = MY_PICKS.indexOf(w.id);
       if (i > -1) MY_PICKS.splice(i, 1); else { MY_PICKS.unshift(w.id); MY_PICKS.length = Math.min(MY_PICKS.length, 4); }

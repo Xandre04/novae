@@ -743,7 +743,7 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 
 /* ---------- Scopri: X-style feed (from the feed sketch) ---------- */
 #feed.xfeed { display: block; padding: var(--mode-h) 0 0; }
-.xpost { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 14px; padding: 18px 14px var(--sp-2) var(--sp-3); border-bottom: var(--stroke) solid var(--line-hi); cursor: pointer; transition: background .15s; }
+.xpost { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: var(--sp-2); padding: 18px 14px var(--sp-2) var(--sp-2); border-bottom: var(--stroke) solid var(--line-hi); cursor: pointer; transition: background .15s; }
 .xpost:hover { background: rgba(255, 255, 255, .018); }
 .xpost.open { cursor: default; border-bottom-color: var(--line); }
 .xpost.open:hover { background: none; }
@@ -760,7 +760,7 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 .x-desc { margin-top: 5px; font-size: var(--fs-base); line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .x-desc.open { -webkit-line-clamp: unset; display: block; font-size: var(--fs-lg); color: var(--ink); }
 /* the frame follows the work's shape (aspect-ratio and width are set per post) */
-.x-media { position: relative; display: block; margin: var(--sp-3) auto 0; border: var(--stroke) solid var(--line-hi); border-radius: var(--r-md); overflow: hidden; background: var(--bg-2); max-width: 100%; }
+.x-media { position: relative; display: block; margin: var(--sp-3) 0 0; border: var(--stroke) solid var(--line-hi); border-radius: var(--r-md); overflow: hidden; background: var(--bg-2); max-width: 100%; }
 .x-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .x-media .play-ico { width: 54px; height: 54px; font-size: 22px; }
 .x-actions { display: flex; align-items: center; justify-content: space-between; margin: var(--sp-2) -6px 0 -10px; }
@@ -1030,7 +1030,7 @@ body[data-screen="opera"] .player { border-bottom-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .steps img { transition: none; } }
 
 /* Collaborations: the second author's small avatar on the first, "e" between the names */
-.x-ava .avatar-ring.co { position: relative; width: 30px; height: 30px; padding: 2px; border-width: 1.5px; margin: -16px 0 0 var(--sp-6); background: var(--bg); }
+.x-ava .avatar-ring.co { position: relative; width: 30px; height: 30px; padding: 2px; border-width: 1.5px; margin: -16px 0 0 28px; background: var(--bg); }
 .x-and { color: inherit; } /* "&" between collaborators, the same colour as their names */
 .reel-by { display: flex; flex-wrap: wrap; gap: 0 5px; }
 
