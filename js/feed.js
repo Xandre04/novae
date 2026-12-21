@@ -96,9 +96,9 @@ function postX(w) {
         ${followBtn(w, 'x-follow')}
       </div>
       <p class="x-tags">${catTag(w)}${audTag(w)}</p>
-      <p class="x-desc">${w.desc}</p>
-      ${mediaFrame(w)}
       <div class="x-rate">${ratePill(w)}</div>
+      ${w.desc ? `<p class="x-desc">${w.desc}</p>` : ''}
+      ${mediaFrame(w)}
       ${xActions(w)}
     </div>
   </article>`;
@@ -368,9 +368,9 @@ function reelInnerHtml(w) {
         ${followBtn(w, 'reel-follow')}
       </div>
       <div class="reel-title"><h2>${w.t}</h2></div>
-      <p class="reel-tags">${ratePill(w)}</p>
       <p class="reel-cats">${catTag(w)}</p>
-      <p class="reel-desc" data-act="expand">${w.desc}</p>
+      <p class="reel-tags">${ratePill(w)}</p>
+      ${w.desc ? `<p class="reel-desc" data-act="expand">${w.desc}</p>` : ''}
     </div>`;
 }
 function reelShell(w, populated = false) {
