@@ -898,7 +898,9 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 .cat-ico { display: block; flex: none; width: 46px; height: 46px; }
 .cat-ico.ring { display: grid; place-items: center; border-radius: 50%; border: var(--stroke) solid var(--line-hi); color: var(--ink-3); font-size: 22px; box-sizing: border-box; }
 
-.cat-tag[style] { color: color-mix(in srgb, var(--c) 60%, #fff); border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.cat-dot { display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; border: var(--stroke) solid var(--line-hi); background: rgba(255, 255, 255, .04); color: var(--ink-2); transition: border-color .2s ease, background-color .2s ease; }
+.cat-tag[style], .cat-dot[style] { color: color-mix(in srgb, var(--c) 60%, #fff); border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.cat-dot img { flex: none; width: 118%; height: 118%; max-width: none; object-fit: contain; }
 
 .disc h2 { min-width: 0; }
 .cat-count { padding: 0 6px; }
@@ -1252,11 +1254,12 @@ img.broken { visibility: hidden; }
 .ph-tabs { position: relative; z-index: 1; background: none; scroll-margin-top: calc(var(--mode-top) + var(--sp-2)); display: flex; overflow-x: auto; scrollbar-width: none; }
 .ph-tabs::-webkit-scrollbar { display: none; }
 .ph-tabs button { flex: none; display: grid; justify-items: center; position: relative; }
-.ph-tabs img, .ph-tabs i { width: 40px; height: 40px; border-radius: 50%; object-fit: contain; }
-.ph-tabs i { display: grid; place-items: center; border: 1.5px solid var(--line-hi); color: var(--ink-2); }
+.ph-tabs > button > i { display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-hi); color: var(--ink-2); }
 .ph-tabs button::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 3px; border-radius: var(--r-xs); background: var(--ink); transform: scaleX(0); transition: transform .2s var(--ease-out); }
 .ph-tabs button[aria-selected="true"]::after { transform: scaleX(1); }
-.ph-tabs button[aria-selected="false"] { opacity: .7; }
+.ph-tabs:has(button[aria-selected="true"]) button[aria-selected="false"]:not(.ph-alltab) { opacity: .68; }
+.ph-tabs:has(button[aria-selected="true"]) button[aria-selected="false"]:not(.ph-alltab):hover { opacity: .94; }
+.ph-tabs button[aria-selected="true"] .cat-dot[style] { border-color: var(--c); background: color-mix(in srgb, var(--c) 26%, transparent); }
 .ph-dash { border: 0; height: 3px; margin: 14px 0 6px; background: repeating-linear-gradient(90deg, var(--ink) 0 26px, transparent 26px 42px); border-radius: var(--r-xs); }
 .ph-sort { display: flex; align-items: center; }
 
@@ -1356,8 +1359,9 @@ img.broken { visibility: hidden; }
 .bc-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); margin-top: var(--sp-1); }
 .bc-id strong { font-size: var(--fs-h3); font-weight: 600; }
 
-.bc-cats { display: flex; gap: 6px; }
-.bc-cats img { width: 26px; height: 26px; }
+.bc-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-cats .cat-dot { width: 26px; height: 26px; }
+.bc-cats .cat-dot i { font-size: var(--fs-md); }
 .bc-stats { flex-wrap: wrap; font-size: var(--fs-md); }
 .bc-stats span span { color: var(--ink-3); }
 .bc-bio { overflow-wrap: anywhere; }
@@ -1472,8 +1476,8 @@ img.broken { visibility: hidden; }
 .ph-id { gap: var(--sp-2); }
 .ph-body { padding-top: var(--sp-3); padding-bottom: 0; }
 .ph-tabs { margin-top: var(--sp-1); gap: 14px; }
-.ph-tabs img, .ph-tabs i, .ph-tabs .ph-show { width: 34px; height: 34px; }
-.ph-tabs i { font-size: 19px; }
+.ph-tabs .cat-dot, .ph-tabs > button > i, .ph-tabs .ph-show { width: 34px; height: 34px; }
+.ph-tabs > button > i, .ph-tabs .cat-dot i { font-size: 19px; }
 .ph-tabs button { padding-bottom: 6px; }
 /* sort: pill buttons, no separators */
 
@@ -1548,7 +1552,6 @@ img.broken { visibility: hidden; }
 .bc { border-width: 1px; }
  .ps-row { margin: 0 -12px; padding-left: var(--sp-1); padding-right: var(--sp-1); scroll-padding: var(--sp-1); }
 .pc-with { left: 0; }
-.bc-cats { flex-wrap: wrap; } .bc-cats i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-hi); font-size: var(--fs-lg); }
 /* Biografia: the banner behind the signature, down to the line through the picture */
 .bc-top { display: grid; gap: 10px; margin: -14px -18px 0; padding: 14px 18px 0; }
 .bc-top.has { background: linear-gradient(180deg, rgba(10, 10, 10, .35), rgba(10, 10, 10, .55) calc(100% - 43px), var(--bg) calc(100% - 43px)) , var(--bn) center / cover no-repeat;
@@ -1666,15 +1669,15 @@ body.swipe-active .ph-img { animation: none; }
 .wc-price { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wc-price .coin { --w: 16px; width: 16px; height: 16px; }
 
-/* ---------- Profile: the sort is three words with bars between, the chosen one underlined in the category's colour ---------- */
+/* ---------- Profile: the sort is three words with bars between, the chosen one underlined in white ---------- */
 .ph-sort { gap: 0; margin: var(--sp-3) var(--sp-4) var(--sp-3); }
 .ph-sort button, .ph-sort button + button, .ph-sort button:not([aria-checked="true"]), .ph-sort button[aria-checked="true"] {
   padding: 0 var(--sp-3); border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   font-size: var(--fs-lg); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); text-decoration: none; }
 .ph-sort button:first-child { padding-left: 0; }
 .ph-sort button + button { border-left: 2px solid var(--ink); }
-.ph-sort button[aria-checked="true"] { color: var(--cc, var(--accent-hi)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-#profile .ps-h { color: var(--cc, var(--ink)); }
+.ph-sort button[aria-checked="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+#profile .wc-title b { color: var(--ink); }
 
 /* ---------- Biografia like the drawing ---------- */
 .bc .bc-sig { justify-self: start; padding: 4px 0 0 6px; }
@@ -1751,7 +1754,6 @@ body.swipe-active .ph-img { animation: none; }
 .btn-follow:hover { background: rgba(214, 28, 64, .1); }
 .btn-follow:active { transform: scale(.97); }
 .ph-main .prof-cta .btn-follow { padding: 7px 13px; font-size: var(--fs-md); }
-.bc-line .bc-btn.btn-follow { background: var(--bg); }
 /* the circled X before the category tabs: all the categories together */
 .ph-tabs .ph-alltab i.bi { width: 34px; height: 34px; border: 0; border-radius: 0; font-size: 34px; color: var(--ink); }
 /* collaborations: title in white, "con @nome" in grey, on the left */
@@ -1842,10 +1844,12 @@ button.avatar-ring { cursor: pointer; }
 .poi-type.ev i { color: #e2b965; }
 /* Segui, everywhere: red outline and red word on the grey of the vote pill; Segui già: the same, tinted red,
    like a category's pill but red */
-.btn-follow, .x-follow, .reel-follow, .reel-follow:hover, .bc-line .bc-btn.btn-follow {
+.btn-follow, .x-follow, .reel-follow, .reel-follow:hover {
   border: 1.5px solid var(--accent-hi); color: var(--accent-hi); background: rgba(255, 255, 255, .06); }
 .btn-follow:hover, .x-follow:hover { background: rgba(255, 255, 255, .1); }
-.btn-follow.on, .x-follow.on, .reel-follow.on, .reel-follow.on:hover, .bc-line .bc-btn.btn-follow.on {
+.bc-line .bc-btn.btn-follow { background: color-mix(in srgb, #fff 6%, var(--bg)); }
+.bc-line .bc-btn.btn-follow:hover { background: color-mix(in srgb, #fff 10%, var(--bg)); }
+.btn-follow.on, .x-follow.on, .reel-follow.on, .reel-follow.on:hover, .bc-line .bc-btn.btn-follow.on, .bc-line .bc-btn.btn-follow.on:hover {
   border-color: color-mix(in srgb, var(--accent-hi) 75%, transparent); color: color-mix(in srgb, var(--accent-hi) 55%, #fff);
   background: color-mix(in srgb, var(--accent-hi) 22%, var(--bg)); }
 .reel-follow { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

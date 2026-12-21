@@ -93,6 +93,13 @@ function wcard(w, o = {}) {
   </a>`;
 }
 const wrow = (ws, o = {}) => `<div class="wrow">${ws.map((w, i) => wcard(w, { ...o, rank: o.ranked ? i + 1 : 0 })).join('')}</div>`;
+// circular category badge matching Feed's .cat-tag tint (background + border from CAT_COLORS)
+const catBadge = (d, labeled = false) => {
+  const c = CAT_COLORS[d];
+  const inner = c ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${labeled ? d : ''}">`
+    : `<i class="ph-light ph-${CAT_ICONS[d] || 'squares-four'}"${labeled ? ` role="img" aria-label="${d}"` : ''}></i>`;
+  return `<span class="cat-dot"${c ? ` style="--c:${c}"` : ''}${labeled ? ` title="${d}"` : ''}>${inner}</span>`;
+};
 // the sections under the works: Ultime uscite, Collaborazioni, Biografia, Mercato, Artisti simili
 function profExtras(id, { other, type, scoped, cats, activeCat, stats, banner }) {
   const a = ARTISTS[id];
@@ -132,7 +139,7 @@ function profExtras(id, { other, type, scoped, cats, activeCat, stats, banner })
       <div class="bc-id">
         <strong>@${a.handle}</strong>
         ${typePill(type)}
-        ${cats.length ? `<span class="bc-cats">${cats.map(d => CAT_COLORS[d] ? `<img src="assets/categorie/${slugOf(d)}.svg" alt="${d}" title="${d}">` : `<i class="ph-light ph-${CAT_ICONS[d] || 'squares-four'}" role="img" aria-label="${d}" title="${d}"></i>`).join('')}</span>` : ''}
+        ${cats.length ? `<span class="bc-cats">${cats.map(d => catBadge(d, true)).join('')}</span>` : ''}
       </div>
       <p class="bc-stats">${stats.filter(([, l]) => !other || l !== 'seguiti').slice(0, 3).map(([n, l]) => `<span>${short(n)} <span>${label(n, l)}</span></span>`).join('')}</p>
     </div>
@@ -182,8 +189,9 @@ function renderProfile(aid) {
     ...(type !== 'critico' && !cats.length ? ['Opere'] : []),
     ...(other ? [] : ['Salvate']),
   ];
-  if (profOf !== id) { profOf = id; profTab = tabs[0]; profAll = false; }
-  if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = tabs[0]; // "Opere" (all of them) also comes from "Tutte le opere"
+  const defaultTab = type === 'critico' ? 'Recensioni' : own.length ? 'Opere' : tabs[0];
+  if (profOf !== id) { profOf = id; profTab = defaultTab; profAll = false; }
+  if (!tabs.includes(profTab) && !(profTab === 'Opere' && own.length)) profTab = defaultTab; // "Opere" (all of them) also comes from "Tutte le opere"
   const activeCat = profTab.startsWith('cat:') ? profTab.slice(4) : null;
   const matchCat = w => !activeCat || discOf(w.disc) === activeCat;
   const scoped = activeCat ? own.filter(matchCat) : own;
@@ -212,8 +220,7 @@ function renderProfile(aid) {
     critico: [[plus(412, followed), 'follower'], [plus(64, subbed), 'fan'], [reviews.length, 'recensioni'], [90, 'seguiti']],
     utente: [[plus(37, followed), 'follower'], [64, 'seguiti'], [all.length, 'opere']],
   }[type] : [[followed.size, 'seguiti'], [savedList.length, 'salvate'], type === 'critico' ? [reviews.length, 'recensioni'] : [all.length, 'opere']];
-  const tabIcon = t => t.startsWith('cat:')
-    ? (CAT_COLORS[t.slice(4)] ? `<img src="assets/categorie/${slugOf(t.slice(4))}.svg" alt="">` : `<i class="ph-light ph-${CAT_ICONS[t.slice(4)] || 'squares-four'}"></i>`)
+  const tabIcon = t => t.startsWith('cat:') ? catBadge(t.slice(4))
     : { Opere: '<i class="ph-light ph-squares-four"></i>', Salvate: '<i class="bi bi-save"></i>', Recensioni: '<i class="ph-light ph-quotes"></i>' }[t];
   const tabName = t => t.startsWith('cat:') ? t.slice(4) : t;
   const card = w => {
@@ -253,7 +260,7 @@ function renderProfile(aid) {
       ${other ? (hasStory(aid) && !isBlocked && own.length ? storyRing(aid, 'lg') : `<span class="avatar-ring lg">${img(avatar(aid), '')}${novaBadge(aid)}</span>`) : `<span class="prof-ring">${crop('profilo')}</span>`}
     </div>
     ${isBlocked ? `<div class="empty">${starSvg()}<strong>Hai bloccato ${first}</strong><p>Non vedi le sue opere e non può scriverti. Puoi sbloccarlo quando vuoi.</p></div>` : `
-    <div class="ph-tabs" role="tablist">${cats.length > 1 ? `<button role="tab" class="ph-alltab" aria-selected="${profTab === 'Opere'}" data-act="ptab" data-v="Opere" data-a="${aid || ''}" aria-label="Tutte le categorie" title="Tutte le categorie"><i class="bi bi-close"></i></button>` : ''}${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
+    <div class="ph-tabs" role="tablist">${activeCat ? `<button role="tab" class="ph-alltab" aria-selected="false" data-act="ptab" data-v="Opere" data-a="${aid || ''}" aria-label="Tutte le categorie" title="Tutte le categorie"><i class="bi bi-close"></i></button>` : ''}${tabs.map(t => `<button role="tab" aria-selected="${t === profTab}" data-act="ptab" data-v="${t}" data-a="${aid || ''}" aria-label="${tabName(t)}" title="${tabName(t)}">${tabIcon(t)}</button>`).join('')}</div>
     ${profTab !== 'Recensioni' ? `<div class="ph-sort" role="radiogroup" aria-label="Ordina le opere">${[['pop', 'Popolari'], ['voti', 'Più votati'], ['cuori', 'Più graditi']].map(([v, l]) => `<button role="radio" aria-checked="${profSort === v}" data-act="psort" data-v="${v}" data-a="${aid || ''}">${l}</button>`).join('')}</div>` : ''}
     ${profTab === 'Recensioni' && reviews.length ? `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`
       : profTab !== 'Recensioni' ? `<div class="ph-sort-wrap" data-a="${aid || ''}"><div class="ph-sort-panel">${profPanelHtml(profSort)}</div></div>`
@@ -261,8 +268,6 @@ function renderProfile(aid) {
     ${picks.length ? `<section class="ps"><h2 class="ps-h">${type === 'artista' ? "Selezionati dall'artista" : 'Selezionati'}</h2>${wrow(picks)}</section>`
       : !activeCat && !other && own.length && type !== 'critico' ? `<section class="ps"><h2 class="ps-h">Selezionati</h2><p class="ps-hint">Tocca ••• su una tua opera e scegli <strong>Metti tra i selezionati</strong>: le trovi qui.</p></section>` : ''}
     ${profExtras(id, { other, type, scoped, cats, activeCat, stats, banner })}`}`;
-  const cc = activeCat ? CAT_COLORS[activeCat] : '';
-  cc ? $('#profile').style.setProperty('--cc', cc) : $('#profile').style.removeProperty('--cc'); // words and titles in its colour
   queueSky(); // a category tab: the stars take its colour, like in Galleria
 }
 
