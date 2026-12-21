@@ -479,17 +479,8 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 
 /* ---------- 9. Scopri ---------- */
 .discover { padding: calc(26px + var(--safe-top)) var(--sp-4) 0; display: grid; justify-items: center; }
-.globe-wrap { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin-top: 6vh; }
+.globe-wrap { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin-top: 0; }
 #globe { touch-action: none; }
-
-#globe .land { fill: none; stroke-linejoin: round; }
-#globe .hit { fill: transparent; stroke: none; cursor: pointer; }
-#globe .sel { fill: rgba(179,18,47,.12); stroke: var(--accent-hi); stroke-width: 2.5; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(214, 28, 64, .55)); }
-
-@keyframes country-glow {
-  0% { filter: drop-shadow(0 0 0 rgba(214, 28, 64, 0)); fill: rgba(179, 18, 47, .12); }
-  35% { filter: drop-shadow(0 0 16px rgba(214, 28, 64, .95)) drop-shadow(0 0 4px rgba(255, 120, 140, .8)); fill: rgba(179, 18, 47, .38); }
-}
 
 .globe-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-family: var(--hand); pointer-events: none; }
 .country-meta { color: var(--ink-3); font-size: var(--fs-md); margin-top: 6px; }
@@ -658,8 +649,6 @@ body[data-screen="invito"] .dock, body[data-screen="hub"] .dock { display: none;
 
 .arc-item.current .arc-circle { border-color: var(--accent-hi); }
 .arc-circle.i-profilo { --w: 41px; }
-
-#globe .land { stroke: #cfcdc8; stroke-width: 1; }
 
 /* ---------- QOL ---------- */
 .burst {
@@ -1148,16 +1137,8 @@ body.pt-picking #thread .x-media { cursor: crosshair; outline: 2px dashed var(--
 #sky svg { transition: fill .4s ease, filter .4s ease; }
 #sky svg.tinted { fill: currentColor; opacity: .95; animation: none; filter: drop-shadow(0 0 4px currentColor); }
 
-/* Novae: points of interest of the chosen country, white stars that pop in one after the other */
-
-#globe .poi text { font: 600 14px var(--sans); fill: #fff; paint-order: stroke; stroke: #141414; stroke-width: 4px; stroke-linejoin: round; letter-spacing: .04em; }
-#globe .poi:focus-visible { outline: none; }
-#globe .poi:focus-visible use { filter: drop-shadow(0 0 6px var(--accent-hi)); }
-@keyframes poi-in { from { opacity: 0; transform: scale(.3); } }
-
 /* Novae: back to the whole world when zoomed in; a point of interest's sheet */
 .globe-out { position: absolute; right: 4%; top: 4%; width: 40px; height: 40px; border-radius: 50%; background: rgba(20, 20, 20, .85); border: var(--stroke) solid var(--line); font-size: 22px; }
-.globe-out[hidden] { display: none; }
 .poi-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-2); font-weight: 600; color: var(--ink); }
 .poi-type i { font-size: 20px; color: var(--accent-hi); }
 .poi-type > span { width: 100%; font-weight: 400; color: var(--ink-3); font-size: var(--fs-base); }
@@ -1729,15 +1710,16 @@ body.swipe-active .ph-img { animation: none; }
 .bc-line .bc-btn.btn-ghost { background: var(--bg-3); border-color: var(--line); }
 .cat-chip { border-radius: var(--r-pill); }
 
-/* ---------- Novae: the globe is a map (MapLibre); the world-level stars and the chosen country are map layers ---------- */
+/* ---------- Novae: the globe is a map (MapLibre); countries and star labels are map layers ---------- */
 #globe { width: 100%; height: 100%; background: none; cursor: grab; }
 #globe:active { cursor: grabbing; }
 
-/* a place of art: a white star and its name; hidden from far away */
-#globe .poi { display: flex; align-items: center; gap: 4px; padding: 0; color: #fff; font: 600 13px var(--sans); cursor: pointer; transition: opacity .3s; }
-#globe .poi svg { width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 0 5px rgba(255, 255, 255, .7)); animation: poi-in .5s var(--ease-out) var(--d, 0ms) both; }
-#globe .poi span { white-space: nowrap; text-shadow: 0 0 3px #141414, 0 0 6px #141414, 0 0 2px #141414; }
+/* a star on the globe (white for places, red for events, category colour for rising artists); labels live on WebGL */
+#globe .poi { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; cursor: pointer; transition: opacity .3s var(--ease-out); }
+#globe .poi svg { width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 0 5px rgba(255, 255, 255, .7)); transition: transform .35s var(--ease-out); }
 #globe .poi.far { opacity: 0 !important; pointer-events: none; } /* MapLibre sets the opacity inline (for the far side of the globe) */
+#globe .poi.far svg { transform: scale(.55); }
+#globe .poi:focus-visible { outline: none; }
 #globe .poi:focus-visible svg { filter: drop-shadow(0 0 6px var(--accent-hi)); }
 /* the map is seen through a round lens: the whole globe at world level, a circle of streets close up */
 #globe { border-radius: 50%; overflow: hidden; -webkit-mask-image: radial-gradient(circle closest-side, #000 99.5%, transparent 100%); } /* the mask: Safari ignores rounded corners on a WebGL canvas */
@@ -1830,18 +1812,33 @@ button.avatar-ring { cursor: pointer; }
 .sv-pic { display: grid; place-items: center; min-height: 0; margin: var(--sp-3) 0; }
 .sv-pic img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-sm); }
 .sv-cap { text-align: center; font-size: var(--fs-lg); font-weight: 600; }
-/* ---------- Novae: what the map shows. Off: an outline and a word in the colour; on: filled ---------- */
-.globe-layers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: var(--sp-6) var(--sp-4) var(--sp-1); }
-.gl { --gc: var(--accent-hi); padding: 6px 14px; border: 1.5px solid var(--gc); border-radius: var(--r-pill); color: var(--gc); background: none; font-size: var(--fs-md); font-weight: 600; transition: background .15s, color .15s, transform .16s var(--ease-out); }
-.gl-poi { --gc: var(--ink); }
-.gl-event { --gc: #e2b965; }
-.gl[aria-pressed="true"] { background: var(--gc); color: #141414; }
-.gl-nova[aria-pressed="true"] { color: #fff; }
+/* ---------- Novae: layer toggles above the globe, matching Feed / Swipe pills ---------- */
+.globe-layers {
+  display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+  gap: clamp(5px, 1.8vw, 10px); width: 100%; max-width: 460px; margin: 0 0 var(--sp-4);
+}
+.gl {
+  flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 5px clamp(7px, 2.4vw, 14px); border: 1.5px solid rgba(255, 255, 255, .65); border-radius: var(--r-pill);
+  background: rgba(38, 38, 39, .68); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  color: #fff; font-size: clamp(10.5px, 2.95vw, var(--fs-md)); line-height: 1.3; font-weight: 600;
+  transition: background-color .15s, border-color .15s, color .15s, transform .16s var(--ease-out);
+}
+.gl:hover { background: rgba(52, 52, 54, .82); border-color: rgba(255, 255, 255, .85); }
 .gl:active { transform: scale(.97); }
-#globe .poi.event { color: #f2d48a; }
-#globe .poi.event svg { fill: #e2b965; filter: drop-shadow(0 0 5px rgba(226, 185, 101, .8)); }
-#globe.no-poi .poi.place, #globe.no-event .poi.event { display: none; }
-.poi-type.ev i { color: #e2b965; }
+.gl[aria-pressed="true"], .gl[aria-pressed="true"]:hover {
+  background: rgba(38, 38, 39, .68); border-color: var(--accent-hi); color: var(--accent-hi);
+}
+#globe .poi.nova { z-index: 3; pointer-events: none; cursor: default; }
+#globe .poi.nova svg { fill: currentColor; filter: drop-shadow(0 0 5px currentColor); transform: scale(var(--ns, .72)); transition: none; }
+#globe .poi.nova.far svg { transform: scale(.55); transition: transform .3s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  #globe .poi, #globe .poi svg, #globe .poi.nova.far svg { transition: none; }
+  #globe .poi.far svg, #globe .poi.nova.far svg { transform: none; }
+}
+#globe .poi.event { z-index: 2; }
+#globe .poi.event svg { fill: var(--accent-hi); filter: drop-shadow(0 0 5px rgba(214, 28, 64, .85)); }
+#globe.no-nova .poi.nova, #globe.no-poi .poi.place, #globe.no-event .poi.event { display: none; }
 /* Segui, everywhere: red outline and red word on the grey of the vote pill; Segui già: the same, tinted red,
    like a category's pill but red */
 .btn-follow, .x-follow, .reel-follow, .reel-follow:hover {

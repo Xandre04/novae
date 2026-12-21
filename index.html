@@ -140,15 +140,15 @@
     <!-- 9. Novae (pianeta con le stelle) -->
     <section class="screen" data-screen="novae" aria-label="Novae">
       <div class="discover">
+        <div class="globe-layers" role="group" aria-label="Cosa vedere sulla mappa">
+          <button type="button" class="gl" data-act="glayer" data-v="nova" aria-pressed="true">Artisti emergenti</button>
+          <button type="button" class="gl" data-act="glayer" data-v="poi" aria-pressed="true">Punti di interesse</button>
+          <button type="button" class="gl" data-act="glayer" data-v="event" aria-pressed="true">Eventi</button>
+        </div>
         <div class="globe-wrap">
           <div id="globe" role="region" aria-label="Mappa del mondo con gli artisti: trascina per girarla, pizzica per avvicinarti"></div>
           <p class="globe-msg" id="globeMsg">Carico il mondo...</p>
           <p class="map-credit"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
-        </div>
-        <div class="globe-layers" role="group" aria-label="Cosa vedere sulla mappa">
-          <button class="gl gl-nova" data-act="glayer" data-v="nova" aria-pressed="true">Artisti emergenti</button>
-          <button class="gl gl-poi" data-act="glayer" data-v="poi" aria-pressed="true">Punti di interesse</button>
-          <button class="gl gl-event" data-act="glayer" data-v="event" aria-pressed="true">Eventi</button>
         </div>
         <div class="country-wheel" id="countryWheel" role="group" aria-label="Paesi">
           <button class="cw-side" data-act="country-prev" id="countryPrev"></button>

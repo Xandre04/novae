@@ -70,24 +70,29 @@ const EVENTS = {
   Brasile: [{ name: 'Bienal de São Paulo', when: 'settembre – dicembre', city: 'San Paolo', ll: [-46.6553, -23.5874] }],
   Messico: [{ name: 'Zona Maco', when: 'febbraio', city: 'Città del Messico', ll: [-99.2186, 19.4417] }],
 };
-// what the map shows: the rising artists (red), the places of art (white), the events (gold); each can be switched off
+// what the map shows: the rising artists (category colours), the places of art (white), the events (red); each can be switched off
 const glayers = Object.assign({ nova: true, poi: true, event: true }, readJSON('novae.glayers', {}));
 function syncLayers() {
   $$('.globe-layers [data-act="glayer"]').forEach(b => b.setAttribute('aria-pressed', String(!!glayers[b.dataset.v])));
   const g = $('#globe');
-  g?.classList.toggle('no-poi', !glayers.poi); g?.classList.toggle('no-event', !glayers.event);
-  if (globe.ready && globe.map.getLayer('artist-stars')) globe.map.setLayoutProperty('artist-stars', 'visibility', glayers.nova ? 'visible' : 'none');
+  g?.classList.toggle('no-nova', !glayers.nova); g?.classList.toggle('no-poi', !glayers.poi); g?.classList.toggle('no-event', !glayers.event);
+  if (glayers.nova) kickNovae();
+  if (globe.ready) {
+    const kinds = [glayers.nova && 'nova', glayers.poi && 'place', glayers.event && 'event'].filter(Boolean);
+    const f = kinds.length ? ['in', ['get', 'kind'], ['literal', kinds]] : ['==', ['get', 'kind'], ''];
+    ['star-labels', 'star-boxes'].forEach(l => globe.map.getLayer(l) && globe.map.setFilter(l, f));
+  }
 }
 function toggleLayer(v) {
   glayers[v] = !glayers[v]; store.set('novae.glayers', JSON.stringify(glayers));
   syncLayers();
   // places and events show close up: switching one on from far away flies to the chosen country
-  if (glayers[v] && v !== 'nova' && globe.ready && globe.map.getZoom() < worldZoom() + .8) zoomIn();
+  if (glayers[v] && v !== 'nova' && globe.ready && !globe.labelsOn) zoomIn();
 }
 function openEvent(ev) {
   const c = COUNTRIES[globe.idx];
   openSheet(`<h3>${ev.name}</h3><div class="poi-sheet">
-    <p class="poi-type ev"><i class="ph-light ph-calendar-blank"></i>${ev.when}<span><span>${ev.city}</span>, <span>${c.it}</span></span></p>
+    <p class="poi-type"><i class="ph-light ph-calendar-blank"></i>${ev.when}<span><span>${ev.city}</span>, <span>${c.it}</span></span></p>
     <p class="x-note">Le date sono indicative: controlla sul sito dell'evento.</p>
   </div>`);
 }
@@ -159,17 +164,60 @@ const mapStyle = () => ({
       paint: { 'text-color': '#b4b2ad', 'text-halo-color': '#141414', 'text-halo-width': 1.5 } },
   ],
 });
-// the star of the logo as a map image (from the SVG, drawn on a canvas)
-const starImage = () => new Promise(res => {
-  const im = new Image(); im.onload = () => {
-    const c = document.createElement('canvas'); c.width = 36; c.height = 40;
-    c.getContext('2d').drawImage(im, 0, 0, 36, 40); res(c.getContext('2d').getImageData(0, 0, 36, 40));
-  }; im.onerror = () => res(null); im.src = STAR_SRC;
-});
+// rising artists' star colours (from CAT_COLORS) and smooth 3.5s/colour crossfade for multi-category artists
+const STAR_STEP_MS = 3500;
+const hexRgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const artistCats = id => {
+  const counts = new Map();
+  for (const w of WORKS) if (authorOf(w, id)) {
+    const d = discOf(w.disc);
+    if (CAT_COLORS[d]) counts.set(d, (counts.get(d) || 0) + 1);
+  }
+  const cols = [...counts.keys()].sort((x, y) => counts.get(y) - counts.get(x)).map(d => CAT_COLORS[d]);
+  return cols.length ? cols : ['#d61c40'];
+};
+let novaRaf = 0;
+function tickNovae() {
+  novaRaf = 0;
+  if (!globe.novas?.length || reduceMotion || document.body.dataset.screen !== 'novae' || !glayers.nova || document.hidden) return;
+  const t = performance.now() / STAR_STEP_MS;
+  for (const s of globe.novas) {
+    if (s.n < 2) continue;
+    const pos = (t + s.phase) % s.n, k = pos | 0, f = pos - k, a = s.rgb[k], b = s.rgb[(k + 1) % s.n];
+    const r = (a[0] + (b[0] - a[0]) * f + .5) | 0, g = (a[1] + (b[1] - a[1]) * f + .5) | 0, bl = (a[2] + (b[2] - a[2]) * f + .5) | 0;
+    if (r === s.lr && g === s.lg && bl === s.lb) continue;
+    s.lr = r; s.lg = g; s.lb = bl;
+    s.svg.style.color = `rgb(${r},${g},${bl})`;
+  }
+  novaRaf = requestAnimationFrame(tickNovae);
+}
+const kickNovae = () => {
+  if (!novaRaf && globe.novas?.some(s => s.n > 1) && !reduceMotion && document.body.dataset.screen === 'novae' && glayers.nova && !document.hidden)
+    novaRaf = requestAnimationFrame(tickNovae);
+};
+// WebGL symbol layer data for all star labels (updated only at init and on country change)
+function starLabelData() {
+  const it = COUNTRIES[globe.idx].it;
+  return {
+    type: 'FeatureCollection',
+    features: [
+      ...(globe.novas || []).filter(n => n.country === it).map(n => ({ type: 'Feature', geometry: { type: 'Point', coordinates: n.ll }, properties: { kind: 'nova', pri: 0, label: ARTISTS[n.id].handle } })),
+      ...(EVENTS[it] || []).map((p, idx) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p.ll }, properties: { kind: 'event', pri: 1, idx, label: T(p.name) } })),
+      ...(POIS[it] || []).map((p, idx) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p.ll }, properties: { kind: 'place', pri: 2, idx, label: T(p.name) } })),
+    ],
+  };
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kickNovae(); });
 const worldZoom = () => Math.log2(($('#globe').clientWidth * .44 * 2 * Math.PI) / 512); // the whole globe fills its box
+// target zoom of "Avvicinati al paese" for the current country (cached on country change & resize, never inside zoom)
+function updateCountryZoom() {
+  if (!globe.ready) return;
+  const wz = worldZoom(), cam = globe.map.cameraForBounds(countryBox(COUNTRIES[globe.idx]), { padding: 40, maxZoom: 9 });
+  globe.cz = Math.max(wz + .8, cam?.zoom ?? wz + 2);
+}
 async function initGlobe() {
   updateCountryUi();
-  if (globe.ready || globe.loading) { globe.map?.resize(); return; }
+  if (globe.ready || globe.loading) { globe.map?.resize(); updateCountryZoom(); globe.syncOut?.(true); kickNovae(); return; }
   globe.loading = true;
   try {
     loadCss(LIBS.maplibreCss);
@@ -192,60 +240,122 @@ async function initGlobe() {
       paint: { 'line-color': '#d61c40', 'line-width': 6, 'line-blur': 5, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .55, 9, 0] } });
     map.addLayer({ id: 'country-line', type: 'line', source: 'countries', filter: ['==', ['get', 'name'], ''],
       paint: { 'line-color': '#d61c40', 'line-width': 2, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 10, .35] } });
-    // red stars where the artists are (a few scattered more over the world), only seen from far away
-    const star = await starImage();
-    if (star) map.addImage('star', star, { pixelRatio: 2 });
+    // stars where the rising artists (Novae) are, coloured by their category (crossfading when they have several)
     const r = rng(9);
-    // the rising artists (Novae), each near the middle of their country
-    const pts = COUNTRIES.flatMap(k => artistsIn(k).filter(id => NOVAE.has(id)).map(() => [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4]));
-    map.addSource('artists', { type: 'geojson', data: { type: 'FeatureCollection', features: pts.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: {} })) } });
-    // always upright and facing you (not laid on the curved globe, which squashed them at the edges), at every zoom
-    if (star) map.addLayer({ id: 'artist-stars', type: 'symbol', source: 'artists',
-      layout: { 'icon-image': 'star', 'icon-size': ['interpolate', ['linear'], ['zoom'], 0, .8, 6, 1.1], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
-        'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' } });
-    map.on('click', 'country-hit', e => {
-      const i = COUNTRIES.findIndex(k => k.en === e.features[0]?.properties.name);
-      if (i > -1) selectCountry(i); else toast('Ancora nessun artista in questo paese');
+    const novas = COUNTRIES.flatMap(k => artistsIn(k).filter(id => NOVAE.has(id)).map(id => ({ id, country: k.it, ll: [k.c[0] + (r() - .5) * 6, k.c[1] + (r() - .5) * 4] })));
+    globe.novas = novas.map((n, i) => {
+      const rgb = artistCats(n.id).map(hexRgb), el = document.createElement('div');
+      el.className = 'poi nova'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<svg viewBox="0 0 22 22"><use href="#star4"/></svg>';
+      const svg = $('svg', el);
+      svg.style.color = `rgb(${rgb[0][0]},${rgb[0][1]},${rgb[0][2]})`;
+      new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(n.ll).addTo(map);
+      return { id: n.id, country: n.country, el, ll: n.ll, svg, rgb, n: rgb.length, phase: ((i * 0.61803398875) % 1) * rgb.length, lr: rgb[0][0], lg: rgb[0][1], lb: rgb[0][2] };
     });
-    map.on('mouseenter', 'country-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'country-hit', () => { map.getCanvas().style.cursor = ''; });
+    // GPU-synced WebGL labels + a transparent 24x24 star collision layer placed above them so all stars reserve space before any label is placed
+    map.addImage('star-box', { width: 24, height: 24, data: new Uint8Array(24 * 24 * 4) }, { pixelRatio: 1 });
+    map.addSource('star-labels', { type: 'geojson', data: starLabelData() });
+    map.addLayer({
+      id: 'star-labels', type: 'symbol', source: 'star-labels',
+      layout: {
+        'text-field': ['get', 'label'], 'text-font': MAP_FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 12, 6, 13],
+        'text-max-width': 8, 'text-line-height': 1.15, 'text-justify': 'center',
+        'text-anchor': 'top', 'text-offset': [0, 1.4], 'text-padding': 4, 'symbol-sort-key': ['get', 'pri'],
+        'text-optional': true, 'text-allow-overlap': false, 'text-ignore-placement': false,
+        'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
+      },
+      paint: {
+        'text-color': ['match', ['get', 'kind'], 'event', '#ee9fae', '#fff'],
+        'text-halo-color': '#141414', 'text-halo-width': 1.8, 'text-halo-blur': .4,
+        'text-opacity': 0, 'text-opacity-transition': { duration: reduceMotion ? 0 : 300 },
+      },
+    });
+    map.addLayer({
+      id: 'star-boxes', type: 'symbol', source: 'star-labels',
+      layout: {
+        'icon-image': 'star-box', 'icon-padding': 0, 'icon-allow-overlap': true, 'icon-ignore-placement': false,
+        'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport',
+      },
+    });
     // one button, two jobs: zoomed in it goes back to the world, at world level it zooms in on the chosen country
     const out = document.createElement('button');
     out.className = 'globe-out icon-btn';
     $('.globe-wrap').append(out);
-    const syncOut = () => {
-      const zoomed = map.getZoom() > worldZoom() + .8;
-      if (out.dataset.zoomed === String(zoomed)) return;
-      out.dataset.zoomed = zoomed; out.dataset.act = zoomed ? 'globe-out' : 'globe-in';
-      out.setAttribute('aria-label', zoomed ? 'Torna al globo' : 'Avvicinati al paese');
-      out.innerHTML = `<i class="ph-light ph-${zoomed ? 'globe-hemisphere-west' : 'magnifying-glass-plus'}"></i>`;
-      $$('.poi', $('#globe')).forEach(p => p.classList.toggle('far', !zoomed));
+    const hitLabel = pt => globe.labelsOn && map.getLayer('star-labels')
+      ? map.queryRenderedFeatures(pt, { layers: ['star-labels'] }).filter(f => f.properties.kind !== 'nova').sort((a, b) => a.properties.pri - b.properties.pri)[0] || null
+      : null;
+    map.on('click', e => {
+      const f = hitLabel(e.point);
+      if (f) {
+        const it = COUNTRIES[globe.idx].it, { kind, idx } = f.properties;
+        const item = (kind === 'event' ? EVENTS[it] : POIS[it])?.[idx];
+        if (item) (kind === 'event' ? openEvent : openPoi)(item);
+        return;
+      }
+      const cf = map.queryRenderedFeatures(e.point, { layers: ['country-hit'] })[0];
+      if (!cf) return;
+      const i = COUNTRIES.findIndex(k => k.en === cf.properties.name);
+      if (i > -1) selectCountry(i); else toast('Ancora nessun artista in questo paese');
+    });
+    const syncCursor = e => {
+      map.getCanvas().style.cursor = (hitLabel(e.point) || map.queryRenderedFeatures(e.point, { layers: ['country-hit'] }).length) ? 'pointer' : '';
     };
-    map.on('zoom', syncOut);
+    map.on('mouseenter', 'country-hit', syncCursor);
+    map.on('mouseleave', 'country-hit', syncCursor);
+    map.on('mouseenter', 'star-labels', syncCursor);
+    map.on('mouseleave', 'star-labels', syncCursor);
+    let lastNs = '';
+    const syncOut = (force = false) => {
+      const z = map.getZoom(), wz = worldZoom(), cz = globe.cz || wz + 2;
+      const span = Math.max(.8, cz - wz);
+      // scale rising-artist stars gently from world view (0.72) to country view (1.0) via one CSS var on #globe
+      const ns = (.72 + Math.min(1, Math.max(0, (z - wz) / span)) * .28).toFixed(2);
+      if (ns !== lastNs) { lastNs = ns; $('#globe')?.style.setProperty('--ns', ns); }
+      const labelsOn = z >= cz - .35;
+      const starsOn = labelsOn || z >= wz + span * .58;
+      if (force || out.dataset.zoomed !== String(starsOn)) {
+        out.dataset.zoomed = starsOn; out.dataset.act = starsOn ? 'globe-out' : 'globe-in';
+        out.setAttribute('aria-label', starsOn ? 'Torna al globo' : 'Avvicinati al paese');
+        out.innerHTML = `<i class="ph-light ph-${starsOn ? 'globe-hemisphere-west' : 'magnifying-glass-plus'}"></i>`;
+        const curIt = COUNTRIES[globe.idx].it;
+        $$('.poi:not(.nova)', $('#globe')).forEach(p => p.classList.toggle('far', !starsOn));
+        globe.novas?.forEach(n => n.el.classList.toggle('far', starsOn && n.country !== curIt));
+      }
+      if (force || globe.labelsOn !== labelsOn) {
+        globe.labelsOn = labelsOn;
+        if (map.getLayer('star-labels')) map.setPaintProperty('star-labels', 'text-opacity', labelsOn ? 1 : 0);
+      }
+    };
+    map.on('zoom', () => syncOut());
+    map.on('resize', () => { updateCountryZoom(); syncOut(true); });
     globe.syncOut = syncOut;
     globe.ready = true;
+    updateCountryZoom();
     syncLayers();
-    syncOut();
+    syncOut(true);
     selectCountry(globe.idx);
+    kickNovae();
     $('#globeMsg').textContent = '';
   } catch {
     $('#globeMsg').textContent = navigator.onLine ? 'Non riesco a caricare il globo' : 'Mappa non disponibile offline';
   } finally { globe.loading = false; }
 }
-// the chosen country's places of art: white stars with their names, they show once you zoom in
+// the chosen country's places of art and events: stars shown once you zoom in (labels live on the WebGL layer)
 function showPois() {
   globe.pois?.forEach(m => m.remove());
   const it = COUNTRIES[globe.idx].it;
-  const mk = (p, i, kind, open) => {
+  const mk = (p, kind, open) => {
     const el = document.createElement('button');
-    el.className = `poi ${kind}`; el.style.setProperty('--d', `${300 + i * 120}ms`);
+    el.className = `poi ${kind}`;
     el.setAttribute('aria-label', `${p.name}, ${kind === 'event' ? p.when : T(p.type)}`);
-    el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><use href="#star4"/></svg><span>${p.name}</span>`;
+    el.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><use href="#star4"/></svg>';
     el.addEventListener('click', e => { e.stopPropagation(); open(p); });
-    return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-11, 0], opacityWhenCovered: '0' }).setLngLat(p.ll).addTo(globe.map); // behind the globe: not there at all
+    return new maplibregl.Marker({ element: el, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(p.ll).addTo(globe.map); // behind the globe: not there at all
   };
-  globe.pois = [...(POIS[it] || []).map((p, i) => mk(p, i, 'place', openPoi)), ...(EVENTS[it] || []).map((p, i) => mk(p, i + 3, 'event', openEvent))];
-  globe.syncOut && ($('.globe-out')?.removeAttribute('data-zoomed'), globe.syncOut());
+  globe.pois = [...(POIS[it] || []).map(p => mk(p, 'place', openPoi)), ...(EVENTS[it] || []).map(p => mk(p, 'event', openEvent))];
+  updateCountryZoom();
+  globe.map?.getSource('star-labels')?.setData(starLabelData());
+  globe.syncOut?.(true);
 }
 // the chosen country, with its places: the box to fit when zooming in (only the land near its centre: France without French Guiana)
 function countryBox(c) {
