@@ -1757,8 +1757,8 @@ body.bars-hidden .mode-tabs, body.bars-hidden .mode-tabs * { pointer-events: non
 .story-item { flex: none; display: grid; justify-items: center; gap: 6px; width: 78px; }
 .story-item .avatar-ring { width: 74px; height: 74px; padding: 4px; }
 .story-name { max-width: 78px; font-size: var(--fs-md); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.avatar-ring.story { border: 3px solid var(--accent-hi); }
-.avatar-ring.story.seen { border: 2px solid var(--line); }
+.avatar-ring.story { border: 2px solid var(--accent-hi); }
+.avatar-ring.story.seen { border: 1.5px solid var(--line); }
 button.avatar-ring { cursor: pointer; }
 .reel-who .avatar-ring.story { border-color: var(--accent-hi); }
 .reel-who .avatar-ring.story.seen { border-color: rgba(255, 255, 255, .45); }
