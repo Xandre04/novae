@@ -514,10 +514,11 @@ function openStory(aid) {
     $$('.sv-bars span', box).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; });
     clearTimeout(t); t = setTimeout(() => show(i + 1), reduceMotion ? DUR * 1.5 : DUR);
   };
-  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista' || cur.name === 'artista' || (cur.name === 'messaggi' && !cur.param)) refresh(); else $('.chat-top .story')?.classList.add('seen'); };
+  const close = href => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(href && (() => goHash(href))); if (href) return; if (cur.name === 'scopri' || cur.name === 'vista' || cur.name === 'artista' || (cur.name === 'messaggi' && !cur.param)) refresh(); else $('.chat-top .story')?.classList.add('seen'); };
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); };
   box.addEventListener('click', e => {
-    if (e.target.closest('[data-close]')) { if (!e.target.closest('a')) e.preventDefault(); close(); return; }
+    const x = e.target.closest('[data-close]');
+    if (x) { e.preventDefault(); close(x.getAttribute('href')); return; } // a link: close first, then go (closing goes back in the history)
     show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); // tap the left third: back; anywhere else: next
   });
   addEventListener('keydown', key);
