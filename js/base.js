@@ -225,10 +225,14 @@ const COUNTRIES = [
   { it: 'Messico', en: 'Mexico', c: [-102, 23.5] },
 ];
 
+// msgs: [who, text, media?]; who is 'me', 'them' (the other person) or, in a group, the artist's id. kind: none = a person
 const THREADS = [
   { id: 'aiko', time: '21:14', unread: 2, msgs: [['them', 'Ho finito il montaggio di "Il rumore dei ciottoli"'], ['me', 'Mandamelo, stasera lo guardo'], ['them', 'Ti ho mandato il link privato'], ['them', 'Dimmi se il finale regge']] },
-  { id: 'kitti', time: '18:02', unread: 0, msgs: [['me', 'La foto di Yaowarat è pazzesca'], ['them', 'Grazie! Scattata alle 3 di notte, pioveva']] },
+  { id: 'kitti', time: '18:02', unread: 0, msgs: [['me', 'La foto di Yaowarat è pazzesca'], ['them', 'Grazie! Scattata alle 3 di notte, pioveva'], ['them', '', { k: 'img', src: pic('yaowarat-notte', 480, 600) }]] },
+  { id: 'sistema', kind: 'system', name: 'Notifiche di Sistema', time: 'oggi', unread: 0, msgs: [] }, // the app's updates (js/messaggi.js)
+  { id: 'muri', kind: 'group', name: 'Muri di Oaxaca', members: ['ruben', 'nicolo', 'ines'], time: '17:30', unread: 3, msgs: [['ruben', 'Il muro grande è nostro da lunedì'], ['ruben', 'Servono scale e tanto blu'], ['me', 'Porto i rulli'], ['ines', 'Io arrivo martedì con il metallo'], ['nicolo', 'Chi pensa alla musica?']] },
   { id: 'ruben', time: 'ieri', unread: 1, msgs: [['them', 'Stiamo cercando qualcuno per un muro a Oaxaca'], ['them', 'Ti interessa?']] },
+  { id: 'notturna', kind: 'community', name: 'Fotografia notturna', members: ['kitti', 'aiko', 'livia', 'ananya'], time: 'ieri', unread: 0, msgs: [['kitti', 'Tema della settimana: insegne spente'], ['livia', 'Pellicola o digitale?'], ['kitti', 'Come vuoi, basta che sia notte']] },
   { id: 'mara', time: 'lun', unread: 0, msgs: [['them', 'Ho usato il tuo suono del porto in una traccia'], ['me', 'Onorato. Taggami quando esce']] },
   { id: 'ines', time: '12 set', unread: 0, msgs: [['me', 'Vendi ancora "Soglia"?'], ['them', 'Sì, è nel Mercato']] },
 ];

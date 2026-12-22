@@ -14,7 +14,7 @@ const PUSH_ICON = './assets/app/icon-192.png';
 // the small icon in Android's status bar, next to the clock: white on transparent, Android only keeps the shape
 const PUSH_BADGE = './assets/app/badge-96.png';
 const SHELL = ['./', 'index.html', 'styles.css', 'i18n.js', 'manifest.webmanifest', 'assets/svg/stella.svg', PUSH_ICON, PUSH_BADGE,
-  ...['base', 'push', 'menu', 'feed', 'galleria', 'novae', 'profilo', 'pannelli', 'app'].map(f => `./js/${f}.js`)];
+  ...['base', 'push', 'menu', 'feed', 'galleria', 'novae', 'profilo', 'pannelli', 'messaggi', 'app'].map(f => `./js/${f}.js`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));

@@ -63,8 +63,9 @@ novae/
 │   ├── feed.js             Scopri: Sfoglia, commenti, Scorri
 │   ├── galleria.js         categorie, Cinema e video, scheda opera, realtà aumentata
 │   ├── novae.js            il globo
-│   ├── profilo.js          Mercato, profili, pubblicare, Messaggi, Impostazioni
+│   ├── profilo.js          Mercato, profili, pubblicare, Impostazioni
 │   ├── pannelli.js         ricerca, pannelli, anteprima, menu dei tre trattini, segnalazioni, regole
+│   ├── messaggi.js         Messaggi: lista, chat, richieste, attività, aggiornamenti dell'app (UPDATES)
 │   └── app.js              router, eventi e avvio (per ultimo)
 ├── i18n.js                 traduzioni in inglese dell'interfaccia
 ├── manifest.webmanifest    nome, icone e colori dell'app installata

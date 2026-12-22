@@ -483,7 +483,14 @@ document.addEventListener('click', e => {
     case 'cat-sub': catPick.sub = catPick.sub === el.dataset.v ? '' : el.dataset.v; catPick.styles.clear(); refresh(); break;
     case 'cat-style': { const v = el.dataset.v; catPick.styles.has(v) ? catPick.styles.delete(v) : catPick.styles.add(v); refresh(); break; }
     case 'cat-clear': if (el.dataset.v === 'sub') { catPick.sub = ''; catPick.styles.clear(); } else catPick.styles.clear(); refresh(); break;
-    case 'story': e.preventDefault(); openStory(el.dataset.a); break;
+    case 'story': e.preventDefault(); closeSheet(() => openStory(el.dataset.a)); break;
+    case 'msg-filter': setMsgFilter(el.dataset.v); break;
+    case 'requests': openRequestsSheet(); break;
+    case 'req-yes': case 'req-no': answerRequest(el.dataset.a, el.dataset.act === 'req-yes'); break;
+    case 'group': openGroup(el.dataset.a); break;
+    case 'chat-file': $('#' + el.dataset.v).click(); break;
+    case 'chat-mic': toggleRec(el); break;
+    case 'call': toast('Le chiamate arrivano con il server di NOVAE'); break;
     case 'scope': {
       const v = el.dataset.v;
       if (v === 'luogo' && feedScope === 'luogo') { openPlaces(); break; } // the place again: choose another
@@ -727,11 +734,9 @@ document.addEventListener('submit', e => {
     const text = input.value.trim();
     if (!text) return;
     if (f.dataset.thread) {
-      const th = THREADS.find(t => t.id === f.dataset.thread);
-      th.msgs.push(['me', text]); th.time = 'ora';
-      window.NovaePush?.notifyEvent('E1', { threadId: th.id, senderName: ARTISTS.me.name, text }, { recipients: [th.id], actorId: 'me' });
-      renderMessages(th.id);
-      $('#msgInput').focus();
+      sendMsg(f.dataset.thread, text);
+      input.value = ''; f.classList.remove('has-text');
+      input.focus();
     } else {
       f.insertAdjacentHTML('beforebegin', `<div class="comment"><span class="avatar-ring sm" style="display:grid;place-items:center;--w:24px">${crop('profilo')}</span><div><strong>Tu</strong><p>${text.replace(/</g, '&lt;')}</p></div></div>`);
       const cw = byId[f.dataset.comment];
@@ -744,6 +749,8 @@ document.addEventListener('submit', e => {
 
 document.addEventListener('change', e => {
   if (e.target.id === 'pubFile') { onPubFile(e.target.files[0]); return; }
+  if (e.target.id === 'chatPhoto' || e.target.id === 'chatFile') { onChatFile(e.target); return; }
+  if (e.target.id === 'groupStory') { onGroupStory(e.target); return; }
   if (e.target.id === 'bnFile') { onBannerFile(e.target.files[0]); return; }
   if (e.target.id === 'pubBefore' || e.target.id === 'pubSteps' || e.target.id === 'pubMaking') { onPubExtra(e.target); return; }
   if (e.target.matches('[data-lang]')) { store.set('novae.lang', e.target.value); location.reload(); return; }
@@ -756,6 +763,8 @@ document.addEventListener('change', e => {
   store.set('novae.toggles', JSON.stringify(t));
 });
 
+// writing: the camera becomes "+" and the microphone becomes "send"
+$('#messages').addEventListener('input', e => { if (e.target.id === 'msgInput') e.target.form.classList.toggle('has-text', !!e.target.value.trim()); });
 $('#q').addEventListener('input', e => renderResults(e.target.value));
 // carousels: the dot of the slide on screen lights up
 document.addEventListener('scroll', e => {

@@ -129,10 +129,10 @@ function syncScope() {
 // the date of a post, as "11-07"
 const dayMonth = w => new Date(w.ts || Date.now() - w.ago * 60000).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' }).replace(/\D/g, '-');
 // the stories at the top of the feed: whoever has one in the active scope, the ones not watched yet first
-function storiesRow() {
-  const ids = AIDS.filter(aid => hasStory(aid) && artistInScope(aid)).sort((x, y) => seenStories.has(x) - seenStories.has(y));
-  return ids.length ? `<div class="stories" role="list" aria-label="Storie">${ids.map(aid => `<button class="story-item" role="listitem" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">
-      <span class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''}">${img(avatar(aid), '')}</span><span class="story-name">@${ARTISTS[aid].handle}</span></button>`).join('')}</div>` : '';
+// (Messaggi passes its own people, and the groups' stories already drawn)
+function storiesRow(ids = AIDS.filter(aid => hasStory(aid) && artistInScope(aid)).sort((x, y) => seenStories.has(x) - seenStories.has(y)), more = []) {
+  return ids.length || more.length ? `<div class="stories" role="list" aria-label="Storie">${ids.map(aid => `<button class="story-item" role="listitem" data-act="story" data-a="${aid}" aria-label="Storia di @${ARTISTS[aid].handle}">
+      <span class="avatar-ring story ${seenStories.has(aid) ? 'seen' : ''}">${img(avatar(aid), '')}</span><span class="story-name">@${ARTISTS[aid].handle}</span></button>`).concat(more).join('')}</div>` : '';
 }
 // a picture with its story ring (red): tap it to watch the story
 const storyRing = (aid, cls = '') => hasStory(aid)
@@ -491,14 +491,17 @@ function stepVista(dir) {
 }
 
 /* ---------------- Stories: the latest works of an artist, one after the other, full screen ---------------- */
+// aid can also be a group's id: its stories are the ones its members added (js/messaggi.js)
 function openStory(aid) {
-  const works = WORKS.filter(w => authorOf(w, aid) && canSee(w)).sort(byRecent).slice(0, 4);
+  const group = THREADS.find(t => t.id === aid && t.kind);
+  const works = group ? group.stories : WORKS.filter(w => authorOf(w, aid) && canSee(w)).sort(byRecent).slice(0, 4).map(w => ({ src: w.img, cap: w.t, href: '#opera/' + w.id }));
   if (!works.length) { location.hash = profileHref(aid); return; }
+  const who = group ? { name: group.name, pic: `assets/svg/pulsanti/${group.kind}.svg`, href: '#messaggi/' + aid } : { name: '@' + ARTISTS[aid].handle, pic: avatar(aid), href: profileHref(aid) };
   seenStories.add(aid); saveStories();
   const box = document.createElement('div');
-  box.className = 'story-view'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Storia di')} @${ARTISTS[aid].handle}`); box.tabIndex = -1;
+  box.className = 'story-view'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `${T('Storia di')} ${who.name}`); box.tabIndex = -1;
   box.innerHTML = `<div class="sv-bars">${works.map(() => '<span><i></i></span>').join('')}</div>
-    <header class="sv-head"><a href="${profileHref(aid)}" class="sv-who" data-close>${img(avatar(aid), '')}<strong>@${ARTISTS[aid].handle}</strong></a><button class="icon-btn" data-close aria-label="Chiudi"><i class="bi bi-close"></i></button></header>
+    <header class="sv-head"><a href="${who.href}" class="sv-who" data-close>${img(who.pic, '')}<strong>${who.name}</strong></a><button class="icon-btn" data-close aria-label="Chiudi"><i class="bi bi-close"></i></button></header>
     <div class="sv-pic"></div><p class="sv-cap"></p>`;
   document.body.append(box); box.focus();
   let i = -1, t = 0;
@@ -506,12 +509,12 @@ function openStory(aid) {
   const show = n => {
     if (n >= works.length) return close();
     i = Math.max(0, n); const w = works[i];
-    $('.sv-pic', box).innerHTML = img(w.img, w.t);
-    $('.sv-cap', box).innerHTML = `<a href="#opera/${w.id}" data-close>${w.t}</a>`;
+    $('.sv-pic', box).innerHTML = img(w.src, w.cap);
+    $('.sv-cap', box).innerHTML = w.href ? `<a href="${w.href}" data-close>${w.cap}</a>` : w.cap;
     $$('.sv-bars span', box).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; });
     clearTimeout(t); t = setTimeout(() => show(i + 1), reduceMotion ? DUR * 1.5 : DUR);
   };
-  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista' || cur.name === 'artista') refresh(); };
+  const close = () => { clearTimeout(t); box.remove(); removeEventListener('keydown', key); releaseBack(); if (cur.name === 'scopri' || cur.name === 'vista' || cur.name === 'artista' || (cur.name === 'messaggi' && !cur.param)) refresh(); else $('.chat-top .story')?.classList.add('seen'); };
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); };
   box.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { if (!e.target.closest('a')) e.preventDefault(); close(); return; }

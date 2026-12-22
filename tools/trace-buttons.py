@@ -12,11 +12,16 @@ ICONS = {  # file of the drawing -> name used in the code
     'Opera_senza_titolo_4.jpg': 'share', 'Opera_senza_titolo_5.jpg': 'repost', 'Opera_senza_titolo_3.jpg': 'save',
     'Opera_senza_titolo_7.jpg': 'hide', 'Opera_senza_titolo_6.jpg': 'report', 'Opera_senza_titolo_8.jpg': 'block',
     '2.jpg': 'notify-on', 'Opera_senza_titolo_22.jpg': 'notify-off', 'Opera_senza_titol32o.jpg': 'close',
+    # chat: each one already has its circle
+    'r.jpg': 'call', 'm.jpg': 'video', 'd.jpg': 'camera', 'c.jpg': 'mic', 'b.jpg': 'attach', 'A.jpg': 'send',
 }
+# two colours (light lines, red details): plain pictures, not masks
+COLOR = {'ab.png': 'activity', 'vxzvxz.png': 'group', 'xzxc.png': 'community'}
 FILLED = {'like', 'save'}  # these also get a full version (liked, saved)
 # Per-icon (threshold, pad, morph_r) calibrated to match like/comment (~17px / 3.3% stroke)
 CALIB = {
     'views': (240, 1.08, 1.5), 'repost': (240, 1.22, 2.0), 'save': (240, 1.27, 3.0),
+    **{n: (250, 1.03, 0.0) for n in ('call', 'video', 'camera', 'mic', 'attach', 'send')},  # very light grey inside
     'share': (245, 1.18, -2.5), 'notify-on': (240, 1.18, 0.5), 'notify-off': (240, 1.18, 1.0),
 }
 SIZE = 512  # traced canvas, square, the icon centred with a little air
@@ -51,6 +56,17 @@ def filled(m):
     ImageDraw.floodfill(b, (0, 0), 128)
     return b.point(lambda v: 0 if v == 128 else 255)
 
+def layers(f):
+    """(colour, mask) of a two-colour drawing: the light strokes, then the red ones."""
+    im = Image.open(os.path.join(SRC, f)).convert('RGBA')
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()).resize((SIZE - 20, SIZE - 20), Image.LANCZOS)
+    r, g, _, a = im.split()
+    on = a.point(lambda v: 255 if v > 110 else 0)
+    red = ImageChops.multiply(on, ImageChops.subtract(r, g).point(lambda v: 255 if v > 60 else 0))
+    for colour, m in (('#eeede9', ImageChops.subtract(on, red)), ('#d61c40', red)):
+        out = Image.new('L', (SIZE, SIZE)); out.paste(m, (10, 10))
+        yield colour, out
+
 def trace(mask):
     m = mask.filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: 0 if v > 127 else 255)  # vtracer traces dark pixels
     buf = io.BytesIO(); m.convert('RGB').save(buf, 'PNG')
@@ -73,3 +89,10 @@ for f, name in ICONS.items():
         out = os.path.join(OUT, f'{name}{suffix}.svg')
         open(out, 'w', encoding='utf-8').write(trace(mask))
         print(out, os.path.getsize(out) // 1024, 'KB')
+for f, name in COLOR.items():
+    if only and name not in only:
+        continue
+    out = os.path.join(OUT, f'{name}.svg')
+    body = ''.join(f'<g fill="{c}">{re.sub("</?svg[^>]*>", "", trace(m))}</g>' for c, m in layers(f))
+    open(out, 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}">{body}</svg>')
+    print(out, os.path.getsize(out) // 1024, 'KB')

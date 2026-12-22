@@ -630,34 +630,6 @@ function submitProfile() {
   closeSheet(); toast('Profilo aggiornato'); refresh();
 }
 
-/* ---------------- 12. Messaggi ---------------- */
-function renderMessages(tid) {
-  const root = $('#messages');
-  const th = blocked.has(tid) ? null : THREADS.find(t => t.id === tid) || (tid && ARTISTS[tid] ? { id: tid, msgs: [], time: 'ora', unread: 0 } : null);
-  if (th) {
-    th.unread = 0;
-    window.NovaePush?.syncAppBadge();
-    const a = ARTISTS[th.id];
-    root.innerHTML = `
-      <div class="chat">
-        <div class="chat-top"><button class="icon-btn" data-act="back" data-fallback="#messaggi" aria-label="Indietro"><i class="ph-light ph-caret-left"></i></button>${avatarRing(th.id, 'sm')}<div><strong>${a.name}</strong><small>${a.country}</small></div></div>
-        <div class="bubbles" id="bubbles">${th.msgs.length ? th.msgs.map(([who, text]) => `<p class="bubble ${who === 'me' ? 'me' : ''}">${text}</p>`).join('') : `<div class="empty"><strong>Inizia tu</strong><p>Scrivi il primo messaggio a ${a.name.split(' ')[0]}.</p></div>`}</div>
-        <form class="composer" data-thread="${th.id}"><label class="sr-only" for="msgInput" hidden>Messaggio</label><input id="msgInput" placeholder="Scrivi un messaggio" autocomplete="off"><button aria-label="Invia"><i class="ph-light ph-paper-plane-right"></i></button></form>
-      </div>`;
-    if (!THREADS.includes(th)) THREADS.unshift(th);
-    $('#bubbles').lastElementChild?.scrollIntoView({ block: 'end' });
-    return;
-  }
-  root.innerHTML = `
-    <div class="msg-head">${crop('messaggi')}<h1>Messaggi</h1><button class="icon-btn" data-act="soon" aria-label="Nuovo messaggio"><i class="ph-light ph-note-pencil"></i></button></div>
-    ${THREADS.filter(t => !blocked.has(t.id)).map(t => { // a blocked person can't write to you: no chat
-      const last = t.msgs[t.msgs.length - 1];
-      return `<a class="thread ${t.unread ? 'unread' : ''}" href="#messaggi/${t.id}">${avatarRing(t.id, 'sm').replace(/<a /, '<span ').replace(/<\/a>$/, '</span>').replace(/href="[^"]*"/, '')}
-        <div style="min-width:0"><strong>${ARTISTS[t.id].name}</strong><p>${last ? (last[0] === 'me' ? 'Tu: ' : '') + last[1] : ''}</p></div>
-        <time>${t.time}${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</time></a>`;
-    }).join('')}`;
-}
-
 /* ---------------- 13. Impostazioni ---------------- */
 // installing as an app (PWA): Chrome/Android hands us a prompt; iPhone needs Share > Add to Home Screen
 let installEvt = null;

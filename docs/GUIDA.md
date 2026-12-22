@@ -31,7 +31,8 @@ NOVAE si installa dal sito, senza store: icona sulla schermata Home, schermo int
 - **Scheda opera**: player, descrizione completa e opere correlate. Lo sfondo prende il colore principale dell'opera, come Spotify con le copertine.
 - **Mercato**: opere in vendita, con prezzi in crediti.
 - **Plus**: in arrivo.
-- **Profilo, Messaggi, Impostazioni**.
+- **Messaggi**: in alto le storie, poi *Attività degli Amici* (mi piace, ripubblicazioni, opere nuove, voti dei critici) e le chat, da filtrare con *Tutti, Da leggere, Gruppi, Community*. *Richieste* apre le richieste di amicizia: accettando, segui anche tu quella persona. *Notifiche di Sistema* racconta gli aggiornamenti dell'app. Nelle chat si mandano foto, file e vocali (tocca il microfono per iniziare, di nuovo per inviare); quando scrivi, la fotocamera diventa "+" e il microfono diventa invio. Nei gruppi, tocca il nome in alto per vedere chi c'è e aggiungere una storia.
+- **Profilo, Impostazioni**.
 
 **Cose che puoi fare**
 
