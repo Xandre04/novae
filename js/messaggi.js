@@ -75,7 +75,7 @@ function renderMsgList(root) {
     ${storiesRow(people, groups)}
     ${act ? `<a class="thread activity" href="#messaggi/attivita"><span class="avatar-ring drawn"><img src="assets/svg/pulsanti/activity.svg" alt=""></span><div><strong>Attività degli Amici</strong><p>${activityLine(act)}</p></div></a>` : ''}
     <div class="msg-head"><h1>Messaggi</h1><button class="req" data-act="requests">${n ? `<span class="count">${n}</span>` : ''}<span>Richieste</span></button></div>
-    <div class="msg-filters" role="tablist" aria-label="Filtra le chat">${Object.entries(MSG_FILTERS).map(([k, [l]]) => `<button class="pill" role="tab" data-act="msg-filter" data-v="${k}" aria-selected="${k === msgFilter}">${l}</button>`).join('')}</div>
+    <div class="msg-filters" role="tablist" aria-label="Filtra le chat">${Object.entries(MSG_FILTERS).map(([k, [l]]) => `<button role="tab" data-act="msg-filter" data-v="${k}" aria-selected="${k === msgFilter}">${l}</button>`).join('')}</div>
     <div id="threads">${threadList()}</div></div>`;
 }
 function openRequestsSheet() {
