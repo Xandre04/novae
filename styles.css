@@ -1834,7 +1834,7 @@ button.avatar-ring { cursor: pointer; }
 .btn-follow:hover, .x-follow:hover { background: rgba(255, 255, 255, .1); }
 .bc-line .bc-btn.btn-follow { background: color-mix(in srgb, #fff 6%, var(--bg)); }
 .bc-line .bc-btn.btn-follow:hover { background: color-mix(in srgb, #fff 10%, var(--bg)); }
-.btn-follow.on, .x-follow.on, .reel-follow.on, .reel-follow.on:hover, .bc-line .bc-btn.btn-follow.on, .bc-line .bc-btn.btn-follow.on:hover {
+.count, .btn-follow.on, .x-follow.on, .reel-follow.on, .reel-follow.on:hover, .bc-line .bc-btn.btn-follow.on, .bc-line .bc-btn.btn-follow.on:hover {
   border-color: color-mix(in srgb, var(--accent-hi) 75%, transparent); color: color-mix(in srgb, var(--accent-hi) 55%, #fff);
   background: color-mix(in srgb, var(--accent-hi) 22%, var(--bg)); }
 .reel-follow { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -1854,12 +1854,12 @@ button.avatar-ring { cursor: pointer; }
 .thread strong { display: block; font-size: var(--fs-xl); font-weight: 500; }
 .thread p { margin-top: 2px; color: var(--ink-3); font-size: var(--fs-base); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread.unread p { color: var(--ink-2); }
-.count { min-width: 26px; height: 26px; padding: 0 5px; display: grid; place-items: center; border: 3px solid var(--accent-hi); border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.count { min-width: 26px; height: 26px; padding: 0 5px; display: grid; place-items: center; border-width: 1.5px; border-style: solid; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .msg-head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) var(--sp-4) var(--sp-1); }
 .msg-head h1 { font-size: var(--fs-h3); font-weight: 600; }
 .req { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-lg); font-weight: 500; transition: transform .16s var(--ease-out); }
 .req:active { transform: scale(.97); }
-.req .count { min-width: 22px; height: 22px; border-width: 2.5px; font-size: var(--fs-xs); }
+.req .count { min-width: 22px; height: 22px; font-size: var(--fs-xs); }
 .msg-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); padding: 0 var(--sp-4) var(--sp-2); }
 .msg-filters button { min-width: 0; padding-inline: 2px; font-size: clamp(11px, 3.3vw, 13px); text-align: center; } /* four in a row: the rest is shared with Feed / Swipe */
 .req-row { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; }

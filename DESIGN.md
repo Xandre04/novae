@@ -247,7 +247,7 @@ Capsula fissa in basso: cerca a sinistra, la stella NOVAE al centro (in un cerch
 
 ### Messaggi
 - **Fumetti** (`.bubble`): solo contorno da 2,5 px, mai pieni. Grigio `--line-hi` a sinistra per gli altri, `--accent` a destra per te; raggio 21 px, quindi pill su una riga. La foto sta accanto al primo messaggio di ogni gruppo.
-- **Da leggere** (`.count`): numero dentro un anello `--accent-hi`, non un pallino pieno.
+- **Da leggere** (`.count`): stesso stile di "Segui già" (contorno, numero e sfondo tenue rossi).
 - **Barra della chat**: icone con il loro cerchio (`.ci`), rosse solo quelle che inviano (vocale, invio). Nelle chat il dock sparisce.
 - **Dissolvenza**: i messaggi svaniscono nei primi 72 px sotto il nome.
 - **Gruppi, community, attività**: disegni a due colori (`group.svg`, `community.svg`, `activity.svg`), non maschere.
